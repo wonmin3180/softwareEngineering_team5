@@ -1,0 +1,188 @@
+/*
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+package org.mybatis.jpetstore.web.preview;
+
+import java.io.IOException;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+/** Session-scoped sample experience for front-end development. */
+public class PlayPreview implements Serializable {
+  private static final long serialVersionUID = 1L;
+  private static final int QUESTIONS_PER_DAY = 4;
+  private final List<String> answers = new ArrayList<>();
+  private String runId = UUID.randomUUID().toString();
+  private int day = 1;
+  private int totalDays = 3;
+  private boolean firstQuestionText;
+
+  private enum Generation {
+    QUESTION, REPORT
+  }
+
+  private Generation generation;
+  private boolean failGeneration;
+  private long readyAt;
+  private int attempt;
+
+  synchronized String position(long now) {
+    finishGenerationIfReady(now);
+    if (answers.size() == totalDays * QUESTIONS_PER_DAY) {
+      if (generation == null)
+        return null;
+      return failGeneration && now >= readyAt ? "리포트 생성 재시도" : "리포트 생성 중";
+    }
+    int within = answers.size() - (day - 1) * QUESTIONS_PER_DAY;
+    return within == QUESTIONS_PER_DAY ? day + "일차 완료 · 다음 날로" : day + "일차 · " + (within + 1) + "/4";
+  }
+
+  public void handle(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+    handleAt(request, response, System.currentTimeMillis());
+  }
+
+  void handleAt(HttpServletRequest request, HttpServletResponse response, long now)
+      throws IOException, ServletException {
+    request.setCharacterEncoding("UTF-8");
+    response.setHeader("Cache-Control", "no-store");
+    PreviewAnimal animal = (PreviewAnimal) request.getAttribute("animal");
+    if (animal == null)
+      animal = PreviewAnimal.CAT;
+    String path = response.encodeURL(request.getContextPath() + "/experience/preview.jsp") + "?itemId="
+        + animal.getItemId();
+    synchronized (this) {
+      finishGenerationIfReady(now);
+      int dayStart = (day - 1) * QUESTIONS_PER_DAY;
+      int answered = answers.size() - dayStart;
+      boolean dayComplete = answered == QUESTIONS_PER_DAY;
+      if (answers.isEmpty() && "GET".equals(request.getMethod())) {
+        String type = request.getParameter("type");
+        if ("text".equals(type) || "choice".equals(type)) {
+          firstQuestionText = "text".equals(type);
+        }
+      }
+      boolean firstText = answers.isEmpty() && firstQuestionText;
+      // The day changes before another answer is saved. Include both in the token for stale forms.
+      String questionId = runId + "-" + day + "-" + answered + (firstText ? "-text" : "") + "-" + attempt
+          + (generation == null ? "" : "-gen");
+      PlayDay scene = PlayDay.values()[day - 1];
+      List<String> options = scene.options(answered, firstText, animal);
+      if ("POST".equals(request.getMethod())) {
+        String error = null;
+        if (questionId.equals(request.getParameter("questionId"))) {
+          error = submit(request, dayComplete, options, now);
+        }
+        if (error == null) {
+          response.setStatus(HttpServletResponse.SC_SEE_OTHER);
+          response.setHeader("Location", path);
+          return;
+        }
+        response.setStatus(422);
+        if ("text/plain".equals(request.getHeader("Accept"))) {
+          response.setContentType("text/plain;charset=UTF-8");
+          response.getWriter().write(error);
+          return;
+        }
+        request.setAttribute("saveError", error);
+        request.setAttribute("submittedAnswer", request.getParameter("answer"));
+      }
+      request.setAttribute("preview", true);
+      request.setAttribute("petName", animal.getPetName());
+      request.setAttribute("categoryId", animal.getCategoryId());
+      request.setAttribute("productId", animal.getProductId());
+      request.setAttribute("sceneAction", dayComplete ? "IDLE" : animal.action(day, answered));
+      request.setAttribute("playUrl", path);
+      request.setAttribute("currentDay", day);
+      request.setAttribute("totalDays", totalDays);
+      request.setAttribute("dayTitle", scene.title);
+      request.setAttribute("questionNumber", Math.min(answered + 1, QUESTIONS_PER_DAY));
+      request.setAttribute("questionId", questionId);
+      request.setAttribute("spriteUrl", request.getContextPath() + "/images/experience/" + animal.getSprite() + ".png");
+      request.setAttribute("answerUrl", path + (firstText ? "&type=text" : ""));
+      request.setAttribute("dayComplete", dayComplete);
+      request.setAttribute("reportStage", dayComplete && day == totalDays);
+      request.setAttribute("savedCount", answers.size());
+      if (generation != null) {
+        boolean failed = failGeneration && now >= readyAt;
+        request.setAttribute("generationState", generation.name() + (failed ? "_FAILED" : "_PENDING"));
+        request.setAttribute("retryUrl", path);
+        request.setAttribute("statusUrl", path);
+      }
+      if (dayComplete) {
+        request.setAttribute("dayAnswers", new ArrayList<>(answers.subList(dayStart, answers.size())));
+      } else {
+        request.setAttribute("options", options);
+        request.setAttribute("answerType", options.isEmpty() ? "text" : "choice");
+        request.setAttribute("questionText",
+            scene.prompt(answered, firstText, answers.subList(dayStart, answers.size()), animal));
+      }
+    }
+    request.getRequestDispatcher("/WEB-INF/jsp/experience/Question.jsp").forward(request, response);
+  }
+
+  private String submit(HttpServletRequest request, boolean dayComplete, List<String> options, long now) {
+    String action = request.getParameter("action");
+    if (generation != null) {
+      if ("retry".equals(action) && failGeneration && now >= readyAt)
+        schedule(generation, false, now);
+      return null;
+    }
+    boolean simulateFailure = "1".equals(request.getParameter("failNext"));
+    if ("nextDay".equals(action) && dayComplete && day < totalDays) {
+      day++;
+      schedule(Generation.QUESTION, simulateFailure, now);
+    } else if ("restart".equals(action) && dayComplete) {
+      answers.clear();
+      firstQuestionText = false;
+      day = 1;
+      runId = UUID.randomUUID().toString();
+    } else if ("changeDuration".equals(action) && answers.isEmpty()) {
+      totalDays = totalDays == 3 ? 7 : 3;
+      runId = UUID.randomUUID().toString();
+    } else if (action == null && !dayComplete) {
+      String answer = request.getParameter("answer");
+      answer = answer == null ? "" : answer.trim();
+      if (answer.isEmpty() || answer.length() > 600 || (!options.isEmpty() && !options.contains(answer))) {
+        return options.isEmpty() ? "답변을 1~600자로 적어 주세요." : "화면에 있는 답변 중 하나를 골라 주세요.";
+      }
+      answers.add(answer);
+      if (answers.size() == totalDays * QUESTIONS_PER_DAY) {
+        schedule(Generation.REPORT, simulateFailure, now);
+      } else if (answers.size() % QUESTIONS_PER_DAY != 0) {
+        schedule(Generation.QUESTION, simulateFailure, now);
+      }
+    }
+    return null;
+  }
+
+  private void finishGenerationIfReady(long now) {
+    if (generation != null && now >= readyAt && !failGeneration) {
+      generation = null;
+    }
+  }
+
+  private void schedule(Generation stage, boolean fail, long now) {
+    generation = stage;
+    failGeneration = fail;
+    readyAt = now + 1300;
+    attempt++;
+  }
+}

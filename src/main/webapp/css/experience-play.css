@@ -1,0 +1,125 @@
+/**
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+:root {
+    color-scheme: light;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: #293f35;
+    background: #f7f5ed;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; }
+button, textarea, input { font: inherit; }
+:focus-visible { outline: 3px solid #ab611e; outline-offset: 3px; }
+.play { width: min(100% - 32px, 640px); margin: 0 auto 32px; }
+
+.topbar, .preview { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.topbar { padding: 18px 0; border-bottom: 1px solid #cbd1c5; font-size: .92rem; }
+.topbar a { text-decoration: none; font-weight: 700; }
+.day-header { position: relative; margin: 22px 0 14px; }
+.progress, .speaker { margin: 0; color: #4b6954; font-size: .88rem; font-weight: 700; }
+h1 { margin: 6px 0 0; font-size: clamp(1.4rem, 4.5vw, 2rem); letter-spacing: -.04em; }
+.day-dots { display: flex; gap: 4px; position: absolute; top: 3px; right: 0; }
+.day-dots span { height: 8px; width: 18px; background: #dce2d7; border-radius: 2px; }
+.day-dots .current { background: #477453; }
+.day-dots .done { background: #9ab79a; }
+
+.scene {
+    position: relative;
+    aspect-ratio: 224 / 94;
+    background: #f5eacb url("../images/experience/first-day-room.png") center / cover;
+    image-rendering: pixelated;
+    border: 1px solid #c8b89a;
+    border-radius: 12px 12px 0 0;
+    overflow: hidden;
+}
+.pet { position: absolute; left: 41%; bottom: 17%; width: 17%; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+    .pet { animation: breathe 2.8s steps(1) infinite; }
+    @keyframes breathe { 50% { transform: translateY(-2px); } }
+}
+
+.question { padding: clamp(16px, 3vw, 24px); border: 1px solid #ccd3c8; border-top: 0; border-radius: 0 0 12px 12px; background: #fffef9; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { width: 100%; padding: 0; }
+.speaker, .prompt { display: block; }
+.prompt { margin: 5px 0 16px; font-size: 1.18rem; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.options { display: grid; gap: 7px; }
+.option { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 9px 12px; border: 1px solid #d1d6c9; border-radius: 7px; cursor: pointer; }
+.option input { width: 16px; height: 16px; margin: 0; accent-color: #346047; }
+.option:has(input:checked) { border-color: #4d7958; background: #edf3e8; }
+textarea { width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #a7b4a4; border-radius: 7px; color: inherit; resize: vertical; }
+button { width: 100%; margin-top: 16px; padding: 11px; border: 0; border-radius: 7px; color: #fff; background: #345c45; font-weight: 700; cursor: pointer; }
+button:hover { background: #284936; }
+.error { margin-bottom: 0; color: #933f29; }
+.error:empty { display: none; }
+.answer-list { padding-left: 1.6em; overflow-wrap: anywhere; }
+.answer-list li + li { margin-top: 6px; }
+button:disabled { cursor: wait; opacity: .7; }
+.preview { flex-wrap: wrap; margin: 12px 2px 0; color: #536353; font-size: .84rem; }
+.preview a { font-weight: 700; text-underline-offset: 3px; }
+
+button.secondary, button.preview-mode { color: #345c45; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+button.secondary { margin-top: 6px; }
+button.preview-mode { font-size: inherit; padding: 4px 0; margin: 0; }
+
+.entry-title { margin: 2rem 0 1rem; }
+.entry-card, .entry-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.entry-card { padding: 1rem; background: #fffef9; border: 1px solid #ccd3c8; border-radius: 12px; }
+.entry-pet { width: 64px; image-rendering: pixelated; }
+.entry-card h2, .entry-card p { margin: .2rem 0; }
+.entry-card .experience-entry, .entry-card > .experience-entry-button { margin-left: auto; }
+.entry-shelf { margin-top: 2rem; }
+.entry-shelf h2 { font-size: 1.15rem; }
+.entry-row { justify-content: space-between; padding: 1rem 0; border-block: 1px solid #ccd3c8; }
+
+.animal-list { display: grid; gap: 10px; }
+.login-card { margin-top: 2rem; padding: 1.5rem; border: 1px solid #ccd3c8; background: #fffef9; border-radius: 12px; }
+.login-card a { display: inline-block; margin: 4px 16px 4px 0; }
+.login-link { padding: .65rem .9rem; color: white; background: #345c45; border-radius: 7px; text-decoration: none; }
+.generation h2 { margin-top: 0; }
+.simulate { margin-top: 1rem; color: #536353; font-size: .85rem; }
+.simulate label { display: inline-block; padding: .5rem 0; }
+.scene[data-species=goldfish] {
+    background: repeating-linear-gradient(98deg, transparent 0 15%, #ffffff16 16% 18%, transparent 19% 31%),
+                linear-gradient(#c6e1d9 3%, #95c6c4 4% 60%, #84b6af 81%, #d6c8a0 82%);
+}
+.scene[data-species=goldfish] .pet { bottom: 27%; }
+.scene[data-species=goldfish] .scene-ground { position: absolute; width: 3%; height: 26%; bottom: 17%; left: 21%;
+    background: #6a9576; box-shadow: .6em .3em #74a581, 19em 0 #79a383; }
+.scene[data-species=parrot] .scene-ground { position: absolute; bottom: 21%; left: 30%; width: 42%; height: 4%; background: #897052; }
+.scene[data-species=iguana], .scene[data-species=snake] {
+    background: linear-gradient(#b7ccb0 0 56%, #a0b997 56% 65%, #ddcb9c 65% 79%, #c5b47f 79%);
+}
+.pet-food { position: absolute; left: 55%; bottom: 17%; width: 7%; height: 4%;
+    background: #bc7658; border-top: .22em solid #785643; border-radius: 0 0 .5em .5em; }
+.scene[data-species=goldfish] .pet-food { bottom: 63%; width: 4px; height: 4px; border: 0; box-shadow: 6px -5px #b48a64, 9px 4px #be8d61; }
+@media (prefers-reduced-motion: no-preference) {
+    .scene[data-motion=FEED] .pet { transform-origin: 70% 90%; animation: feed 2.2s steps(3) infinite; }
+    .scene[data-motion=WALK] .pet { animation: walk 4s steps(10) infinite; }
+    .scene[data-motion=SWIM] .pet { animation: swim 6s linear infinite; }
+    .scene[data-motion=HOP] .pet { animation: hop 1.7s steps(5) infinite; }
+    .scene[data-motion=LOOK] .pet { animation: look 3.5s steps(1) infinite; }
+    @keyframes feed { 40%, 60% { transform: translate(18%, 4%) rotate(10deg); } }
+    @keyframes walk { 0%, 100% { transform: translateX(35%); } 23% { transform: translate(-5%,-5%); }
+        49% { transform: translateX(-45%); } 50% { transform: translateX(-45%) scaleX(-1); }
+        74% { transform: translate(-5%,-5%) scaleX(-1); } 99% { transform: translateX(35%) scaleX(-1); } }
+    @keyframes swim { 0%, 100% { transform: translateX(-65%); } 48% { transform: translate(65%,-9%); }
+        50% { transform: translate(65%,-9%) scaleX(-1); } 98% { transform: translateX(-65%) scaleX(-1); } }
+    @keyframes hop { 35% { transform: translate(8%,-24%); } 65% { transform: translate(16%,0); } }
+    @keyframes look { 45%, 70% { transform: scaleX(-1); } }
+}
