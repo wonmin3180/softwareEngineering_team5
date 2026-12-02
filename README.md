@@ -1,3 +1,6 @@
+﻿# softwareEngineering_team5
+소프트웨어공학 5조 JPetStore
+
 MyBatis JPetStore
 =================
 
@@ -77,3 +80,4 @@ Perform integration tests for screen transition.
 ```
 $ ./mvnw clean verify -P tomcat9
 ```
+
