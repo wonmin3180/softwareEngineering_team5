@@ -52,4 +52,8 @@
 
     <!-- scan for mappers and let them be autowired -->
     <mybatis:scan base-package="org.mybatis.jpetstore.mapper" />
+
+    <!-- 개발용 고정 AI 응답 -->
+    <bean id="aiClient"
+          class="org.mybatis.jpetstore.ai.StubAiClient" />
 </beans>
