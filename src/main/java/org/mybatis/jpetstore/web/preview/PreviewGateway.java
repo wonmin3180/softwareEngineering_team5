@@ -17,7 +17,9 @@ package org.mybatis.jpetstore.web.preview;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.util.EnumMap;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -28,12 +30,13 @@ import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 
-/** The demo store is bounded by the six catalog fixtures and belongs to one authenticated session. */
+/** The demo store covers the sample catalog and belongs to one authenticated session. */
 public final class PreviewGateway implements Serializable {
   private static final long serialVersionUID = 1L;
   private static final String KEY = PreviewGateway.class.getName();
   private final String username;
-  private final Map<PreviewAnimal, PlayPreview> records = new EnumMap<>(PreviewAnimal.class);
+  private final Map<PreviewAnimal, PlayPreview> records = new HashMap<>();
+  private final Map<PreviewAnimal, Map<String, String>> setups = new HashMap<>();
 
   private PreviewGateway(String username) {
     this.username = username;
@@ -51,16 +54,13 @@ public final class PreviewGateway implements Serializable {
     request.setCharacterEncoding("UTF-8");
     HttpSession session = request.getSession(false);
     AccountSession account = session == null ? null : (AccountSession) session.getAttribute("accountBean");
-    PreviewAnimal animal = PreviewAnimal.find(request.getParameter("itemId"));
+    String requestedItemId = request.getParameter("itemId");
+    PreviewAnimal animal = PreviewAnimal.find(requestedItemId);
     if (account == null || !account.isAuthenticated()) {
-      response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-      String destination = entry || animal == null ? "/experience/entry.jsp"
-          : "/experience/preview.jsp?itemId=" + animal.getItemId();
-      request.setAttribute("returnUrl", response.encodeURL(request.getContextPath() + destination));
-      request.getRequestDispatcher("/WEB-INF/jsp/experience/Login.jsp").forward(request, response);
+      response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/account"));
       return;
     }
-    if (animal == null) {
+    if (!entry && animal == null || entry && requestedItemId != null && animal == null) {
       response.sendError(404);
       return;
     }
@@ -75,23 +75,53 @@ public final class PreviewGateway implements Serializable {
       if (entry) {
         Map<String, String> progress = new LinkedHashMap<>();
         Map<String, Boolean> completed = new LinkedHashMap<>();
+        Map<String, String> petNames = new HashMap<>();
+        java.util.List<PreviewAnimal> completedAnimals = new ArrayList<>();
+        PreviewGateway currentStore = store;
         long now = System.currentTimeMillis();
-        store.records.forEach((item, record) -> {
+        currentStore.records.forEach((item, record) -> {
           String position = record.position(now);
           if (position == null) {
             completed.put(item.getItemId(), true);
+            completedAnimals.add(item);
           } else {
             progress.put(item.getItemId(), position);
           }
+          Map<String, String> setup = currentStore.setups.get(item);
+          if (setup != null && setup.get("petName") != null) {
+            petNames.put(item.getItemId(), setup.get("petName"));
+          }
         });
+        completedAnimals.sort(
+            Comparator.comparingLong((PreviewAnimal item) -> currentStore.records.get(item).completedAt()).reversed());
         request.setAttribute("completedItems", completed);
-        request.setAttribute("animals", PreviewAnimal.values());
+        request.setAttribute("animals", PreviewAnimal.catalogItems());
         request.setAttribute("progressByItem", progress);
+        request.setAttribute("petNames", petNames);
+        request.setAttribute("completedAnimals", completedAnimals);
+        if (animal != null) {
+          String position = progress.get(animal.getItemId());
+          request.setAttribute("selectedAnimal", animal);
+          request.setAttribute("selectedProgress", position);
+          request.setAttribute("selectedCompleted", Boolean.TRUE.equals(completed.get(animal.getItemId())));
+          request.setAttribute("selectedSetupUrl",
+              request.getContextPath() + "/experience/setup.jsp?itemId=" + animal.getItemId());
+          request.setAttribute("selectedResumeUrl",
+              request.getContextPath() + "/experience/preview.jsp?itemId=" + animal.getItemId());
+          request.setAttribute("selectedReportUrl",
+              request.getContextPath() + "/experience/report.jsp?itemId=" + animal.getItemId());
+        }
         play = null;
       } else {
         play = store.records.get(animal);
         if (play == null && !"POST".equals(method)) {
-          play = new PlayPreview();
+          Map<String, String> setup = store.setups.get(animal);
+          if (setup == null) {
+            response.sendRedirect(response
+                .encodeRedirectURL(request.getContextPath() + "/experience/setup.jsp?itemId=" + animal.getItemId()));
+            return;
+          }
+          play = new PlayPreview("7".equals(setup.get("totalDays")) ? 7 : 3, setup);
           store.records.put(animal, play);
         }
       }
@@ -104,5 +134,157 @@ public final class PreviewGateway implements Serializable {
       request.setAttribute("animal", animal);
       play.handle(request, response);
     }
+  }
+
+  /** Collects the front-end setup before creating the session preview. */
+  public static void setup(HttpServletRequest request, HttpServletResponse response)
+      throws IOException, ServletException {
+    response.setHeader("Cache-Control", "no-store");
+    request.setCharacterEncoding("UTF-8");
+    String method = request.getMethod();
+    if (!"GET".equals(method) && !"POST".equals(method)) {
+      response.setHeader("Allow", "GET, POST");
+      response.sendError(405);
+      return;
+    }
+    PreviewAnimal animal = PreviewAnimal.find(request.getParameter("itemId"));
+    if (animal == null) {
+      response.sendError(404);
+      return;
+    }
+    HttpSession session = request.getSession(false);
+    AccountSession account = session == null ? null : (AccountSession) session.getAttribute("accountBean");
+    if (account == null || !account.isAuthenticated()) {
+      response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/account"));
+      return;
+    }
+    if ("POST".equals(method)) {
+      String name = request.getParameter("petName");
+      String budget = request.getParameter("monthlyBudget");
+      String duration = request.getParameter("totalDays");
+      String outingTime = request.getParameter("absenceRange");
+      String hasPet = request.getParameter("hasExistingPet");
+      String existingPetType = request.getParameter("existingPetType");
+      long amount;
+      try {
+        amount = Long.parseLong(budget == null ? "" : budget);
+      } catch (NumberFormatException exception) {
+        amount = 0;
+      }
+      boolean validName = name != null && !name.trim().isEmpty() && name.trim().length() <= 20;
+      boolean validBudget = amount >= 1 && amount <= 100_000_000L;
+      boolean validDuration = "3".equals(duration) || "7".equals(duration) && animal.isSeasonalCareAvailable();
+      boolean validOuting = "under2".equals(outingTime) || "2to5".equals(outingTime) || "over5".equals(outingTime);
+      boolean validHasPet = "true".equals(hasPet) || "false".equals(hasPet);
+      boolean validExistingPet = "false".equals(hasPet)
+          || (existingPetType != null && !existingPetType.trim().isEmpty() && existingPetType.trim().length() <= 40);
+      if (!validName || !validBudget || !validDuration || !validOuting || !validHasPet || !validExistingPet) {
+        if (!validName)
+          request.setAttribute("nameError", "이름을 1~20자로 입력해 주세요.");
+        if (!validBudget)
+          request.setAttribute("budgetError", "월 예산을 1원 이상 1억원 이하로 입력해 주세요.");
+        if (!validOuting)
+          request.setAttribute("outingError", "외출 시간을 선택해 주세요.");
+        if (!validDuration)
+          request.setAttribute("durationError", "체험 기간을 선택해 주세요.");
+        if (!validExistingPet)
+          request.setAttribute("existingPetError", "기존 반려동물 종류를 입력해 주세요.");
+        if (!validDuration || !validOuting || !validHasPet || !validExistingPet)
+          request.setAttribute("setupError", "체험 기간과 나머지 항목을 확인해 주세요.");
+        request.setAttribute("animal", animal);
+        request.setAttribute("startUrl", request.getContextPath() + "/experience/setup.jsp");
+        request.getRequestDispatcher("/WEB-INF/jsp/experience/Setup.jsp").forward(request, response);
+        return;
+      }
+      synchronized (session) {
+        String username = account.getAccount().getUsername();
+        PreviewGateway store = (PreviewGateway) session.getAttribute(KEY);
+        if (store == null || !store.username.equals(username)) {
+          store = new PreviewGateway(username);
+          session.setAttribute(KEY, store);
+        }
+        store.records.remove(animal);
+        Map<String, String> values = new HashMap<>();
+        values.put("petName", name.trim());
+        values.put("monthlyBudget", Long.toString(amount));
+        values.put("absenceRange", outingTime);
+        values.put("hasExistingPet", hasPet);
+        values.put("existingPetType", existingPetType == null ? "" : existingPetType.trim());
+        values.put("totalDays", duration);
+        store.setups.put(animal, values);
+      }
+      response.setStatus(HttpServletResponse.SC_SEE_OTHER);
+      response.setHeader("Location",
+          response.encodeURL(request.getContextPath() + "/experience/preview.jsp?itemId=" + animal.getItemId()));
+      return;
+    }
+    request.setAttribute("animal", animal);
+    request.setAttribute("startUrl", request.getContextPath() + "/experience/setup.jsp");
+    request.getRequestDispatcher("/WEB-INF/jsp/experience/Setup.jsp").forward(request, response);
+  }
+
+  /** Shows the completed preview report owned by the signed-in member. */
+  public static void report(HttpServletRequest request, HttpServletResponse response)
+      throws IOException, ServletException {
+    response.setHeader("Cache-Control", "no-store");
+    PreviewAnimal animal = PreviewAnimal.find(request.getParameter("itemId"));
+    if (animal == null) {
+      response.sendError(404);
+      return;
+    }
+    HttpSession session = request.getSession(false);
+    AccountSession account = session == null ? null : (AccountSession) session.getAttribute("accountBean");
+    if (account == null || !account.isAuthenticated()) {
+      response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/account"));
+      return;
+    }
+    synchronized (session) {
+      PreviewGateway store = (PreviewGateway) session.getAttribute(KEY);
+      String username = account.getAccount().getUsername();
+      PlayPreview play = store == null || !store.username.equals(username) ? null : store.records.get(animal);
+      if (play == null || play.position(System.currentTimeMillis()) != null) {
+        response.sendError(HttpServletResponse.SC_NOT_FOUND);
+        return;
+      }
+      request.setAttribute("animal", animal);
+      java.util.List<String> answers = play.reportAnswers();
+      request.setAttribute("answers", answers);
+      request.setAttribute("duration", answers.size() == 28 ? 7 : 3);
+      java.util.List<Map<String, String>> preparedPoints = new ArrayList<>();
+      addEvidence(preparedPoints, "첫날 머물 공간이나 행동을 미리 생각했어요.", answers, 0);
+      addEvidence(preparedPoints, "외출 중 돌봄 방법을 골랐어요.", answers, 4);
+      addEvidence(preparedPoints, "평소와 다른 점을 살펴볼 항목을 정했어요.", answers, 8);
+      java.util.List<Map<String, String>> followUps = new ArrayList<>();
+      addFollowUp(followUps, "첫날 필요한 안전한 공간과 용품을 확인해 보세요.", answers, 3);
+      addFollowUp(followUps, "외출 때 돌봄을 부탁할 사람과 일정을 정해 보세요.", answers, 7);
+      addFollowUp(followUps, "월 예산에 용품과 진료 비용이 포함되는지 확인해 보세요.", answers, 11);
+      request.setAttribute("preparedPoints", preparedPoints);
+      request.setAttribute("followUps", followUps);
+      request.setAttribute("setup", store.setups.get(animal));
+      Map<String, String> setup = store.setups.get(animal);
+      request.setAttribute("petName", setup == null ? animal.getPetName() : setup.get("petName"));
+      request.setAttribute("reportId", animal.getItemId());
+    }
+    request.getRequestDispatcher("/WEB-INF/jsp/experience/Report.jsp").forward(request, response);
+  }
+
+  private static void addEvidence(java.util.List<Map<String, String>> points, String title,
+      java.util.List<String> answers, int answerIndex) {
+    if (answers.size() <= answerIndex)
+      return;
+    Map<String, String> point = new HashMap<>();
+    point.put("title", title);
+    point.put("evidence", answers.get(answerIndex));
+    points.add(point);
+  }
+
+  private static void addFollowUp(java.util.List<Map<String, String>> followUps, String question,
+      java.util.List<String> answers, int answerIndex) {
+    if (answers.size() <= answerIndex)
+      return;
+    Map<String, String> item = new HashMap<>();
+    item.put("question", question);
+    item.put("evidence", answers.get(answerIndex));
+    followUps.add(item);
   }
 }

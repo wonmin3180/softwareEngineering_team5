@@ -51,14 +51,13 @@ class PreviewGatewayTest {
   }
 
   @Test
-  void guestsSeeLoginAndKeepTheirItemForTheReturnTrip() throws Exception {
+  void guestsAreSentToTheDefaultAccountPage() throws Exception {
     MockHttpServletRequest request = request("GET", "EST-20");
     MockHttpServletResponse response = open(request, false);
-    assertThat(response.getStatus()).isEqualTo(401);
-    assertThat(response.getForwardedUrl()).endsWith("/Login.jsp");
-    assertThat(request.getAttribute("returnUrl").toString()).endsWith("preview.jsp?itemId=EST-20");
-    assertThat(open(request("GET", null), true).getStatus()).isEqualTo(401);
-    assertThat(open(request("POST", "EST-20"), false).getStatus()).isEqualTo(401);
+    assertThat(response.getStatus()).isEqualTo(302);
+    assertThat(response.getRedirectedUrl()).endsWith("/account");
+    assertThat(open(request("GET", null), true).getRedirectedUrl()).endsWith("/account");
+    assertThat(open(request("POST", "EST-20"), false).getRedirectedUrl()).endsWith("/account");
   }
 
   @Test

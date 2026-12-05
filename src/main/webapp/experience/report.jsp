@@ -15,7 +15,6 @@
        limitations under the License.
 
 --%>
-<%@ page pageEncoding="UTF-8" %>
-<details class="simulate"><summary>실패 상황 테스트</summary>
-    <label><input type="checkbox" name="failNext" value="1"> 다음 생성을 한 번 실패시키기</label>
-</details>
+<%@ page pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true"
+         import="org.mybatis.jpetstore.web.preview.PreviewGateway" %>
+<% PreviewGateway.report(request, response); %>
