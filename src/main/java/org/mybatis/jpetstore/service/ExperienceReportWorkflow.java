@@ -48,6 +48,16 @@ public class ExperienceReportWorkflow {
     if (user == null || user.trim().isEmpty()) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
     }
+    if (experiences.findOwnedExperience(id, user) == null) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+    }
+    return GenerationGate.run("report:" + id, null, () -> generateExclusive(id, user, retry));
+  }
+
+  private ExperienceReport generateExclusive(long id, String user, boolean retry) {
+    if (user == null || user.trim().isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+    }
     Map<String, Object> experience = experiences.findOwnedExperience(id, user);
     if (experience == null) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND);

@@ -53,6 +53,72 @@ class BackendReportIntegrationTest {
   }
   @AfterEach
   void close() { if (app != null) app.close(); }
+
+  @Test
+  void overlappingQuestionsCallAiOnceAndKeepOwnershipChecks() throws Exception {
+    java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+    AiQuestionService ai = new AiQuestionService(input -> {
+      calls.incrementAndGet(); entered.countDown();
+      try {
+        if (!release.await(10, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException();
+      } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IllegalStateException(); }
+      return new StubAiClient().generateQuestion(input);
+    });
+    ExperienceQuestionWorkflow first = new ExperienceQuestionWorkflow(app.getBean(ExperienceMapper.class), ai,
+        app.getBean(DataSource.class), app.getBean(PlatformTransactionManager.class));
+    ExperienceQuestionWorkflow second = new ExperienceQuestionWorkflow(app.getBean(ExperienceMapper.class), ai,
+        app.getBean(DataSource.class), app.getBean(PlatformTransactionManager.class));
+    java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+    try {
+      java.util.concurrent.Future<Boolean> result = executor.submit(() -> first.generateIfPending(id,"j2ee",true));
+      assertTrue(entered.await(5, java.util.concurrent.TimeUnit.SECONDS));
+      assertThrows(ResponseStatusException.class, () -> second.generateIfPending(id,"ACID",true));
+      assertTrue(second.generateIfPending(id,"j2ee",true));
+      assertEquals(1,calls.get());
+      release.countDown();
+      assertTrue(result.get(5, java.util.concurrent.TimeUnit.SECONDS));
+      assertTrue(second.generateIfPending(id,"j2ee",true));
+      assertEquals(1,calls.get());
+      assertEquals("AWAITING_ANSWER",status());
+    } finally { release.countDown(); executor.shutdownNow(); }
+  }
+
+  @Test
+  void overlappingReportsCallAiOnceThenReuseSavedReport() throws Exception {
+    seed(3,true);
+    jdbc.update("UPDATE experience SET status='REPORT_PENDING' WHERE experience_id=?",id);
+    java.util.concurrent.CountDownLatch entered = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+    ReportAiClient ai = context -> {
+      calls.incrementAndGet(); entered.countDown();
+      try {
+        if (!release.await(10, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException();
+      } catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new IllegalStateException(); }
+      return new StubReportAiClient().generateReport(context);
+    };
+    ReportGenerationService generation = new ReportGenerationService(app.getBean(ReportMapper.class),
+        app.getBean(DatabaseReportAdapter.class), ai, app.getBean(ReportService.class));
+    ExperienceReportWorkflow first = new ExperienceReportWorkflow(app.getBean(ExperienceMapper.class),
+        app.getBean(ReportMapper.class), generation, app.getBean(DataSource.class), app.getBean(PlatformTransactionManager.class));
+    ExperienceReportWorkflow second = new ExperienceReportWorkflow(app.getBean(ExperienceMapper.class),
+        app.getBean(ReportMapper.class), generation, app.getBean(DataSource.class), app.getBean(PlatformTransactionManager.class));
+    java.util.concurrent.ExecutorService executor = java.util.concurrent.Executors.newSingleThreadExecutor();
+    try {
+      java.util.concurrent.Future<ExperienceReport> result = executor.submit(() -> first.generateIfPending(id,"j2ee",true));
+      assertTrue(entered.await(5,java.util.concurrent.TimeUnit.SECONDS));
+      assertThrows(ResponseStatusException.class, () -> second.generateIfPending(id,"ACID",true));
+      assertNull(second.generateIfPending(id,"j2ee",true));
+      assertEquals(1,calls.get());
+      release.countDown();
+      assertNotNull(result.get(5,java.util.concurrent.TimeUnit.SECONDS));
+      assertNotNull(second.generateIfPending(id,"j2ee",true));
+      assertEquals(1,calls.get());
+      assertEquals("COMPLETED",status());
+    } finally { release.countDown(); executor.shutdownNow(); }
+  }
   private void seed(int days, boolean lastAnswered) {
     jdbc.update("UPDATE experience SET total_days=?,current_day=?,question_number=4,status='AWAITING_ANSWER' WHERE experience_id=?",
         days, days, id);

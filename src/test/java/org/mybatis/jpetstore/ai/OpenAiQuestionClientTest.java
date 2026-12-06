@@ -29,7 +29,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 class OpenAiQuestionClientTest {
   @Test void selectsOnlyApplicableReviewedMaterials() {
     CareMaterialCatalog catalog=new CareMaterialCatalog();
-    assertEquals(1,catalog.forProduct("K9-BD-01","DOGS").size());
+    assertEquals(2,catalog.forProduct("K9-BD-01","DOGS").size());
     assertEquals(1,catalog.forProduct("FI-FW-02","FISH").size());
     assertTrue(catalog.forProduct("FI-SW-02","FISH").isEmpty());
     assertTrue(catalog.forProduct("RP-SN-01","REPTILES").isEmpty());

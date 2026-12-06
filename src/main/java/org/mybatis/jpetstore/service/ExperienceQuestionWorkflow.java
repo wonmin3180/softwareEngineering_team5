@@ -43,6 +43,11 @@ public class ExperienceQuestionWorkflow {
 
   /** Returns false for a report stage; retries never modify an already served question. */
   public boolean generateIfPending(long id, String user, boolean retry) {
+    owned(id, user); // Authorize even overlapping requests before returning.
+    return GenerationGate.run("question:" + id, true, () -> generateExclusive(id, user, retry));
+  }
+
+  private boolean generateExclusive(long id, String user, boolean retry) {
     if (TransactionSynchronizationManager.isActualTransactionActive()) {
       throw new IllegalStateException("질문 생성은 트랜잭션 밖에서 호출해야 합니다.");
     }

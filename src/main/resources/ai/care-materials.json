@@ -1,6 +1,90 @@
 [
- {"materialId":"nias-pre-adoption-v1","speciesKey":"DOGS","topic":"adoption-preparation","season":"GENERAL","content":"가족의 동의, 장기간 돌봄 책임, 함께할 시간과 관리 비용을 입양 전에 확인한다. 가족의 알레르기와 배변·털·소음 등 생활 변화도 고려한다. 특정 비용이나 하루 시간의 합격 기준을 제시하지 않는 일반 준비 자료다.","organization":"국립축산과학원","documentTitle":"입양 또는 분양 방법: 반려동물 기르기 전 고려해야 할 사항","url":"https://www.nias.go.kr/companion/new_petBoard.do?cmCode=M210521165508815","checkedAt":"2026-12-06"},
- {"materialId":"nias-pre-adoption-cat-v1","speciesKey":"CATS","topic":"adoption-preparation","season":"GENERAL","content":"가족의 동의, 장기간 돌봄 책임, 함께할 시간과 관리 비용을 입양 전에 확인한다. 가족의 알레르기와 배변·털·소음 등 생활 변화도 고려한다. 특정 비용이나 하루 시간의 합격 기준을 제시하지 않는 일반 준비 자료다.","organization":"국립축산과학원","documentTitle":"입양 또는 분양 방법: 반려동물 기르기 전 고려해야 할 사항","url":"https://www.nias.go.kr/companion/new_petBoard.do?cmCode=M210521165508815","checkedAt":"2026-12-06"},
- {"materialId":"rspca-goldfish-preparation-v1","speciesKey":"FI-FW-02","topic":"aquarium-preparation","season":"GENERAL","content":"물고기를 들이기 전에 해당 종에 맞는 수조를 준비하고 여과에 필요한 유익한 박테리아가 자리 잡도록 물고기 없이 수조를 안정화한다. 서로 다른 어종의 환경과 사회적 요구를 동일하게 취급하지 않는다. 이 요약에는 수조 용량·수온·수질 수치의 판단 기준이 없다.","organization":"RSPCA","documentTitle":"Keeping fish as pets","url":"https://www.rspca.org.uk/adviceandwelfare/pets/fish","checkedAt":"2026-12-06"},
- {"materialId":"rspca-bird-general-v1","speciesKey":"BIRDS","topic":"species-specific-preparation","season":"GENERAL","content":"반려조는 먹이 찾기, 비행, 다른 새와의 관계 등 행동적 요구를 가진다. 종마다 필요한 환경과 돌봄이 다르므로 선택한 종의 요구를 별도로 조사해야 한다. 일반 안내이며 아마존앵무나 핀치의 구체적인 먹이·케이지 크기 기준은 제공하지 않는다.","organization":"RSPCA","documentTitle":"How to care for your pet bird","url":"https://www.rspca.org.uk/adviceandwelfare/pets/birds","checkedAt":"2026-12-06"}
+  {
+    "materialId": "nias-pre-adoption-v1",
+    "speciesKey": "DOGS",
+    "topic": "adoption-preparation",
+    "season": "GENERAL",
+    "content": "가족의 동의, 장기간 돌봄 책임, 함께할 시간과 관리 비용을 입양 전에 확인한다. 가족의 알레르기와 배변·털·소음 등 생활 변화도 고려한다. 특정 비용이나 하루 시간의 합격 기준을 제시하지 않는 일반 준비 자료다.",
+    "organization": "국립축산과학원",
+    "documentTitle": "입양 또는 분양 방법: 반려동물 기르기 전 고려해야 할 사항",
+    "url": "https://www.nias.go.kr/companion/new_petBoard.do?cmCode=M210521165508815",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "materialId": "nias-pre-adoption-cat-v1",
+    "speciesKey": "CATS",
+    "topic": "adoption-preparation",
+    "season": "GENERAL",
+    "content": "가족의 동의, 장기간 돌봄 책임, 함께할 시간과 관리 비용을 입양 전에 확인한다. 가족의 알레르기와 배변·털·소음 등 생활 변화도 고려한다. 특정 비용이나 하루 시간의 합격 기준을 제시하지 않는 일반 준비 자료다.",
+    "organization": "국립축산과학원",
+    "documentTitle": "입양 또는 분양 방법: 반려동물 기르기 전 고려해야 할 사항",
+    "url": "https://www.nias.go.kr/companion/new_petBoard.do?cmCode=M210521165508815",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "materialId": "rspca-goldfish-preparation-v1",
+    "speciesKey": "FI-FW-02",
+    "topic": "aquarium-preparation",
+    "season": "GENERAL",
+    "content": "물고기를 들이기 전에 해당 종에 맞는 수조를 준비하고 여과에 필요한 유익한 박테리아가 자리 잡도록 물고기 없이 수조를 안정화한다. 서로 다른 어종의 환경과 사회적 요구를 동일하게 취급하지 않는다. 이 요약에는 수조 용량·수온·수질 수치의 판단 기준이 없다.",
+    "organization": "RSPCA",
+    "documentTitle": "Keeping fish as pets",
+    "url": "https://www.rspca.org.uk/adviceandwelfare/pets/fish",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "materialId": "rspca-bird-general-v1",
+    "speciesKey": "BIRDS",
+    "topic": "species-specific-preparation",
+    "season": "GENERAL",
+    "content": "반려조는 먹이 찾기, 비행, 다른 새와의 관계 등 행동적 요구를 가진다. 종마다 필요한 환경과 돌봄이 다르므로 선택한 종의 요구를 별도로 조사해야 한다. 일반 안내이며 아마존앵무나 핀치의 구체적인 먹이·케이지 크기 기준은 제공하지 않는다.",
+    "organization": "RSPCA",
+    "documentTitle": "How to care for your pet bird",
+    "url": "https://www.rspca.org.uk/adviceandwelfare/pets/birds",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "materialId": "rspca-dog-enrichment-v1",
+    "speciesKey": "DOGS",
+    "topic": "environment-and-play",
+    "season": "GENERAL",
+    "content": "개의 상태에 맞게 탐색하고 놀 수 있는 공간과 안전한 장난감을 준비한다. 씹기와 놀이 등 행동 욕구를 충족할 방법을 계획한다. 품종별 운동 시간이나 강도의 기준은 제공하지 않는다.",
+    "organization": "RSPCA",
+    "documentTitle": "Creating a good home for your dog",
+    "url": "https://www.rspca.org.uk/adviceandwelfare/pets/dogs/environment",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "materialId": "rspca-cat-environment-v1",
+    "speciesKey": "CATS",
+    "topic": "environment-and-rest",
+    "season": "GENERAL",
+    "content": "조용하고 깨끗한 휴식 장소, 안전하게 숨을 곳과 오를 곳, 놀이 공간을 준비한다. 화장실은 먹이와 잠자리에서 분리한다. 여러 고양이가 살면 각자 피하거나 쉴 자원도 마련한다.",
+    "organization": "RSPCA",
+    "documentTitle": "Creating a good home for cats",
+    "url": "https://www.rspca.org.uk/adviceandwelfare/pets/cats/environment",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "materialId": "oata-koi-pond-v1",
+    "speciesKey": "FI-FW-01",
+    "topic": "pond-preparation",
+    "season": "GENERAL",
+    "content": "코이는 성체 크기를 고려한 연못과 여과·물 순환 장비가 필요하다. 수질 변화를 정기적으로 확인하고 먹이 과다 공급을 피한다. 입양 전에 유지관리 시간과 전문 장비를 준비할 수 있는지 확인한다. 다른 어종의 사육 기준으로 일반화하지 않는다.",
+    "organization": "OATA",
+    "documentTitle": "How to look after pond fish",
+    "url": "https://ornamentalfish.org/what-we-do/advice-information/care-sheets/caresheets-coldwater-fish/how-to-look-after-pond-fish/",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "materialId": "rspca-green-iguana-environment-v1",
+    "speciesKey": "RP-LI-02",
+    "topic": "vivarium-preparation",
+    "season": "GENERAL",
+    "content": "그린이구아나는 성장 후의 크기를 고려한 넓은 사육 공간과 오를 가지, 숨을 곳이 필요하다. 낮밤 조명, 따뜻한 곳과 서늘한 곳, 온도 조절 및 습도 확인 장비를 준비해야 한다. 이 자료는 그린이구아나에 한정되며 다른 이구아나 종이나 뱀의 기준이 아니다. 구체적 온도·습도나 치료 지침은 제공하지 않는다.",
+    "organization": "RSPCA",
+    "documentTitle": "Factsheet – Suitable pets? Green iguana",
+    "url": "https://www.rspca.org.uk/documents/1494931/0/FS%2BSuitable%2Bpets.pdf/891d4374-0a93-7a38-5095-74ad89c96e52?t=1555170096579",
+    "checkedAt": "2026-12-07"
+  }
 ]
