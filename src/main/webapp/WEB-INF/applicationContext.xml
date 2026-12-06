@@ -31,6 +31,7 @@
     <jdbc:embedded-database id="dataSource">
         <jdbc:script location="classpath:database/jpetstore-hsqldb-schema.sql"/>
         <jdbc:script location="classpath:database/jpetstore-hsqldb-dataload.sql"/>
+        <jdbc:script location="classpath:database/experience-report-schema.sql"/>
     </jdbc:embedded-database>
 
     <!-- transaction manager, use DataSourceTransactionManager" for JDBC local tx -->
@@ -55,5 +56,23 @@
 
     <!-- 개발용 고정 AI 응답 -->
     <bean id="aiClient"
-          class="org.mybatis.jpetstore.ai.StubAiClient" />
+          class="org.mybatis.jpetstore.ai.AiClientFactory" factory-method="question" />
+    <!-- Defaults to unpaid stubs. Live clients require explicit environment flags after approval. -->
+    <bean id="reportAiClient" class="org.mybatis.jpetstore.ai.AiClientFactory" factory-method="report"/>
+    <bean id="databaseReportAdapter" class="org.mybatis.jpetstore.service.DatabaseReportAdapter">
+        <constructor-arg ref="dataSource"/><constructor-arg ref="transactionManager"/>
+    </bean>
+    <bean id="reportService" class="org.mybatis.jpetstore.service.ReportService">
+        <constructor-arg ref="reportMapper"/><constructor-arg ref="databaseReportAdapter"/>
+        <constructor-arg ref="transactionManager"/>
+    </bean>
+    <bean id="reportGenerationService" class="org.mybatis.jpetstore.service.ReportGenerationService">
+        <constructor-arg ref="reportMapper"/><constructor-arg ref="databaseReportAdapter"/>
+        <constructor-arg ref="reportAiClient"/><constructor-arg ref="reportService"/>
+    </bean>
+    <bean id="experienceReportWorkflow" class="org.mybatis.jpetstore.service.ExperienceReportWorkflow">
+        <constructor-arg ref="experienceMapper"/><constructor-arg ref="reportMapper"/>
+        <constructor-arg ref="reportGenerationService"/><constructor-arg ref="dataSource"/>
+        <constructor-arg ref="transactionManager"/>
+    </bean>
 </beans>

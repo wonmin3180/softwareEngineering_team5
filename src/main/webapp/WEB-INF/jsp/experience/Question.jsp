@@ -69,12 +69,24 @@
                         <c:forEach var="answer" items="${dayAnswers}"><li><c:out value="${answer}"/></li></c:forEach>
                     </ol>
                 </details>
-                <c:if test="${!reportStage}">
+                <c:if test="${!reportStage && (preview || (canNextDay && !canExtend))}">
                     <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
                         <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
                         <input type="hidden" name="action" value="nextDay">
                         <c:if test="${preview}"><%@ include file="SimulateFailure.jspf" %></c:if>
                         <button type="submit">다음 날로</button>
+                    </form>
+                </c:if>
+                <c:if test="${canExtend && !preview}">
+                    <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
+                        <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
+                        <input type="hidden" name="action" value="finish">
+                        <button type="submit">3일 체험 마치고 리포트 보기</button>
+                    </form>
+                    <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
+                        <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
+                        <input type="hidden" name="action" value="extend">
+                        <button type="submit" class="secondary">7일 체험으로 연장</button>
                     </form>
                 </c:if>
                 <c:if test="${preview}">

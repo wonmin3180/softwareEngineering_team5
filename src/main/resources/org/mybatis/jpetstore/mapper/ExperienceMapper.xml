@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.ExperienceMapper">
+
+    <sql id="experienceColumns">
+        experience_id AS "experienceId",
+    user_id AS "userId",
+    item_id AS "itemId",
+    total_days AS "totalDays",
+    monthly_budget AS "monthlyBudget",
+    absence_range AS "absenceRange",
+    has_existing_pet AS "hasExistingPet",
+    existing_pet_type AS "existingPetType",
+    pet_name AS "petName",
+    current_day AS "currentDay",
+    question_number AS "questionNumber",
+    status AS "status",
+    created_at AS "createdAt"
+    </sql>
+
+    <sql id="questionColumns">
+        question_id AS "questionId",
+    experience_id AS "experienceId",
+    day_number AS "dayNumber",
+    question_number AS "questionNumber",
+    question_text AS "questionText",
+    answer_type AS "answerType",
+    options_json AS "optionsJson"
+    </sql>
+
+    <insert id="insertExperience"
+            parameterType="map"
+            useGeneratedKeys="true"
+            keyProperty="experienceId"
+            keyColumn="EXPERIENCE_ID">
+        INSERT INTO experience (
+            user_id,
+            item_id,
+            total_days,
+            monthly_budget,
+            absence_range,
+            has_existing_pet,
+            existing_pet_type,
+            pet_name
+        ) VALUES (
+                     #{userId},
+                     #{itemId},
+                     #{totalDays},
+                     #{monthlyBudget},
+                     #{absenceRange},
+                     #{hasExistingPet},
+                     #{existingPetType,jdbcType=VARCHAR},
+                     #{petName}
+                 )
+    </insert>
+
+    <select id="findOwnedExperience" resultType="map">
+        SELECT <include refid="experienceColumns"/>
+        FROM experience
+        WHERE experience_id = #{experienceId}
+        AND user_id = #{userId}
+    </select>
+
+    <select id="findActiveExperiences" resultType="map">
+        SELECT <include refid="experienceColumns"/>
+        FROM experience
+        WHERE user_id = #{userId}
+        AND status &lt;&gt; 'COMPLETED'
+        <if test="itemId != null">
+            AND item_id = #{itemId}
+        </if>
+        ORDER BY experience_id DESC
+    </select>
+
+    <insert id="insertQuestion"
+            parameterType="map"
+            useGeneratedKeys="true"
+            keyProperty="questionId"
+            keyColumn="QUESTION_ID">
+        INSERT INTO experience_question (
+            experience_id,
+            day_number,
+            question_number,
+            question_text,
+            answer_type,
+            options_json
+        ) VALUES (
+                     #{experienceId},
+                     #{dayNumber},
+                     #{questionNumber},
+                     #{questionText},
+                     #{answerType},
+                     #{optionsJson}
+                 )
+    </insert>
+
+    <select id="findQuestion" resultType="map">
+        SELECT <include refid="questionColumns"/>
+        FROM experience_question
+        WHERE experience_id = #{experienceId}
+        AND day_number = #{dayNumber}
+        AND question_number = #{questionNumber}
+    </select>
+
+    <select id="findQuestionById" resultType="map">
+        SELECT <include refid="questionColumns"/>
+        FROM experience_question
+        WHERE experience_id = #{experienceId}
+        AND question_id = #{questionId}
+    </select>
+
+    <select id="findAnswer" resultType="string">
+        SELECT answer_text
+        FROM experience_answer
+        WHERE question_id = #{questionId}
+    </select>
+
+    <insert id="insertAnswer">
+        INSERT INTO experience_answer (
+            question_id,
+            answer_text
+        ) VALUES (
+                     #{questionId},
+                     #{answerText}
+                 )
+    </insert>
+
+    <select id="findAnsweredQuestions" resultType="map">
+        SELECT q.question_id AS "questionId",
+               q.day_number AS "dayNumber",
+               q.question_number AS "questionNumber",
+               q.question_text AS "questionText",
+               a.answer_text AS "answerText"
+        FROM experience_question q
+                 JOIN experience_answer a
+                      ON a.question_id = q.question_id
+        WHERE q.experience_id = #{experienceId}
+        ORDER BY q.day_number, q.question_number
+    </select>
+
+    <update id="updateProgress">
+        UPDATE experience
+        SET current_day = #{nextDay},
+            question_number = #{nextQuestion},
+            status = #{nextStatus},
+            active_slot = CASE
+                              WHEN #{nextStatus} = 'COMPLETED' THEN experience_id
+                              ELSE 0
+                END
+        WHERE experience_id = #{experienceId}
+          AND current_day = #{expectedDay}
+          AND question_number = #{expectedQuestion}
+          AND status = #{expectedStatus}
+    </update>
+
+    <!-- 예상한 상태가 그대로인 경우에만 진행을 변경한다. -->
+    <update id="transitionProgress" parameterType="map">
+        UPDATE experience
+        SET total_days = #{nextTotalDays},
+            current_day = #{nextDay},
+            question_number = #{nextQuestion},
+            status = #{nextStatus},
+            active_slot = CASE
+                              WHEN #{nextStatus} = 'COMPLETED' THEN experience_id
+                              ELSE 0
+                END
+        WHERE experience_id = #{experienceId}
+          AND user_id = #{userId}
+          AND total_days = #{expectedTotalDays}
+          AND current_day = #{expectedDay}
+          AND question_number = #{expectedQuestion}
+          AND status = #{expectedStatus}
+    </update>
+
+</mapper>

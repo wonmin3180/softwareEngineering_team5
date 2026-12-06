@@ -33,6 +33,9 @@ public class QuestionGenerationRequest {
   private String existingPetType;
   private String petName;
 
+  private List<CareMaterial> careMaterials = new ArrayList<>();
+  public List<CareMaterial> getCareMaterials() { return careMaterials; }
+  public void setCareMaterials(List<CareMaterial> values) { careMaterials = new ArrayList<>(values); }
   private List<PreviousTurn> previousTurns = new ArrayList<>();
 
   public Long getExperienceId() {

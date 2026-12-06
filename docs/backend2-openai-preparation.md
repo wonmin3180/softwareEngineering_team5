@@ -1,0 +1,146 @@
+# 백엔드 2 OpenAI 요청 준비
+
+## 구현 범위
+Java 8 소스 호환, 기존 Jackson 사용. 추가 의존성 및 자동 Spring 등록 없음.
+OpenAiReportClient HTTP 어댑터를 추가했다. 자동 등록하지 않으므로 기존 Stub 생성·저장 흐름을 유지한다.
+OpenAiReportConfig → OpenAiReportRequestBuilder.build(config, context)로
+Responses API POST https://api.openai.com/v1/responses 요청 본문만 생성한다.
+build는 활성 설정을 요구하지만 네트워크 호출은 하지 않는다.
+
+## 환경변수
+| 이름 | 기본값 | 의미 |
+| --- | --- | --- |
+| REPORT_OPENAI_ENABLED | false | 명시적으로 true/false만 허용 |
+| OPENAI_API_KEY | 없음 | 활성 설정에서 필수, Authorization 헤더 전용 |
+| REPORT_OPENAI_MODEL | 없음 | 활성 설정에서 필수, 모델을 임의 선택하지 않음 |
+| REPORT_OPENAI_REASONING_EFFORT | 생략 | none/minimal/low/medium/high/xhigh, 실제 모델 지원 확인 필요 |
+| REPORT_OPENAI_CONNECT_TIMEOUT_MS | 5000 | 연결 제한 |
+| REPORT_OPENAI_REQUEST_TIMEOUT_MS | 60000 | HTTP 전체 요청 시간 예산 |
+| REPORT_OPENAI_MAX_OUTPUT_TOKENS | 4096 | 최대 출력 토큰 |
+
+설정 로드: OpenAiReportConfig.fromEnvironment(System.getenv()).
+테스트는 System.getenv() 대신 가짜 Map을 사용하므로 실제 키를 읽지 않는다.
+키는 저장소/설정 예제/요청 본문/로그에 넣지 않는다. 설정 객체 직렬화도 금지한다.
+자동 재시도는 0회로 고정. store=false를 요청에 넣는다.
+store=false가 모든 종류의 데이터 보존 부재를 의미하지는 않는다.
+연결/읽기 타임아웃과 Future의 전체 HTTP 시간 예산을 적용한다. 시간 초과 시 작업 취소와 연결 종료를 시도한다. JVM/DNS/OS에서 인터럽트를 무시하는 작업의 즉시 종료까지 보장하지는 않는다.
+
+## 프롬프트와 스키마
+- src/main/resources/ai/report-instructions.txt: 고정 system 지침.
+- ReportPromptBuilder.dynamicInput: 서버 스냅샷 검증 후 user 메시지용 JSON 생성.
+- 동적 문자열을 고정 프롬프트에 삽입하지 않는다. JSON 이스케이프를 사용한다.
+- 문답은 일차/문항 순으로 정렬한 복사본을 사용하며 원본을 변경하지 않는다.
+- 회원/체험/상품 ID와 반려동물 이름을 제외한다. 근거용 questionId는 유지한다.
+- CareMaterial.checkedAt은 ISO 날짜로 명시 변환한다.
+- src/main/resources/ai/report-schema.json: text.format의 strict JSON Schema.
+- 두 목록 필수, 추가 속성 금지, 각 항목의 세 필드 모두 필수.
+- 준비된 점의 checkQuestion은 string 또는 null, 보완할 점은 비어 있지 않은 string.
+- 각 근거 목록 최소 1개, ID는 양의 정수.
+- 공백 설명, 두 목록 모두 비어 있음, 근거 중복 및 실제 제출 ID 소속 여부는
+  기존 AiReportValidator가 검사한다. Schema만으로 의미적 정확성을 보장하지 않는다.
+- 프롬프트의 명령 분리만으로 프롬프트 주입 방어가 완성되는 것은 아니다.
+
+## 실제 연결 전 남은 작업
+1. 종별 자료 출처 검증, 자료 부족/사계절 판정 정책을 구현한다.
+   현재 요청 준비는 빈 자료도 허용하며 출처의 진위를 검증하지 않는다.
+2. 선택한 모델의 Structured Outputs 및 reasoning 지원을 확인한다.
+3. [구현 완료] OpenAiReportClient에서 Java HTTP 전송, 연결 제한과 전체 HTTP 요청 취소를 구현했다.
+   자동 재시도하지 않으며 상위 서비스의 트랜잭션 금지 규칙을 유지한다.
+4. [구현 완료] HTTP 오류·타임아웃·refusal·incomplete·output 누락·비정상 JSON을 검사하고,
+   completed 메시지의 output_text만 파싱한다. 오류 응답/키/답변 원문은 로그에 남기지 않는다.
+5. [구현 완료] 파싱 시 필수 필드/타입/추가 필드/뒤따르는 토큰을 엄격히 검사하고
+   AiReportValidator를 통과한 결과만 기존 저장 서비스로 전달한다.
+6. 백1 어댑터 및 Spring 빈을 연결한 뒤 별도 승인된 유료 호출로 생성 품질을 확인한다.
+
+## 검증
+OpenAiReportPreparationTest는 환경 설정, 비활성 차단, 요청 본문, 고정/동적 메시지 분리,
+이스케이프, 3일/7일 정렬, 자료 날짜, 스키마 필수 필드와 기존 DTO/검증기 호환성을 검사한다.
+모든 검증은 오프라인이다. HTTP 전송 코드는 mock HttpURLConnection으로만 실행한다.
+Schema의 실제 OpenAI 서버 수락 및 생성 품질은 검증하지 않았다.
+
+## 공식 참고
+- https://developers.openai.com/api/docs/quickstart
+- https://developers.openai.com/api/docs/guides/structured-outputs
+2026-12-06 확인. Responses API text.format / json_schema / strict 구조를 기준으로 준비했다.
+
+검증 결과: 2026-12-06 Maven offline package 성공. 전체 167개 테스트 통과
+(기존 155개 + 신규 12개, 실패/오류/건너뜀 0). Java 21에서 main release 8로 컴파일.
+기존 JSP에 대한 OpenRewrite 파싱 경고는 있었으나 빌드는 성공했다.
+원격 feature/backend2-ai-report의 HEAD가 fbc3dc0df7d49dc6f76bad83a6103fe5895478b1임을
+git ls-remote로 확인했다. 이번 작업에서는 커밋·푸시·유료 API 호출을 하지 않았다.
+
+
+## HTTP 어댑터 연결 (명시적 활성화 필요)
+ReportAiClient ai = new OpenAiReportClient(OpenAiReportConfig.fromEnvironment(System.getenv()));
+이 객체를 기존 ReportGenerationService 생성자에 전달한다.
+현재 자동 빈 등록/기본 Stub 교체는 하지 않았다. 생성자는 통신하지 않으며
+generateReport 호출에서만 활성 설정과 트랜잭션/입력을 검사한 뒤 전송한다.
+실제 운영 연결 전에는 위 1, 2, 6번 조건이 여전히 필요하다.
+
+POST 대상은 OpenAI HTTPS URL로 고정한다. 리다이렉트와 자동 재전송은 허용하지 않는다.
+HTTP 비정상 상태/연결 실패/호출자 인터럽트는 AI_UNAVAILABLE,
+연결·읽기·전체 HTTP 시간 초과는 AI_TIMEOUT,
+응답 거부·중단·형식 오류·근거 오류·1 MiB 초과 응답은 AI_INVALID_RESPONSE이다.
+호출자 인터럽트 플래그는 보존한다. 원문/키를 노출할 수 있는 예외 cause와 오류 본문은 전달하지 않는다.
+completed 응답에서 reasoning 항목은 건너뛰고 assistant의 completed message 내
+단 하나의 output_text만 허용한다. JSON 중복 키/누락/추가 필드/타입 강제 변환도 거부한다.
+원격 오류나 검증 실패를 정상 리포트로 대체하지 않는다.
+
+HTTP 구현 최종 검증: 전체 177개 테스트 통과(신규 HTTP mock 10개 포함),
+실패/오류/건너뜀 0, Maven offline package 및 WAR 생성 성공.
+기존 수정 보존을 위해 이번 빌드에서는 rewrite/formatter/impsort/license 자동 편집을 비활성화했다.
+실제 API 키 조회, 외부 HTTP 호출, 커밋, 푸시는 하지 않았다.
+
+## 최종 연결 설정 (이 절이 이전 Stub 고정 설명을 대체)
+기본값은 질문/리포트 모두 Stub이다. AiClientFactory가 각각의 명시적 true 플래그만 확인한다.
+키가 있다는 이유만으로 활성화하지 않는다. 승인받기 전에는 두 플래그를 false로 유지한다.
+승인 후 서버 프로세스 환경변수:
+- OPENAI_API_KEY: 별도 안전한 환경 설정에 입력. 코드/채팅/저장소에 기록하지 않음.
+- REPORT_OPENAI_MODEL=gpt-5.4-mini-2026-03-17
+- REPORT_OPENAI_REASONING_EFFORT=low
+- REPORT_OPENAI_MAX_OUTPUT_TOKENS=4096
+- REPORT_OPENAI_ENABLED=true (리포트만 실제 호출)
+- QUESTION_OPENAI_ENABLED=true (질문도 실제 호출, 기본 false)
+두 클라이언트가 모델·토큰·시간 설정을 공유한다. 변경 후 서버 재시작이 필요하다.
+첫 유료 검증은 리포트만 켜고 작은 입력 1건으로 진행한다. 질문까지 켜면 체험당 호출 횟수가 증가한다.
+모델은 참고 해커톤과 일치하는 GPT-5.4 mini 고정 스냅샷을 선정했다.
+Responses 및 Structured Outputs, low reasoning 지원을 공식 문서에서 확인했다.
+계정별 접근 가능 여부/생성 품질은 유료 호출 없이 확정할 수 없다.
+공식 모델 문서: https://developers.openai.com/api/docs/models/gpt-5.4-mini
+확인일: 2026-12-06.
+
+OpenAiResponsesTransport가 양쪽 HTTP/시간 제한/거부·중단/엄격 JSON 파싱을 공유한다.
+OpenAiQuestionClient는 question-instructions.txt와 question-schema.json을 사용한다.
+첫 문항 choice 3개, 나머지 text와 빈 options를 검사하며 잘못된 응답을 저장하지 않는다.
+
+## 돌봄 근거 범위
+ai/care-materials.json에 원문 확인 후 작성한 짧은 한국어 요약과 기관·문서·URL·확인일을 보관한다.
+CareMaterialCatalog가 상품/카테고리와 일치하는 자료만 입력에 추가한다. 실행 중 외부 페이지를 수집하지 않는다.
+- DOGS/CATS: 국립축산과학원의 입양 준비 일반 항목. 특정 비용·돌봄시간 합격선 없음.
+- FI-FW-02 금붕어: RSPCA의 수조 사전 준비 일반 사항. 구체적 수온·수질·용량 수치 없음.
+- BIRDS: RSPCA의 종별 요구 조사 및 일반 행동 요구. 아마존앵무/핀치 전문 사육 지침 아님.
+- 다른 물고기/파충류: 현재 검증 자료 없음. 실제 API 호출 전에 차단, Stub 체험은 가능.
+모든 자료는 GENERAL이며 사계절 근거 확보를 의미하지 않는다.
+계절별 구체적 판단/치료/수치 조언은 금지하고 준비 여부 확인 질문만 허용한다.
+FCI 품종 표준과 국립생물자원관 안내 페이지는 돌봄 평가 근거로 채택하지 않았다.
+이 기능은 준비 체험 보조 도구이며 임상 진단·입양 적합성 판정 기능이 아니다.
+
+## 인수인계
+- feat/kwm ae526a6에서 가져온 백1 코드와 연동 수정이 작업 트리에 있다. HEAD는 fbc3dc0이며 새 커밋/푸시 없음. 최종 확인 시 MERGE_HEAD는 없으므로 병합 진행 상태로 간주하지 않는다.
+- 백1 답변·진행 상태 트랜잭션 반환 뒤 질문/리포트 생성. 생성 중 DB 잠금 유지하지 않음.
+- 실패 시 저장 문답 보존. retry POST는 서버 상태·세션 소유권에 따라 처리.
+- 실제 데이터는 내장 HSQL로 서버 재시작 시 초기화된다. 운영 영구 DB 배포는 별도 작업.
+- API 요청 자동 재시도 없음. 동시 요청은 저장 중복을 막지만 AI 중복 호출 비용 억제는 별도 개선 사항.
+- 애플리케이션 실패 로그에 API 키/사용자 입력/응답 원문을 추가하지 말 것.
+- 변경된 HTTP 공통 처리, 자료 매칭, 질문 스키마, 3일 종료와 실패 재시도만 골라 15개 테스트 통과.
+- 전체 테스트를 다시 돌리지 않았으며 기존 188개 통과 기록은 이전 버전 기준이다.
+- Maven package 성공, target/jpetstore.war 생성.
+
+## 최종 브라우저 검증
+앞선 브라우저 미검증 기록을 대체한다.
+로컬 Tomcat 9와 headless Chrome에서 기본 Stub 모드로 로그인 → 설정 → 3일간 12개 답변 → 체험 종료 → 소유자 리포트 화면을 실제 클릭/입력하여 확인했다. JavaScript 오류 0건.
+Question.jsp의 3일 종료/7일 연장 버튼을 표시하고 중첩 form을 제거했다.
+7일 전체 브라우저 흐름과 실제 모델 응답 품질은 이번 검증 범위가 아니다.
+필수 자동 테스트 15개 및 WAR 빌드 성공. 화면 수정 후 브라우저 흐름을 재확인했다.
+검증용 서버와 브라우저는 종료했다. 유료 API 호출, 커밋, 푸시는 하지 않았다.
+남은 외부 검증은 명시적 승인 후 리포트 1건으로 모델 접근 권한과 응답 품질을 확인하는 것이다.
