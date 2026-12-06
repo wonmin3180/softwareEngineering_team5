@@ -26,7 +26,7 @@
     <section class="report-card">
         <p class="progress">체험 완료 · 리포트 #<c:out value="${reportId}"/></p>
         <h1><c:out value="${petName}"/>와 함께한 <c:out value="${duration}"/>일 체험</h1>
-        <p>체험 중 답변한 내용을 바탕으로 준비 상황을 확인해 보세요.</p>
+        <p>총 <strong><c:out value="${answerCount}"/>개</strong>의 체험 답변을 바탕으로 준비 상황을 확인해 보세요.</p>
         <div class="report-animal"><img class="entry-pet" src="<c:url value='/images/experience/${animal.sprite}.png'/>" alt=""><span><c:out value="${animal.label}"/> · <c:out value="${animal.itemId}"/></span></div>
         <p>설정한 월 예산: <strong><fmt:formatNumber value="${setup.monthlyBudget}" pattern="#,##0"/>원</strong> · 외출 시간: <c:out value="${setup.absenceRange}"/></p>
         <c:if test="${setup.hasExistingPet == 'true'}"><p>기존 반려동물: <c:out value="${setup.existingPetType}"/></p></c:if>
@@ -38,7 +38,7 @@
         <ul class="report-checklist"><c:forEach items="${preparedPoints}" var="point"><li><strong><c:out value="${point.title}"/></strong><blockquote>답변 근거: <c:out value="${point.evidence}"/></blockquote></li></c:forEach></ul>
         <h2>입양 전에 확인할 질문</h2>
         <ul class="report-checklist"><c:forEach items="${followUps}" var="followUp"><li><label><input type="checkbox"> <c:out value="${followUp.question}"/></label><blockquote>관련 답변: <c:out value="${followUp.evidence}"/></blockquote></li></c:forEach></ul>
-        <h2>체험 답변</h2>
+        <h2>체험 답변 (<c:out value="${answerCount}"/>개)</h2>
         <ol class="answer-list"><c:forEach items="${answers}" var="answer"><li><c:out value="${answer}"/></li></c:forEach></ol>
         <p class="setup-note">이 리포트는 체험 답변을 정리한 미리보기이며 입양 적합성을 판정하지 않습니다.</p>
         <a class="experience-entry-button" href="<c:url value='/experience/entry.jsp'/>">보관함으로</a>

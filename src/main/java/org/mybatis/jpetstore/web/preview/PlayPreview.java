@@ -163,6 +163,10 @@ public class PlayPreview implements Serializable {
     return new ArrayList<>(answers);
   }
 
+  synchronized int totalDays() {
+    return totalDays;
+  }
+
   synchronized long completedAt() {
     return completedAt;
   }
@@ -196,6 +200,11 @@ public class PlayPreview implements Serializable {
     }
     boolean simulateFailure = "1".equals(request.getParameter("failNext"));
     if ("nextDay".equals(action) && dayComplete && day < totalDays) {
+      day++;
+      schedule(Generation.QUESTION, simulateFailure, now);
+    } else if ("extend".equals(action) && dayComplete && day == 3 && totalDays == 3) {
+      totalDays = 7;
+      completedAt = 0L;
       day++;
       schedule(Generation.QUESTION, simulateFailure, now);
     } else if ("restart".equals(action) && dayComplete) {

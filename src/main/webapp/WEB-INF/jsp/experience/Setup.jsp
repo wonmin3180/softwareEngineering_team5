@@ -22,37 +22,65 @@
 <title>체험 설정 · JPetStore</title><link rel="stylesheet" href="<c:url value='/css/jpetstore.css'/>"><link rel="stylesheet" href="<c:url value='/css/experience-play.css'/>"><link rel="stylesheet" href="<c:url value='/css/experience-entry.css'/>"></head>
 <body><main class="play setup-page">
     <nav class="topbar"><a href="<c:url value='/catalog'/>">← JPetStore</a><span>나랑 살아볼래?</span></nav>
+    <c:set var="setupItemId" value="${not empty itemId ? itemId : (not empty item.itemId ? item.itemId : animal.itemId)}"/>
+    <c:set var="setupName" value="${not empty product.name ? product.name : (not empty item.product.name ? item.product.name : animal.label)}"/>
+    <c:set var="setupDescription" value="${not empty product.description ? product.description : (not empty item.product.description ? item.product.description : animal.description)}"/>
+    <c:set var="setupStock" value="${not empty item ? item.quantity : animal.stock}"/>
+    <c:set var="setupCategory" value="${not empty product.categoryId ? product.categoryId : item.product.categoryId}"/>
+    <c:choose>
+        <c:when test="${setupCategory eq 'CATS'}"><c:set var="setupSprite" value="ginger-cat"/></c:when>
+        <c:when test="${setupCategory eq 'DOGS'}"><c:set var="setupSprite" value="retriever"/></c:when>
+        <c:when test="${setupCategory eq 'FISH'}"><c:set var="setupSprite" value="goldfish"/></c:when>
+        <c:when test="${setupCategory eq 'BIRDS'}"><c:set var="setupSprite" value="parrot"/></c:when>
+        <c:when test="${setupCategory eq 'REPTILES'}"><c:set var="setupSprite" value="iguana"/></c:when>
+        <c:otherwise><c:set var="setupSprite" value="${not empty animal.sprite ? animal.sprite : 'paw'}"/></c:otherwise>
+    </c:choose>
     <section class="setup-card">
         <p class="progress">체험 시작 전</p>
-        <h1><c:out value="${animal.label}"/>와의 생활을 준비해요</h1>
+        <h1><c:out value="${setupName}"/>와의 생활을 준비해요</h1>
         <div class="setup-animal">
-            <img class="entry-pet" src="<c:url value='/images/experience/${animal.sprite}.png'/>" alt="${animal.label}">
-            <div><p><strong><c:out value="${animal.description}"/></strong></p>
-                <p>상품 항목: <c:out value="${animal.itemId}"/> · <c:choose><c:when test="${animal.stock == 0}">품절 · 체험 가능</c:when><c:otherwise>재고 <c:out value="${animal.stock}"/>개</c:otherwise></c:choose></p>
-                <p class="setup-note">재고는 표시 정보이며 체험으로 상품을 예약하거나 차감하지 않습니다.</p></div>
+            <img class="entry-pet" src="<c:url value='/images/experience/${setupSprite}.png'/>" alt="<c:out value='${setupName}'/>">
+            <div><p><strong><c:out value="${setupDescription}"/></strong></p>
+                <p>상품 항목: <c:out value="${setupItemId}"/> · <c:choose><c:when test="${setupStock <= 0}">품절 · 체험 가능</c:when><c:otherwise>재고 <c:out value="${setupStock}"/>개</c:otherwise></c:choose></p>
+                </div>
         </div>
-        <c:if test="${not empty setupError}"><p class="error" role="alert"><c:out value="${setupError}"/></p></c:if>
+        <c:if test="${not empty setupError or not empty errorMessage}"><p class="error" role="alert"><c:out value="${not empty setupError ? setupError : errorMessage}"/></p></c:if>
         <c:url var="defaultStartUrl" value="/experience/start"/>
         <form method="post" action="<c:out value='${empty startUrl ? defaultStartUrl : startUrl}'/>">
-            <input type="hidden" name="itemId" value="<c:out value='${animal.itemId}'/>">
+            <input type="hidden" name="itemId" value="<c:out value='${setupItemId}'/>">
+            <input type="hidden" name="totalDays" value="${param.totalDays == '7' ? '7' : '3'}">
             <label for="petName">함께할 동물 이름</label>
-            <div><input id="petName" name="petName" maxlength="20" required value="<c:out value='${param.petName}'/>" placeholder="직접 이름을 지어 주세요"><c:if test="${not empty nameError}"><span class="error"><c:out value="${nameError}"/></span></c:if></div>
+            <div><input id="petName" name="petName" maxlength="50" required value="<c:out value='${not empty petName ? petName : param.petName}'/>" placeholder="직접 이름을 지어 주세요"><c:if test="${not empty nameError or not empty errors.petName}"><span class="error"><c:out value="${not empty nameError ? nameError : errors.petName}"/></span></c:if></div>
             <label for="monthlyBudget">월 돌봄 예산 (원)</label>
-            <div><input id="monthlyBudget" name="monthlyBudget" type="number" min="1" max="100000000" required value="<c:out value='${param.monthlyBudget}'/>" placeholder="예: 100000"><c:if test="${not empty budgetError}"><span class="error"><c:out value="${budgetError}"/></span></c:if></div>
-            <label for="absenceRange">하루 평균 외출 시간</label>
-            <div><select id="absenceRange" name="absenceRange" required><option value="under2" ${param.absenceRange == 'under2' ? 'selected' : ''}>2시간 미만</option><option value="2to5" ${param.absenceRange == '2to5' ? 'selected' : ''}>2~5시간</option><option value="over5" ${param.absenceRange == 'over5' ? 'selected' : ''}>5시간 이상</option></select><c:if test="${not empty outingError}"><span class="error"><c:out value="${outingError}"/></span></c:if></div>
+            <div><input id="monthlyBudget" name="monthlyBudget" type="number" min="0" max="100000000" step="1" required value="<c:out value='${not empty monthlyBudget ? monthlyBudget : param.monthlyBudget}'/>" placeholder="예: 100000"><c:if test="${not empty budgetError or not empty errors.monthlyBudget}"><span class="error"><c:out value="${not empty budgetError ? budgetError : errors.monthlyBudget}"/></span></c:if></div>
+            <label for="absenceRange">하루 평균 외출 시간 (시간)</label>
+            <div><input id="absenceRange" name="absenceRange" type="number" min="0" max="24" step="1" required value="<c:out value='${not empty absenceRange ? absenceRange : param.absenceRange}'/>" placeholder="예: 6"><c:if test="${not empty outingError or not empty errors.absenceRange}"><span class="error"><c:out value="${not empty outingError ? outingError : errors.absenceRange}"/></span></c:if></div>
             <fieldset><legend>기존 반려동물이 있나요?</legend>
-                <label><input type="radio" name="hasExistingPet" value="true" ${param.hasExistingPet == 'true' ? 'checked' : ''}> 있어요</label>
-                <label><input type="radio" name="hasExistingPet" value="false" ${param.hasExistingPet != 'true' ? 'checked' : ''}> 없어요</label>
+                <label><input type="radio" name="hasExistingPet" value="true" ${(hasExistingPet == true or param.hasExistingPet == 'true') ? 'checked' : ''}> 있어요</label>
+                <label><input type="radio" name="hasExistingPet" value="false" ${(hasExistingPet != true and param.hasExistingPet != 'true') ? 'checked' : ''}> 없어요</label>
             </fieldset>
             <label for="existingPetType">기존 반려동물 종류</label>
-            <div><input id="existingPetType" name="existingPetType" value="<c:out value='${param.existingPetType}'/>" placeholder="예: 고양이" ${param.hasExistingPet == 'true' ? 'required' : 'disabled'}><c:if test="${not empty existingPetError}"><span class="error"><c:out value="${existingPetError}"/></span></c:if></div>
-            <fieldset><legend>체험 기간</legend>
-                <label><input type="radio" name="totalDays" value="3" ${param.totalDays != '7' ? 'checked' : ''}> 기본 3일 · 12문항</label>
-                <c:choose><c:when test="${animal.seasonalCareAvailable}"><label><input type="radio" name="totalDays" value="7" ${param.totalDays == '7' ? 'checked' : ''}> 사계절 7일 · 28문항</label></c:when><c:otherwise><span>사계절 체험 자료가 없어 기본 3일만 선택할 수 있어요.</span></c:otherwise></c:choose>
-            </fieldset>
-            <c:if test="${not empty durationError}"><p class="error"><c:out value="${durationError}"/></p></c:if>
+            <div><input id="existingPetType" name="existingPetType" maxlength="50" value="<c:out value='${not empty existingPetType ? existingPetType : param.existingPetType}'/>" placeholder="예: 고양이" ${(hasExistingPet == true or param.hasExistingPet == 'true') ? 'required' : 'disabled'}><c:if test="${not empty existingPetError or not empty errors.existingPetType}"><span class="error"><c:out value="${not empty existingPetError ? existingPetError : errors.existingPetType}"/></span></c:if></div>
             <button type="submit">설정 저장하고 시작하기</button>
         </form>
     </section>
-</main><script>document.querySelectorAll('input[name="hasExistingPet"]').forEach(function (input) { input.addEventListener('change', function () { var type = document.getElementById('existingPetType'); type.disabled = this.value !== 'true'; type.required = this.value === 'true'; }); });</script></body></html>
+</main><script>
+var setupForm = document.querySelector('.setup-card form');
+document.querySelectorAll('input[name="hasExistingPet"]').forEach(function (input) {
+    input.addEventListener('change', function () {
+        var type = document.getElementById('existingPetType');
+        type.disabled = this.value !== 'true';
+        type.required = this.value === 'true';
+        if (type.disabled) type.value = '';
+    });
+});
+/* The temporary JSP preview used old range strings. Keep the visible/API field numeric,
+   and adapt only when posting to that preview; the real /experience/start receives the number. */
+setupForm.addEventListener('submit', function () {
+    if (!/\/experience\/setup\.jsp(?:\?|$)/.test(setupForm.action)) return;
+    var absence = document.getElementById('absenceRange');
+    var hours = Number(absence.value);
+    absence.type = 'hidden';
+    absence.value = hours < 2 ? 'under2' : (hours <= 5 ? '2to5' : 'over5');
+});
+</script></body></html>

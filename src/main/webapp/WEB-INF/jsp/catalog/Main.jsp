@@ -20,31 +20,18 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/experience-entry.css" />
 
 <div id="Main">
+    <c:if test="${sessionScope.accountBean == null || !sessionScope.accountBean.authenticated}">
         <dialog class="experience-welcome" id="experience-welcome" aria-labelledby="experience-welcome-title">
             <div class="experience-welcome-card">
                 <button type="button" class="experience-welcome-close" aria-label="닫기">×</button>
                 <h2 id="experience-welcome-title">나랑 살아볼래?</h2>
-                <c:choose>
-                    <c:when test="${sessionScope.accountBean != null && sessionScope.accountBean.authenticated && not empty sessionScope.accountBean.account.favouriteCategoryId}">
-                        <p>관심 카테고리의 동물을 둘러보고 함께 사는 생활을 체험해 보세요.</p>
-                        <c:url var="experienceCategoryUrl" value="/catalog/viewCategory">
-                            <c:param name="categoryId" value="${sessionScope.accountBean.account.favouriteCategoryId}" />
-                        </c:url>
-                        <a class="experience-entry-button" data-welcome-continue href="${experienceCategoryUrl}">체험하기</a>
-                    </c:when>
-                    <c:when test="${sessionScope.accountBean != null && sessionScope.accountBean.authenticated}">
-                        <p>선호 동물 카테고리를 설정해보세요.</p>
-                        <a class="experience-entry-button" data-welcome-continue href="${pageContext.request.contextPath}/account/edit">선호 카테고리 설정</a>
-                    </c:when>
-                    <c:otherwise>
-                        <p>로그인하고 관심 동물과 함께 사는 생활을 체험해 보세요.</p>
-                        <a class="experience-entry-button" data-welcome-continue href="${pageContext.request.contextPath}/account">로그인하고 체험하기</a>
-                    </c:otherwise>
-                </c:choose>
+                <p>로그인하고 관심 동물과 함께 사는 생활을 체험해 보세요.</p>
+                <a class="experience-entry-button" data-welcome-continue href="${pageContext.request.contextPath}/account">로그인하고 체험하기</a>
                 <label class="experience-dismiss"><input type="checkbox" id="experience-dismiss-today"> 오늘 다시 보지 않기</label>
             </div>
         </dialog>
         <script src="${pageContext.request.contextPath}/js/experience-welcome.js" defer></script>
+    </c:if>
     <div id="Sidebar">
         <div id="SidebarContent">
             <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=FISH"><img src="${pageContext.request.contextPath}/images/fish_icon.gif" /></a> <br />

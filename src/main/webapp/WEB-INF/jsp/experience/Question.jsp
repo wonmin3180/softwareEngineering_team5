@@ -33,7 +33,7 @@
         <span>나랑 살아볼래?</span>
     </nav>
     <header class="day-header">
-        <p class="progress">${currentDay}일차 · ${questionNumber}/4</p>
+        <p class="progress">${currentDay}일차</p>
         <h1><c:out value="${dayTitle}"/></h1>
         <div class="day-dots" aria-hidden="true">
             <c:forEach begin="1" end="4" var="number">
@@ -54,28 +54,57 @@
                         <h2>체험을 마쳤어요</h2>
                         <p>${totalDays}일 동안 작성한 답변 ${savedCount}개를 모두 저장했어요.</p>
                         <c:if test="${not empty reportUrl}"><a href="<c:out value='${reportUrl}'/>">내 리포트 보기</a></c:if>
-                        <c:if test="${totalDays == 3 && not empty extendUrl}">
+                        <c:if test="${totalDays == 3 && (preview or not empty extendUrl)}">
                             <div class="seasonal-extension">
-                                <h3>사계절의 생활도 체험해 볼까요?</h3>
-                                <p>같은 동물로 7일 체험을 새로 시작할 수 있어요.</p>
-                                <a class="secondary" href="<c:out value='${extendUrl}'/>">7일 체험 설정하기</a>
+                                <h3>4일 더 살아보기</h3>
+                                <c:choose>
+                                    <c:when test="${preview}">
+                                        <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
+                                            <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
+                                            <input type="hidden" name="action" value="extend">
+                                            <button type="submit">4일 더 이어하기</button>
+                                        </form>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <a class="secondary" href="<c:out value='${extendUrl}'/>">4일 더 이어하기</a>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                         </c:if>
                     </c:when>
                     <c:otherwise><h2>${currentDay}일차 돌봄을 마쳤어요</h2></c:otherwise>
                 </c:choose>
-                <details>
-                    <summary>오늘 저장된 답변 4개 보기</summary>
-                    <ol class="answer-list">
-                        <c:forEach var="answer" items="${dayAnswers}"><li><c:out value="${answer}"/></li></c:forEach>
-                    </ol>
-                </details>
                 <c:if test="${!reportStage}">
-                    <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
-                        <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
-                        <input type="hidden" name="action" value="nextDay">
-                        <button type="submit">다음 날로</button>
-                    </form>
+                    <c:choose>
+                        <c:when test="${canExtend or canFinish}">
+                            <div class="seasonal-extension">
+                                <h3>4일 더 살아보기</h3>
+                                <div class="experience-actions">
+                                    <c:if test="${canExtend}">
+                                        <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
+                                            <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
+                                            <input type="hidden" name="action" value="extend">
+                                            <button type="submit">4일 더 이어하기</button>
+                                        </form>
+                                    </c:if>
+                                    <c:if test="${canFinish}">
+                                        <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
+                                            <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
+                                            <input type="hidden" name="action" value="finish">
+                                            <button class="secondary-button" type="submit">3일 체험 마치기</button>
+                                        </form>
+                                    </c:if>
+                                </div>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
+                                <input type="hidden" name="questionId" value="<c:out value='${questionId}'/>">
+                                <input type="hidden" name="action" value="nextDay">
+                                <button type="submit">다음 날로</button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
                 </c:if>
             </section>
         </c:when>
