@@ -15,14 +15,12 @@
  */
 package org.mybatis.jpetstore.web.preview;
 
-/** Sample catalog items. Live item and profile lookups are supplied by the team controllers. */
-public enum PreviewAnimal {
-  CAT("EST-16", "FL-DLH-02", "CATS", "페르시안", "두부", "ginger-cat"),
-  DOG("EST-22", "K9-RT-02", "DOGS", "래브라도 리트리버", "보리", "retriever"),
-  FISH("EST-20", "FI-FW-02", "FISH", "금붕어", "금이", "goldfish"),
-  BIRD("EST-18", "AV-CB-01", "BIRDS", "아마존앵무", "초록이", "parrot"),
-  LIZARD("EST-13", "RP-LI-02", "REPTILES", "이구아나", "잎새", "iguana"),
-  SNAKE("EST-11", "RP-SN-01", "REPTILES", "방울뱀", "단추", "snake");
+import java.io.Serializable;
+import java.util.Objects;
+
+/** Mock animal profile derived from one of the JPetStore sample catalog item IDs. */
+public final class PreviewAnimal implements Serializable {
+  private static final long serialVersionUID = 1L;
 
   private final String itemId;
   private final String productId;
@@ -30,14 +28,19 @@ public enum PreviewAnimal {
   private final String label;
   private final String petName;
   private final String sprite;
+  private final String description;
+  private final String action;
 
-  PreviewAnimal(String itemId, String productId, String categoryId, String label, String petName, String sprite) {
+  private PreviewAnimal(String itemId, String productId, String categoryId, String label, String petName, String sprite,
+      String description, String action) {
     this.itemId = itemId;
     this.productId = productId;
     this.categoryId = categoryId;
     this.label = label;
     this.petName = petName;
     this.sprite = sprite;
+    this.description = description;
+    this.action = action;
   }
 
   public String getItemId() {
@@ -64,33 +67,98 @@ public enum PreviewAnimal {
     return sprite;
   }
 
-  static PreviewAnimal find(String itemId) {
-    if (itemId == null)
-      return CAT;
-    for (PreviewAnimal animal : values()) {
-      if (animal.itemId.equals(itemId))
-        return animal;
-    }
-    return null;
+  public String getDescription() {
+    return description;
+  }
+
+  boolean isCompanion() {
+    return "CATS".equals(categoryId) || "DOGS".equals(categoryId);
+  }
+
+  /** Seed inventory for the sample catalog used by this isolated preview. */
+  public int getStock() {
+    return "EST-19".equals(itemId) ? 0 : 10000;
+  }
+
+  public boolean isSeasonalCareAvailable() {
+    return "CATS".equals(categoryId) || "DOGS".equals(categoryId) || "BIRDS".equals(categoryId);
   }
 
   String action(int day, int answered) {
     if (day == 2 && answered < 2)
       return "FEED";
-    if (day == 1 || day == 4 || day == 6) {
-      switch (this) {
-        case DOG:
-          return "WALK";
-        case FISH:
-          return "SWIM";
-        case BIRD:
-          return "HOP";
-        case CAT:
-          return "LOOK";
-        default:
-          return "IDLE";
-      }
-    }
+    if (day == 1 || day == 4 || day == 6)
+      return action;
     return "IDLE";
+  }
+
+  static PreviewAnimal[] catalogItems() {
+    PreviewAnimal[] items = new PreviewAnimal[28];
+    for (int item = 1; item <= items.length; item++) {
+      items[item - 1] = find("EST-" + item);
+    }
+    return items;
+  }
+
+  static PreviewAnimal find(String itemId) {
+    if (itemId == null || !itemId.matches("EST-(?:[1-9]|1[0-9]|2[0-8])"))
+      return null;
+    int item = Integer.parseInt(itemId.substring(4));
+    if (item <= 5 || item == 20 || item == 21) {
+      return new PreviewAnimal(itemId,
+          item <= 2 ? "FI-SW-01" : item == 3 ? "FI-SW-02" : item <= 5 ? "FI-FW-01" : "FI-FW-02", "FISH",
+          item <= 3 ? "열대어" : "금붕어", "금이", "goldfish", "수조 환경과 수질 관리가 필요한 담수어", "SWIM");
+    }
+    if (item == 11 || item == 12)
+      return new PreviewAnimal(itemId, "RP-SN-01", "REPTILES", "뱀", "단추", "snake",
+          "※ JPetStore 예시 상품 정보이며 실제 사육 적합성은 별도 확인이 필요합니다.", "IDLE");
+    if (item == 13)
+      return new PreviewAnimal(itemId, "RP-LI-02", "REPTILES", "이구아나", "잎새", "iguana",
+          "온도와 조명 등 사육 환경을 세심히 관리해야 하는 파충류", "IDLE");
+    if (item == 14 || item == 15)
+      return new PreviewAnimal(itemId, "FL-DSH-01", "CATS", "맨스", "두부", "ginger-cat", "꼬리가 짧거나 없는 특징을 가진 고양이", "LOOK");
+    if (item == 16 || item == 17)
+      return new PreviewAnimal(itemId, "FL-DLH-02", "CATS", "페르시안", "두부", "ginger-cat", "차분한 실내 생활을 하는 장모종 고양이",
+          "LOOK");
+    if (item == 18 || item == 19)
+      return new PreviewAnimal(itemId, item == 18 ? "AV-CB-01" : "AV-SB-02", "BIRDS", item == 18 ? "아마존앵무" : "핀치",
+          "초록이", "parrot", "사회적 교감과 안전한 활동 공간이 필요한 새", "HOP");
+
+    String productId;
+    String label;
+    if (item <= 7) {
+      productId = "K9-BD-01";
+      label = "비글";
+    } else if (item == 8) {
+      productId = "K9-PO-02";
+      label = "푸들";
+    } else if (item <= 10) {
+      productId = "K9-DL-01";
+      label = "달마시안";
+    } else if (item <= 25) {
+      productId = "K9-RT-02";
+      label = "래브라도 리트리버";
+    } else if (item <= 27) {
+      productId = "K9-CW-01";
+      label = "치와와";
+    } else {
+      productId = "K9-RT-01";
+      label = "골든 리트리버";
+    }
+    return new PreviewAnimal(itemId, productId, "DOGS", label, "보리", "retriever", "활동량이 많고 사람과 함께하는 것을 좋아하는 개", "WALK");
+  }
+
+  @Override
+  public boolean equals(Object other) {
+    if (this == other)
+      return true;
+    if (!(other instanceof PreviewAnimal))
+      return false;
+    return itemId.equals(((PreviewAnimal) other).itemId);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(itemId);
   }
 }

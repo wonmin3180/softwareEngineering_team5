@@ -17,15 +17,16 @@
 --%>
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>체험 로그인 · JPetStore</title><link rel="stylesheet" href="<c:url value='/css/experience-play.css'/>"></head>
-<body><main class="play">
-    <nav class="topbar"><a href="<c:url value='/catalog'/>">← JPetStore</a><span>나랑 살아볼래?</span></nav>
-    <section class="login-card">
-        <h1>로그인이 필요해요</h1>
-        <p>체험 기록은 회원별로 관리돼요. 새 탭에서 로그인한 뒤 이 화면으로 돌아와 주세요.</p>
-        <a class="login-link" target="_blank" rel="noopener" href="<c:url value='/account'/>">JPetStore 로그인 (새 탭)</a>
-        <a href="<c:out value='${returnUrl}'/>">로그인 후 계속하기</a>
-    </section>
-</main></body></html>
+<%@ include file="../common/IncludeTop.jsp" %>
+<div id="Catalog">
+    <div class="login-card">
+        <h2>로그인이 필요합니다</h2>
+        <p>체험 기록은 회원 계정에 저장됩니다. JPetStore에서 로그인한 뒤 체험을 다시 열어 주세요.</p>
+        <c:url var="accountUrl" value="/account"/>
+        <a class="Button" href="${accountUrl}">로그인하기</a>
+        <c:if test="${not empty returnUrl}">
+            <p><small>로그인 후 돌아올 체험: <c:out value="${returnUrl}"/></small></p>
+        </c:if>
+    </div>
+</div>
+<%@ include file="../common/IncludeBottom.jsp" %>

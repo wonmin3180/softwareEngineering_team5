@@ -77,6 +77,7 @@
         <td>Favourite Category:</td>
         <td>
             <select name="favouriteCategoryId">
+                <option value="" <c:if test="${empty account.favouriteCategoryId}">selected</c:if>>Select a category</option>
                 <c:forEach var="cat" items="${categories}">
                     <option value="${cat}" <c:if test="${account.favouriteCategoryId == cat}">selected</c:if>>${cat}</option>
                 </c:forEach>

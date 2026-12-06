@@ -47,6 +47,8 @@
         <tr>
             <td><a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">Add to Cart</a></td>
         </tr>
+        <c:url var="experienceUrl" value="/experience/setup.jsp"><c:param name="itemId" value="${item.itemId}"/></c:url>
+        <tr><td><a class="Button" href="${experienceUrl}">&#45208;&#46993; &#49332;&#50500;&#48380;&#47000;?</a></td></tr>
     </table>
 
 </div>

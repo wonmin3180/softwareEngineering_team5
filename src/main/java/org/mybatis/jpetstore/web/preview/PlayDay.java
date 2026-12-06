@@ -56,22 +56,22 @@ enum PlayDay {
 
   List<String> options(int index, boolean firstText, PreviewAnimal animal) {
     if (index == 0 && !firstText) {
-      if (this == ARRIVAL && animal != PreviewAnimal.CAT && animal != PreviewAnimal.DOG) {
+      if (this == ARRIVAL && !animal.isCompanion()) {
         return Arrays.asList("주변에서 달라진 점을 살펴볼게", "조용히 관찰할게", "생활 공간을 확인할게");
       }
-      if (this == WINTER && animal != PreviewAnimal.CAT && animal != PreviewAnimal.DOG) {
+      if (this == WINTER && !animal.isCompanion()) {
         return Arrays.asList("대체 도구", "사용 중인 생활 공간", "다시 사용할 수 있는 시간");
       }
       return firstOptions;
     }
-    if (index == 2 && this == WINTER && animal != PreviewAnimal.CAT && animal != PreviewAnimal.DOG) {
+    if (index == 2 && this == WINTER && !animal.isCompanion()) {
       return Arrays.asList("대체 도구를 살펴볼게", "돌봄 시간을 확인할게", "필요한 물품을 준비할게");
     }
     return index == 2 ? thirdOptions : Collections.emptyList();
   }
 
   String prompt(int index, boolean firstText, List<String> answers, PreviewAnimal animal) {
-    boolean companion = animal == PreviewAnimal.CAT || animal == PreviewAnimal.DOG;
+    boolean companion = animal.isCompanion();
     if (this == ARRIVAL && !companion) {
       if (index == 0)
         return "새로운 내 생활 공간이 아직 낯설어. 무엇부터 살펴봐 줄래?";

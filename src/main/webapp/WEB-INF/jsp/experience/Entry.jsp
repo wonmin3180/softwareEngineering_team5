@@ -23,7 +23,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>체험 미리보기 · JPetStore</title>
+    <title>리포트 보관함 · JPetStore</title>
     <link rel="stylesheet" href="<c:url value='/css/experience-play.css'/>">
 </head>
 <body>
@@ -32,18 +32,16 @@
         <a href="<c:url value='/catalog'/>">← JPetStore</a>
         <span>나랑 살아볼래?</span>
     </nav>
-    <h1 class="entry-title">체험 미리보기</h1>
-    <div class="animal-list">
-        <c:forEach items="${animals}" var="pet">
-            <c:url var="playUrl" value="/experience/preview.jsp"><c:param name="itemId" value="${pet.itemId}"/></c:url>
-            <c:set var="position" value="${progressByItem[pet.itemId]}"/>
-            <section class="entry-card">
-                <img class="entry-pet" alt="" src="<c:url value='/images/experience/${pet.sprite}.png'/>">
-                <div><h2><c:out value="${pet.petName}"/></h2><p><c:out value="${pet.label}"/> · <c:out value="${pet.itemId}"/></p></div>
-                <exp:entry label="${completedItems[pet.itemId] ? '완료한 체험 보기' : '나랑 살아볼래?'}" startUrl="${playUrl}" resumeUrl="${empty position ? '' : playUrl}" petName="${pet.petName}" progress="${position}"/>
-            </section>
-        </c:forEach>
-    </div>
+    <h1 class="entry-title">리포트 보관함</h1>
+    <c:if test="${not empty selectedAnimal}">
+        <section class="entry-shelf" aria-labelledby="selected-animal">
+            <h2 id="selected-animal"><c:out value="${selectedAnimal.label}"/> 체험</h2>
+            <exp:entry label="${selectedCompleted ? '완료 리포트 보기' : '나랑 살아볼래?'}"
+                       startUrl="${selectedCompleted ? selectedReportUrl : selectedSetupUrl}"
+                       resumeUrl="${empty selectedProgress ? '' : selectedResumeUrl}"
+                       petName="${petNames[selectedAnimal.itemId]}" progress="${selectedProgress}" />
+        </section>
+    </c:if>
     <section class="entry-shelf" aria-labelledby="in-progress">
         <h2 id="in-progress">진행 중인 체험</h2>
         <c:if test="${empty progressByItem}"><p>아직 진행 중인 체험이 없어요.</p></c:if>
@@ -51,11 +49,22 @@
             <c:if test="${not empty progressByItem[pet.itemId]}">
                 <c:url var="resumeUrl" value="/experience/preview.jsp"><c:param name="itemId" value="${pet.itemId}"/></c:url>
                 <div class="entry-row">
-                    <span><strong><c:out value="${pet.petName}"/></strong> · <c:out value="${progressByItem[pet.itemId]}"/></span>
+                    <span><strong><c:out value="${empty petNames[pet.itemId] ? pet.label : petNames[pet.itemId]}"/></strong> · <c:out value="${progressByItem[pet.itemId]}"/></span>
                     <a href="<c:out value='${resumeUrl}'/>">이어서 하기</a>
                 </div>
             </c:if>
         </c:forEach>
+    </section>
+    <section class="entry-shelf" aria-labelledby="reports">
+        <h2 id="reports">완료 리포트</h2>
+        <c:forEach items="${completedAnimals}" var="pet">
+            <c:url var="reportUrl" value="/experience/report.jsp"><c:param name="itemId" value="${pet.itemId}"/></c:url>
+            <div class="entry-row"><span><strong><c:out value="${empty petNames[pet.itemId] ? pet.label : petNames[pet.itemId]}"/></strong> · <c:out value="${pet.label}"/> · 체험 완료</span><a href="<c:out value='${reportUrl}'/>">리포트 보기</a></div>
+        </c:forEach>
+        <c:if test="${empty completedAnimals}">
+            <p>생성된 리포트가 없어요. 지금 체험해볼까요?</p>
+            <a class="experience-entry-button" href="<c:url value='/catalog'/>">체험하러 가기</a>
+        </c:if>
     </section>
 </main>
 </body>
