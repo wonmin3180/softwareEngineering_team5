@@ -15,19 +15,22 @@
  */
 package org.mybatis.jpetstore.service;
 
-import java.util.Map;
-import java.util.HashMap;
-import javax.sql.DataSource;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.sql.DataSource;
+
 import org.mybatis.jpetstore.dto.*;
 import org.mybatis.jpetstore.mapper.ExperienceMapper;
-import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ExperienceQuestionWorkflow {
@@ -35,10 +38,13 @@ public class ExperienceQuestionWorkflow {
   private final AiQuestionService ai;
   private final JdbcTemplate jdbc;
   private final TransactionTemplate tx;
-  public ExperienceQuestionWorkflow(ExperienceMapper mapper, AiQuestionService ai,
-      DataSource source, PlatformTransactionManager manager) {
-    this.mapper = mapper; this.ai = ai;
-    jdbc = new JdbcTemplate(source); tx = new TransactionTemplate(manager);
+
+  public ExperienceQuestionWorkflow(ExperienceMapper mapper, AiQuestionService ai, DataSource source,
+      PlatformTransactionManager manager) {
+    this.mapper = mapper;
+    this.ai = ai;
+    jdbc = new JdbcTemplate(source);
+    tx = new TransactionTemplate(manager);
   }
 
   /** Returns false for a report stage; retries never modify an already served question. */
@@ -51,51 +57,67 @@ public class ExperienceQuestionWorkflow {
     if (!"QUESTION_PENDING".equals(state) && !(retry && "QUESTION_FAILED".equals(state))) {
       return state.startsWith("QUESTION_") || "AWAITING_ANSWER".equals(state) || "DAY_COMPLETE".equals(state);
     }
-    int day = ((Number)e.get("currentDay")).intValue();
-    int number = ((Number)e.get("questionNumber")).intValue();
+    int day = ((Number) e.get("currentDay")).intValue();
+    int number = ((Number) e.get("questionNumber")).intValue();
     try {
       QuestionGenerationRequest input = new QuestionGenerationRequest();
-      input.setExperienceId(id); input.setItemId((String)e.get("itemId"));
-      input.setTotalDays(((Number)e.get("totalDays")).intValue());
-      input.setDayNumber(day); input.setQuestionNumber(number);
-      input.setPetName((String)e.get("petName"));
-      input.setMonthlyBudget(((Number)e.get("monthlyBudget")).intValue());
-      input.setAbsenceRange((String)e.get("absenceRange"));
-      input.setHasExistingPet((Boolean)e.get("hasExistingPet"));
-      input.setExistingPetType((String)e.get("existingPetType"));
+      input.setExperienceId(id);
+      input.setItemId((String) e.get("itemId"));
+      input.setTotalDays(((Number) e.get("totalDays")).intValue());
+      input.setDayNumber(day);
+      input.setQuestionNumber(number);
+      input.setPetName((String) e.get("petName"));
+      input.setMonthlyBudget(((Number) e.get("monthlyBudget")).intValue());
+      input.setAbsenceRange((String) e.get("absenceRange"));
+      input.setHasExistingPet((Boolean) e.get("hasExistingPet"));
+      input.setExistingPetType((String) e.get("existingPetType"));
       input.setPreviousTurns(jdbc.query(
           "SELECT q.*,a.answer_text FROM experience_question q JOIN experience_answer a ON a.question_id=q.question_id "
-          + "WHERE q.experience_id=? ORDER BY q.day_number,q.question_number", (rs,i) -> {
+              + "WHERE q.experience_id=? ORDER BY q.day_number,q.question_number",
+          (rs, i) -> {
             PreviousTurn t = new PreviousTurn();
-            t.setQuestionId(rs.getLong("question_id")); t.setDayNumber(rs.getInt("day_number"));
-            t.setQuestionNumber(rs.getInt("question_number")); t.setQuestionText(rs.getString("question_text"));
-            t.setAnswerType(rs.getString("answer_type")); t.setAnswerText(rs.getString("answer_text")); return t;
+            t.setQuestionId(rs.getLong("question_id"));
+            t.setDayNumber(rs.getInt("day_number"));
+            t.setQuestionNumber(rs.getInt("question_number"));
+            t.setQuestionText(rs.getString("question_text"));
+            t.setAnswerType(rs.getString("answer_type"));
+            t.setAnswerText(rs.getString("answer_text"));
+            return t;
           }, id));
-      if (input.getPreviousTurns().size() != (day-1)*4+number-1) {
+      if (input.getPreviousTurns().size() != (day - 1) * 4 + number - 1) {
         throw new IllegalStateException("이전 문답이 완료되지 않았습니다.");
       }
-      Map<String,Object> product = jdbc.queryForMap(
-          "SELECT p.productid,p.category FROM item i JOIN product p ON p.productid=i.productid WHERE i.itemid=?",input.getItemId());
-      input.setCareMaterials(new CareMaterialCatalog().forProduct((String)product.get("PRODUCTID"),(String)product.get("CATEGORY")));
+      Map<String, Object> product = jdbc.queryForMap(
+          "SELECT p.productid,p.category FROM item i JOIN product p ON p.productid=i.productid WHERE i.itemid=?",
+          input.getItemId());
+      input.setCareMaterials(
+          new CareMaterialCatalog().forProduct((String) product.get("PRODUCTID"), (String) product.get("CATEGORY")));
       GeneratedQuestion generated = ai.generateQuestion(input);
       String options = new ObjectMapper().writeValueAsString(generated.getOptions());
-      if (generated.getQuestionText().length()>2000 || options.length()>8000) {
+      if (generated.getQuestionText().length() > 2000 || options.length() > 8000) {
         throw new IllegalStateException("질문 저장 길이를 초과했습니다.");
       }
       tx.execute(status -> {
-        jdbc.queryForList("SELECT experience_id FROM experience WHERE experience_id=? AND user_id=? FOR UPDATE",id,user);
-        Map<String,Object> latest = owned(id,user);
-        if (((Number)latest.get("currentDay")).intValue()!=day
-            || ((Number)latest.get("questionNumber")).intValue()!=number
-            || (!"QUESTION_PENDING".equals(latest.get("status")) && !"QUESTION_FAILED".equals(latest.get("status")))) return null;
-        if (mapper.findQuestion(id,day,number)==null) {
-          Map<String,Object> question = new HashMap<>();
-          question.put("experienceId",id); question.put("dayNumber",day); question.put("questionNumber",number);
-          question.put("questionText",generated.getQuestionText()); question.put("answerType",generated.getAnswerType());
-          question.put("optionsJson",options);
-          if (mapper.insertQuestion(question)!=1) throw new IllegalStateException("질문 저장 실패");
+        jdbc.queryForList("SELECT experience_id FROM experience WHERE experience_id=? AND user_id=? FOR UPDATE", id,
+            user);
+        Map<String, Object> latest = owned(id, user);
+        if (((Number) latest.get("currentDay")).intValue() != day
+            || ((Number) latest.get("questionNumber")).intValue() != number
+            || (!"QUESTION_PENDING".equals(latest.get("status")) && !"QUESTION_FAILED".equals(latest.get("status"))))
+          return null;
+        if (mapper.findQuestion(id, day, number) == null) {
+          Map<String, Object> question = new HashMap<>();
+          question.put("experienceId", id);
+          question.put("dayNumber", day);
+          question.put("questionNumber", number);
+          question.put("questionText", generated.getQuestionText());
+          question.put("answerType", generated.getAnswerType());
+          question.put("optionsJson", options);
+          if (mapper.insertQuestion(question) != 1)
+            throw new IllegalStateException("질문 저장 실패");
         }
-        if (jdbc.update("UPDATE experience SET status='AWAITING_ANSWER' WHERE experience_id=? AND user_id=?",id,user)!=1)
+        if (jdbc.update("UPDATE experience SET status='AWAITING_ANSWER' WHERE experience_id=? AND user_id=?", id,
+            user) != 1)
           throw new IllegalStateException("질문 상태 변경 실패");
         return null;
       });
@@ -103,31 +125,28 @@ public class ExperienceQuestionWorkflow {
     } catch (Exception error) {
       String diagnostic;
       if (error instanceof org.mybatis.jpetstore.ai.ReportGenerationException) {
-        diagnostic =
-                ((org.mybatis.jpetstore.ai.ReportGenerationException) error)
-                        .getCode().name();
+        diagnostic = ((org.mybatis.jpetstore.ai.ReportGenerationException) error).getCode().name();
       } else {
         diagnostic = error.getClass().getSimpleName();
       }
 
-      java.util.logging.Logger
-              .getLogger(ExperienceQuestionWorkflow.class.getName())
-              .warning("Question generation failed: category=" + diagnostic);
+      java.util.logging.Logger.getLogger(ExperienceQuestionWorkflow.class.getName())
+          .warning("Question generation failed: category=" + diagnostic);
 
       tx.execute(status -> jdbc.update("UPDATE experience SET status='QUESTION_FAILED' "
-                      + "WHERE experience_id=? AND user_id=? AND current_day=? AND question_number=? "
-                      + "AND status IN ('QUESTION_PENDING','QUESTION_FAILED')",
-              id, user, day, number));
+          + "WHERE experience_id=? AND user_id=? AND current_day=? AND question_number=? "
+          + "AND status IN ('QUESTION_PENDING','QUESTION_FAILED')", id, user, day, number));
 
       throw new IllegalStateException("질문을 생성하지 못했습니다. 재시도해 주세요.");
     }
   }
 
-  private Map<String,Object> owned(long id,String user) {
-    if (user==null || user.trim().isEmpty()) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-    Map<String,Object> e=mapper.findOwnedExperience(id,user);
-    if(e==null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+  private Map<String, Object> owned(long id, String user) {
+    if (user == null || user.trim().isEmpty())
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+    Map<String, Object> e = mapper.findOwnedExperience(id, user);
+    if (e == null)
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND);
     return e;
   }
 }
-

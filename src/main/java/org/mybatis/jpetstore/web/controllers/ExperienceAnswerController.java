@@ -39,7 +39,9 @@ public class ExperienceAnswerController {
   private final org.mybatis.jpetstore.service.ExperienceQuestionWorkflow questions;
   private final org.mybatis.jpetstore.service.ExperienceReportWorkflow reports;
 
-  public ExperienceAnswerController(ExperienceProgressService progressService, org.mybatis.jpetstore.service.ExperienceReportWorkflow reports, org.mybatis.jpetstore.service.ExperienceQuestionWorkflow questions) {
+  public ExperienceAnswerController(ExperienceProgressService progressService,
+      org.mybatis.jpetstore.service.ExperienceReportWorkflow reports,
+      org.mybatis.jpetstore.service.ExperienceQuestionWorkflow questions) {
     this.questions = questions;
     this.reports = reports;
     this.progressService = progressService;
@@ -76,7 +78,8 @@ public class ExperienceAnswerController {
 
       // 서비스 트랜잭션은 여기까지 정상 반환되면 커밋된 상태다.
       try {
-        if (!questions.generateIfPending(experienceId, username, false)) reports.generateIfPending(experienceId, username, false);
+        if (!questions.generateIfPending(experienceId, username, false))
+          reports.generateIfPending(experienceId, username, false);
       } catch (RuntimeException generationFailure) {
         redirectAttributes.addFlashAttribute("saveError", "답변은 저장됐지만 다음 내용을 생성하지 못했습니다. 재시도해 주세요.");
       }
@@ -92,8 +95,7 @@ public class ExperienceAnswerController {
   }
 
   @PostMapping("/{id}/retry")
-  public String retry(@PathVariable("id") long id, HttpServletRequest request,
-      RedirectAttributes redirectAttributes) {
+  public String retry(@PathVariable("id") long id, HttpServletRequest request, RedirectAttributes redirectAttributes) {
     AccountSession session = currentAccount(request);
     if (session == null) {
       throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

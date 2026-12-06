@@ -58,7 +58,9 @@
                     </c:otherwise>
                 </c:choose>
                 <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
-                <a href="${pageContext.request.contextPath}/experience/entry.jsp">My Reports</a>
+                <a href="${pageContext.request.contextPath}/reports">
+                    My Reports
+                </a>
                 <img align="middle" src="${pageContext.request.contextPath}/images/separator.gif" />
                 <a href="${pageContext.request.contextPath}/help.html">?</a>
             </div>

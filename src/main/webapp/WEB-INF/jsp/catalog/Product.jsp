@@ -39,7 +39,9 @@
                 <td><fmt:formatNumber value="${item.listPrice}" pattern="$#,##0.00" /></td>
                 <td>
                     <a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">Add to Cart</a>
-                    <c:url var="experienceUrl" value="/experience/setup.jsp"><c:param name="itemId" value="${item.itemId}"/></c:url>
+                    <c:url var="experienceUrl" value="/experience/setup">
+                        <c:param name="itemId" value="${item.itemId}"/>
+                    </c:url>
                     <a class="Button" href="${experienceUrl}">&#52404;&#54744;&#54616;&#44592;</a>
                 </td>
             </tr>

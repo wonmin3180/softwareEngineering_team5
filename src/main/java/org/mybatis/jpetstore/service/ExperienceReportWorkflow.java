@@ -16,9 +16,11 @@
 package org.mybatis.jpetstore.service;
 
 import java.util.Map;
+
 import javax.sql.DataSource;
-import org.mybatis.jpetstore.dto.ReportGenerationRequest;
+
 import org.mybatis.jpetstore.domain.ExperienceReport;
+import org.mybatis.jpetstore.dto.ReportGenerationRequest;
 import org.mybatis.jpetstore.mapper.ExperienceMapper;
 import org.mybatis.jpetstore.mapper.ReportMapper;
 import org.springframework.http.HttpStatus;
@@ -71,8 +73,9 @@ public class ExperienceReportWorkflow {
     } catch (RuntimeException error) {
       transaction.execute(status -> jdbc.update(
           "UPDATE experience SET status='REPORT_FAILED' WHERE experience_id=? AND user_id=? "
-          + "AND status IN ('REPORT_PENDING','REPORT_FAILED') "
-          + "AND NOT EXISTS (SELECT 1 FROM experience_report r WHERE r.experience_id=experience.experience_id)", id, user));
+              + "AND status IN ('REPORT_PENDING','REPORT_FAILED') "
+              + "AND NOT EXISTS (SELECT 1 FROM experience_report r WHERE r.experience_id=experience.experience_id)",
+          id, user));
       throw error;
     }
   }

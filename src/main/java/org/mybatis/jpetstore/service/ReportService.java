@@ -29,8 +29,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Persistence/query service. AI generation must finish BEFORE this service is called.
- * Register as a Spring bean only after Backend 1 provides ReportExperienceGateway.
+ * Persistence/query service. AI generation must finish BEFORE this service is called. Register as a Spring bean only
+ * after Backend 1 provides ReportExperienceGateway.
  */
 public class ReportService {
 
@@ -48,8 +48,8 @@ public class ReportService {
   }
 
   /**
-   * Trusted internal call: user ID comes from the authenticated session; generated
-   * content comes from the server AI client, not a public request body.
+   * Trusted internal call: user ID comes from the authenticated session; generated content comes from the server AI
+   * client, not a public request body.
    */
   public ExperienceReport saveGeneratedReport(ReportGenerationRequest request, GeneratedReport generated) {
     if (request == null) {

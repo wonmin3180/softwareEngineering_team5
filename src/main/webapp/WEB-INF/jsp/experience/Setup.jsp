@@ -46,7 +46,7 @@
         </div>
         <c:if test="${not empty setupError or not empty errorMessage}"><p class="error" role="alert"><c:out value="${not empty setupError ? setupError : errorMessage}"/></p></c:if>
         <c:url var="defaultStartUrl" value="/experience/start"/>
-        <form method="post" action="<c:out value='${empty startUrl ? defaultStartUrl : startUrl}'/>">
+        <form method="post" action="<c:out value='${defaultStartUrl}'/>">
             <input type="hidden" name="itemId" value="<c:out value='${setupItemId}'/>">
             <label for="petName">함께할 동물 이름</label>
             <div><input id="petName" name="petName" maxlength="50" required value="<c:out value='${not empty petName ? petName : param.petName}'/>" placeholder="직접 이름을 지어 주세요"><c:if test="${not empty nameError or not empty errors.petName}"><span class="error"><c:out value="${not empty nameError ? nameError : errors.petName}"/></span></c:if></div>
@@ -78,22 +78,15 @@
         </form>
     </section>
 </main><script>
-var setupForm = document.querySelector('.setup-card form');
-document.querySelectorAll('input[name="hasExistingPet"]').forEach(function (input) {
-    input.addEventListener('change', function () {
-        var type = document.getElementById('existingPetType');
-        type.disabled = this.value !== 'true';
-        type.required = this.value === 'true';
-        if (type.disabled) type.value = '';
+    document.querySelectorAll('input[name="hasExistingPet"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var type = document.getElementById('existingPetType');
+            type.disabled = this.value !== 'true';
+            type.required = this.value === 'true';
+
+            if (type.disabled) {
+                type.value = '';
+            }
+        });
     });
-});
-/* The temporary JSP preview used old range strings. Keep the visible/API field numeric,
-   and adapt only when posting to that preview; the real /experience/start receives the number. */
-setupForm.addEventListener('submit', function () {
-    if (!/\/experience\/setup\.jsp(?:\?|$)/.test(setupForm.action)) return;
-    var absence = document.getElementById('absenceRange');
-    var hours = Number(absence.value);
-    absence.type = 'hidden';
-    absence.value = hours < 2 ? 'under2' : (hours <= 5 ? '2to5' : 'over5');
-});
 </script></body></html>

@@ -15,6 +15,11 @@
  */
 package org.mybatis.jpetstore.ai;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,26 +38,19 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.mybatis.jpetstore.dto.GeneratedReport;
-import org.mybatis.jpetstore.dto.ReportGenerationContext;
-import org.mybatis.jpetstore.validator.AiReportValidator;
-import org.mybatis.jpetstore.validator.ReportContextValidator;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Opt-in HTTP adapter. No automatic registration, retries, or logging of payloads. */
 public final class OpenAiResponsesTransport {
   static final int MAX_RESPONSE_BYTES = 1024 * 1024;
+
   interface ConnectionFactory {
     HttpURLConnection open() throws IOException;
   }
+
   private final OpenAiReportConfig config;
   private final ConnectionFactory connections;
-  private final ObjectMapper mapper = new ObjectMapper()
-      .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+  private final ObjectMapper mapper = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
       .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
 
   public OpenAiResponsesTransport(OpenAiReportConfig config) {
@@ -65,7 +63,8 @@ public final class OpenAiResponsesTransport {
   }
 
   public JsonNode execute(com.fasterxml.jackson.databind.node.ObjectNode request) {
-    if (!config.isEnabled()) throw new IllegalStateException("OpenAI is disabled");
+    if (!config.isEnabled())
+      throw new IllegalStateException("OpenAI is disabled");
     if (TransactionSynchronizationManager.isActualTransactionActive())
       throw new IllegalStateException("OpenAI calls must run outside a transaction");
     byte[] body = request.toString().getBytes(StandardCharsets.UTF_8);
@@ -93,8 +92,8 @@ public final class OpenAiResponsesTransport {
       if (e.getCause() instanceof ReportGenerationException) {
         throw (ReportGenerationException) e.getCause();
       }
-      throw failure(e.getCause() instanceof SocketTimeoutException
-          ? ReportGenerationException.Code.AI_TIMEOUT : ReportGenerationException.Code.AI_UNAVAILABLE);
+      throw failure(e.getCause() instanceof SocketTimeoutException ? ReportGenerationException.Code.AI_TIMEOUT
+          : ReportGenerationException.Code.AI_UNAVAILABLE);
     } finally {
       response.cancel(true);
       executor.shutdownNow();
@@ -123,9 +122,8 @@ public final class OpenAiResponsesTransport {
       }
       int status = connection.getResponseCode();
       if (status < 200 || status >= 300) {
-        java.util.logging.Logger
-                .getLogger(OpenAiResponsesTransport.class.getName())
-                .warning("OpenAI HTTP failure: status=" + status);
+        java.util.logging.Logger.getLogger(OpenAiResponsesTransport.class.getName())
+            .warning("OpenAI HTTP failure: status=" + status);
 
         throw failure(ReportGenerationException.Code.AI_UNAVAILABLE);
       }
@@ -152,8 +150,7 @@ public final class OpenAiResponsesTransport {
   private JsonNode parse(byte[] bytes) {
     try {
       JsonNode envelope = mapper.readTree(bytes);
-      require(envelope != null && envelope.isObject()
-          && "completed".equals(envelope.path("status").asText())
+      require(envelope != null && envelope.isObject() && "completed".equals(envelope.path("status").asText())
           && (envelope.path("error").isMissingNode() || envelope.path("error").isNull()));
       // Some successful Responses API envelopes include error: null.
       return parseCompleted(envelope);
@@ -171,19 +168,17 @@ public final class OpenAiResponsesTransport {
       if ("reasoning".equals(item.path("type").asText())) {
         continue;
       }
-      require("message".equals(item.path("type").asText())
-          && "assistant".equals(item.path("role").asText())
-          && "completed".equals(item.path("status").asText())
-          && item.path("content").isArray());
+      require("message".equals(item.path("type").asText()) && "assistant".equals(item.path("role").asText())
+          && "completed".equals(item.path("status").asText()) && item.path("content").isArray());
       for (JsonNode part : item.path("content")) {
-        require("output_text".equals(part.path("type").asText()) && part.path("text").isTextual()
-            && text == null);
+        require("output_text".equals(part.path("type").asText()) && part.path("text").isTextual() && text == null);
         text = part.path("text").textValue();
       }
     }
     require(text != null);
     return mapper.readTree(text);
   }
+
   private static void fields(JsonNode node, String... expected) {
     require(node != null && node.isObject());
     Set<String> actual = new HashSet<>();
@@ -201,5 +196,3 @@ public final class OpenAiResponsesTransport {
     return new ReportGenerationException(code, "OpenAI report request failed: " + code);
   }
 }
-
-

@@ -28,22 +28,76 @@ public class CareMaterial {
   private String documentTitle;
   private String url;
   private LocalDate checkedAt;
-  public String getMaterialId() { return materialId; }
-  public void setMaterialId(String materialId) { this.materialId = materialId; }
-  public String getSpeciesKey() { return speciesKey; }
-  public void setSpeciesKey(String speciesKey) { this.speciesKey = speciesKey; }
-  public String getTopic() { return topic; }
-  public void setTopic(String topic) { this.topic = topic; }
-  public String getSeason() { return season; }
-  public void setSeason(String season) { this.season = season; }
-  public String getContent() { return content; }
-  public void setContent(String content) { this.content = content; }
-  public String getOrganization() { return organization; }
-  public void setOrganization(String organization) { this.organization = organization; }
-  public String getDocumentTitle() { return documentTitle; }
-  public void setDocumentTitle(String documentTitle) { this.documentTitle = documentTitle; }
-  public String getUrl() { return url; }
-  public void setUrl(String url) { this.url = url; }
-  public LocalDate getCheckedAt() { return checkedAt; }
-  public void setCheckedAt(LocalDate checkedAt) { this.checkedAt = checkedAt; }
+
+  public String getMaterialId() {
+    return materialId;
+  }
+
+  public void setMaterialId(String materialId) {
+    this.materialId = materialId;
+  }
+
+  public String getSpeciesKey() {
+    return speciesKey;
+  }
+
+  public void setSpeciesKey(String speciesKey) {
+    this.speciesKey = speciesKey;
+  }
+
+  public String getTopic() {
+    return topic;
+  }
+
+  public void setTopic(String topic) {
+    this.topic = topic;
+  }
+
+  public String getSeason() {
+    return season;
+  }
+
+  public void setSeason(String season) {
+    this.season = season;
+  }
+
+  public String getContent() {
+    return content;
+  }
+
+  public void setContent(String content) {
+    this.content = content;
+  }
+
+  public String getOrganization() {
+    return organization;
+  }
+
+  public void setOrganization(String organization) {
+    this.organization = organization;
+  }
+
+  public String getDocumentTitle() {
+    return documentTitle;
+  }
+
+  public void setDocumentTitle(String documentTitle) {
+    this.documentTitle = documentTitle;
+  }
+
+  public String getUrl() {
+    return url;
+  }
+
+  public void setUrl(String url) {
+    this.url = url;
+  }
+
+  public LocalDate getCheckedAt() {
+    return checkedAt;
+  }
+
+  public void setCheckedAt(LocalDate checkedAt) {
+    this.checkedAt = checkedAt;
+  }
 }

@@ -63,6 +63,8 @@
             이 리포트는 저장된 체험 답변을 바탕으로 준비 사항을 정리하며,
             입양 적합성을 판정하지 않습니다.
         </p>
-        <a class="experience-entry-button" href="<c:url value='/experience/entry.jsp'/>">보관함으로</a>
+        <a class="experience-entry-button" href="<c:url value='/reports'/>">
+            보관함으로
+        </a>
     </section>
 </main></body></html>

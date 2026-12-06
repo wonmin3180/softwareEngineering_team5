@@ -18,7 +18,9 @@ package org.mybatis.jpetstore.service;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
 import javax.sql.DataSource;
+
 import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.mybatis.jpetstore.dto.ReportGenerationContext;
 import org.mybatis.jpetstore.validator.ReportContextValidator;
@@ -36,8 +38,9 @@ public class DatabaseReportAdapter implements ReportExperienceGateway, ReportCon
   }
 
   public void lockOwnedExperience(Long id, String user) {
-    if (user == null || user.trim().isEmpty() || jdbc.queryForList(
-        "SELECT experience_id FROM experience WHERE experience_id=? AND user_id=? FOR UPDATE", id, user).isEmpty()) {
+    if (user == null || user.trim().isEmpty() || jdbc
+        .queryForList("SELECT experience_id FROM experience WHERE experience_id=? AND user_id=? FOR UPDATE", id, user)
+        .isEmpty()) {
       throw new IllegalArgumentException("체험을 찾을 수 없습니다.");
     }
   }
@@ -56,7 +59,8 @@ public class DatabaseReportAdapter implements ReportExperienceGateway, ReportCon
   private ReportGenerationContext snapshot(Long id, String user) {
     List<Map<String, Object>> rows = jdbc.queryForList(
         "SELECT e.*, p.name AS animal_name, p.productid AS product_id, p.category AS category_id FROM experience e JOIN item i ON i.itemid=e.item_id "
-        + "JOIN product p ON p.productid=i.productid WHERE e.experience_id=? AND e.user_id=?", id, user);
+            + "JOIN product p ON p.productid=i.productid WHERE e.experience_id=? AND e.user_id=?",
+        id, user);
     if (rows.size() != 1) {
       throw new IllegalArgumentException("체험을 찾을 수 없습니다.");
     }
@@ -65,8 +69,7 @@ public class DatabaseReportAdapter implements ReportExperienceGateway, ReportCon
       throw new IllegalArgumentException("리포트 생성 가능한 상태가 아닙니다.");
     }
     int days = ((Number) row.get("TOTAL_DAYS")).intValue();
-    if (((Number) row.get("CURRENT_DAY")).intValue() != days
-        || ((Number) row.get("QUESTION_NUMBER")).intValue() != 4) {
+    if (((Number) row.get("CURRENT_DAY")).intValue() != days || ((Number) row.get("QUESTION_NUMBER")).intValue() != 4) {
       throw new IllegalArgumentException("마지막 문항까지 완료해야 합니다.");
     }
     ReportGenerationContext context = new ReportGenerationContext();
@@ -79,10 +82,11 @@ public class DatabaseReportAdapter implements ReportExperienceGateway, ReportCon
     context.setAbsenceRange((String) row.get("ABSENCE_RANGE"));
     context.setHasExistingPet((Boolean) row.get("HAS_EXISTING_PET"));
     context.setExistingPetType((String) row.get("EXISTING_PET_TYPE"));
-    context.setCareMaterials(new CareMaterialCatalog().forProduct((String)row.get("PRODUCT_ID"), (String)row.get("CATEGORY_ID")));
+    context.setCareMaterials(
+        new CareMaterialCatalog().forProduct((String) row.get("PRODUCT_ID"), (String) row.get("CATEGORY_ID")));
     context.setTurns(jdbc.query(
         "SELECT q.*, a.answer_text FROM experience_question q JOIN experience_answer a "
-        + "ON a.question_id=q.question_id WHERE q.experience_id=? ORDER BY q.day_number,q.question_number",
+            + "ON a.question_id=q.question_id WHERE q.experience_id=? ORDER BY q.day_number,q.question_number",
         (rs, index) -> {
           PreviousTurn turn = new PreviousTurn();
           turn.setQuestionId(rs.getLong("question_id"));
@@ -104,4 +108,3 @@ public class DatabaseReportAdapter implements ReportExperienceGateway, ReportCon
     }
   }
 }
-

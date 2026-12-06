@@ -62,8 +62,7 @@ class ReportGenerationServiceTest {
     when(persistence.saveGeneratedReport(any(), same(generated))).thenReturn(saved);
     assertSame(saved, service.generateAndSaveReport(ReportTestFixtures.request()));
     verify(persistence).saveGeneratedReport(
-        argThat(r -> r.getExperienceId().equals(1L) && r.getLoginUserId().equals("owner")),
-        same(generated));
+        argThat(r -> r.getExperienceId().equals(1L) && r.getLoginUserId().equals("owner")), same(generated));
   }
 
   @Test
@@ -77,55 +76,49 @@ class ReportGenerationServiceTest {
   @Test
   void unauthorizedContextNeverReachesAi() {
     when(provider.loadOwnedContext(1L, "owner")).thenThrow(new IllegalArgumentException("not owned"));
-    assertThrows(IllegalArgumentException.class,
-        () -> service.generateAndSaveReport(ReportTestFixtures.request()));
+    assertThrows(IllegalArgumentException.class, () -> service.generateAndSaveReport(ReportTestFixtures.request()));
     verifyNoInteractions(ai, persistence);
   }
 
   @Test
   void incompleteAnswersNeverReachAi() {
     context.getTurns().remove(0);
-    assertThrows(IllegalArgumentException.class,
-        () -> service.generateAndSaveReport(ReportTestFixtures.request()));
+    assertThrows(IllegalArgumentException.class, () -> service.generateAndSaveReport(ReportTestFixtures.request()));
     verifyNoInteractions(ai, persistence);
   }
 
   @Test
   void duplicatedPositionNeverReachesAi() {
     context.getTurns().get(1).setQuestionNumber(1);
-    assertThrows(IllegalArgumentException.class,
-        () -> service.generateAndSaveReport(ReportTestFixtures.request()));
+    assertThrows(IllegalArgumentException.class, () -> service.generateAndSaveReport(ReportTestFixtures.request()));
     verifyNoInteractions(ai, persistence);
   }
 
   @Test
   void duplicatedQuestionIdNeverReachesAi() {
     context.getTurns().get(1).setQuestionId(101L);
-    assertThrows(IllegalArgumentException.class,
-        () -> service.generateAndSaveReport(ReportTestFixtures.request()));
+    assertThrows(IllegalArgumentException.class, () -> service.generateAndSaveReport(ReportTestFixtures.request()));
     verifyNoInteractions(ai, persistence);
   }
 
   @Test
   void mismatchedExperienceNeverReachesAi() {
     context.setExperienceId(2L);
-    assertThrows(IllegalArgumentException.class,
-        () -> service.generateAndSaveReport(ReportTestFixtures.request()));
+    assertThrows(IllegalArgumentException.class, () -> service.generateAndSaveReport(ReportTestFixtures.request()));
     verifyNoInteractions(ai, persistence);
   }
 
   @Test
   void missingPetTypeNeverReachesAi() {
     context.setHasExistingPet(true);
-    assertThrows(IllegalArgumentException.class,
-        () -> service.generateAndSaveReport(ReportTestFixtures.request()));
+    assertThrows(IllegalArgumentException.class, () -> service.generateAndSaveReport(ReportTestFixtures.request()));
     verifyNoInteractions(ai, persistence);
   }
 
   @Test
   void timeoutPreservesCodeAndDoesNotSave() {
-    when(ai.generateReport(context)).thenThrow(new ReportGenerationException(
-        ReportGenerationException.Code.AI_TIMEOUT, "timeout"));
+    when(ai.generateReport(context))
+        .thenThrow(new ReportGenerationException(ReportGenerationException.Code.AI_TIMEOUT, "timeout"));
     ReportGenerationException error = assertThrows(ReportGenerationException.class,
         () -> service.generateAndSaveReport(ReportTestFixtures.request()));
     assertEquals(ReportGenerationException.Code.AI_TIMEOUT, error.getCode());
@@ -153,8 +146,7 @@ class ReportGenerationServiceTest {
     java.util.Set<Long> ids = new ReportContextValidator().validate(sevenDays, 1L);
     GeneratedReport report = new StubReportAiClient().generateReport(sevenDays);
     new AiReportValidator().validate(report, ids);
-    assertEquals(Collections.singletonList(927L),
-        report.getImprovementPoints().get(0).getEvidenceQuestionIds());
+    assertEquals(Collections.singletonList(927L), report.getImprovementPoints().get(0).getEvidenceQuestionIds());
     assertTrue(report.getImprovementPoints().get(0).getDescription().contains(sevenDays.getPetName()));
   }
 
@@ -172,8 +164,7 @@ class ReportGenerationServiceTest {
   void preventsAiCallInsideCallerTransaction() {
     TransactionSynchronizationManager.setActualTransactionActive(true);
     try {
-      assertThrows(IllegalStateException.class,
-          () -> service.generateAndSaveReport(ReportTestFixtures.request()));
+      assertThrows(IllegalStateException.class, () -> service.generateAndSaveReport(ReportTestFixtures.request()));
       verifyNoInteractions(mapper, provider, ai, persistence);
     } finally {
       TransactionSynchronizationManager.setActualTransactionActive(false);

@@ -14,13 +14,16 @@
  *    limitations under the License.
  */
 package org.mybatis.jpetstore.ai;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.mybatis.jpetstore.dto.GeneratedReport;
 import org.mybatis.jpetstore.dto.ReportGenerationContext;
 import org.mybatis.jpetstore.validator.AiReportValidator;
@@ -29,27 +32,39 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 public final class OpenAiReportClient implements ReportAiClient {
   static final int MAX_RESPONSE_BYTES = OpenAiResponsesTransport.MAX_RESPONSE_BYTES;
-  interface ConnectionFactory { HttpURLConnection open() throws IOException; }
+
+  interface ConnectionFactory {
+    HttpURLConnection open() throws IOException;
+  }
+
   private final OpenAiReportConfig config;
   private final OpenAiResponsesTransport transport;
   private final ObjectMapper mapper = new ObjectMapper();
+
   public OpenAiReportClient(OpenAiReportConfig config) {
-    this.config=config; transport=new OpenAiResponsesTransport(config);
+    this.config = config;
+    transport = new OpenAiResponsesTransport(config);
   }
+
   OpenAiReportClient(OpenAiReportConfig config, ConnectionFactory connections) {
-    this.config=config; transport=new OpenAiResponsesTransport(config, connections::open);
+    this.config = config;
+    transport = new OpenAiResponsesTransport(config, connections::open);
   }
+
   public GeneratedReport generateReport(ReportGenerationContext context) {
-    if (!config.isEnabled()) throw new IllegalStateException("OpenAI report generation is disabled");
+    if (!config.isEnabled())
+      throw new IllegalStateException("OpenAI report generation is disabled");
     if (TransactionSynchronizationManager.isActualTransactionActive())
       throw new IllegalStateException("OpenAI calls must run outside a transaction");
-    Set<Long> ids=new ReportContextValidator().validate(context,context==null?null:context.getExperienceId());
-    JsonNode report=transport.execute(new OpenAiReportRequestBuilder().build(config,context));
-    try { return validate(report,ids); }
-    catch(IOException | IllegalArgumentException | IllegalStateException error) {
+    Set<Long> ids = new ReportContextValidator().validate(context, context == null ? null : context.getExperienceId());
+    JsonNode report = transport.execute(new OpenAiReportRequestBuilder().build(config, context));
+    try {
+      return validate(report, ids);
+    } catch (IOException | IllegalArgumentException | IllegalStateException error) {
       throw failure(ReportGenerationException.Code.AI_INVALID_RESPONSE);
     }
   }
+
   private GeneratedReport validate(JsonNode report, Set<Long> ids) throws IOException {
     fields(report, "preparedPoints", "improvementPoints");
     for (String name : Arrays.asList("preparedPoints", "improvementPoints")) {
@@ -88,5 +103,3 @@ public final class OpenAiReportClient implements ReportAiClient {
     return new ReportGenerationException(code, "OpenAI report request failed: " + code);
   }
 }
-
-

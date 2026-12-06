@@ -25,17 +25,24 @@ import org.mybatis.jpetstore.dto.ReportGenerationContext;
 /** Development fixture only: no medical, suitability or readiness assessment. */
 public class StubReportAiClient implements ReportAiClient {
 
-  public enum Mode { SUCCESS, TIMEOUT, INVALID_RESPONSE }
+  public enum Mode {
+    SUCCESS, TIMEOUT, INVALID_RESPONSE
+  }
+
   private final Mode mode;
 
-  public StubReportAiClient() { this(Mode.SUCCESS); }
-  public StubReportAiClient(Mode mode) { this.mode = java.util.Objects.requireNonNull(mode); }
+  public StubReportAiClient() {
+    this(Mode.SUCCESS);
+  }
+
+  public StubReportAiClient(Mode mode) {
+    this.mode = java.util.Objects.requireNonNull(mode);
+  }
 
   @Override
   public GeneratedReport generateReport(ReportGenerationContext context) {
     if (mode == Mode.TIMEOUT) {
-      throw new ReportGenerationException(ReportGenerationException.Code.AI_TIMEOUT,
-          "테스트용 AI 응답 시간 초과");
+      throw new ReportGenerationException(ReportGenerationException.Code.AI_TIMEOUT, "테스트용 AI 응답 시간 초과");
     }
     if (mode == Mode.INVALID_RESPONSE) {
       return new GeneratedReport();
@@ -44,12 +51,10 @@ public class StubReportAiClient implements ReportAiClient {
       throw new IllegalArgumentException("테스트 리포트에 사용할 문답이 필요합니다.");
     }
     // Choose the last position, independent of caller list order; no hard-coded IDs.
-    PreviousTurn last = Collections.max(context.getTurns(),
-        java.util.Comparator.comparingInt(PreviousTurn::getDayNumber)
-            .thenComparingInt(PreviousTurn::getQuestionNumber));
+    PreviousTurn last = Collections.max(context.getTurns(), java.util.Comparator
+        .comparingInt(PreviousTurn::getDayNumber).thenComparingInt(PreviousTurn::getQuestionNumber));
     ReportFinding finding = new ReportFinding();
-    finding.setDescription("[테스트 리포트] " + context.getPetName()
-        + "의 체험에서 작성한 답변: " + last.getAnswerText());
+    finding.setDescription("[테스트 리포트] " + context.getPetName() + "의 체험에서 작성한 답변: " + last.getAnswerText());
     finding.setCheckQuestion("이 답변을 실제 돌봄에서 실행하려면 무엇을 더 확인해야 하나요?");
     finding.setEvidenceQuestionIds(Collections.singletonList(last.getQuestionId()));
     GeneratedReport report = new GeneratedReport();
