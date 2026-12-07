@@ -87,4 +87,37 @@
     "url": "https://www.rspca.org.uk/documents/1494931/0/FS%2BSuitable%2Bpets.pdf/891d4374-0a93-7a38-5095-74ad89c96e52?t=1555170096579",
     "checkedAt": "2026-12-07"
   }
-]
+,
+  {
+    "materialId": "oata-marine-angelfish-v1",
+    "speciesKey": "FI-SW-01",
+    "topic": "marine-aquarium-preparation",
+    "season": "GENERAL",
+    "content": "해수 엔젤피시는 담수 엔젤피시와 구분해야 한다. 세부 종마다 성체 크기, 먹이와 합사 조건이 다르므로 먼저 정확한 종을 확인한다. 해당 종에 맞는 해수 수조, 여과 장비, 은신처와 수질 검사 도구를 준비하고 수질과 염도를 정기적으로 확인한다. 이 자료는 구체적인 수조 용량이나 수질 수치의 판단 기준을 제공하지 않는다.",
+    "organization": "OATA",
+    "documentTitle": "How to care for angelfish",
+    "url": "https://ornamentalfish.org/wp-content/uploads/Angelfish-Sept-2022.pdf",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "materialId": "florida-museum-tiger-shark-v1",
+    "speciesKey": "FI-SW-02",
+    "topic": "wildlife-education",
+    "season": "GENERAL",
+    "content": "타이거샤크는 Galeocerdo cuvier이며 크게 성장하는 해양 포식자다. 다양한 해양 동물을 먹고 사람에게도 위험할 수 있다. 이 자료는 생태 소개이며 가정 사육 지침이 아니다. 체험 설계 범위: 전문 시설을 배경으로 서식 환경, 관찰, 생태와 보호를 배우는 가상 상황을 사용한다. 집으로 데려오기나 직접 접촉을 권하는 질문은 만들지 않는다. 사용자의 답변은 실제 사육 경험이 아닌 가상 상황에 대한 계획으로 다룬다.",
+    "organization": "Florida Museum",
+    "documentTitle": "Tiger Shark",
+    "url": "https://www.floridamuseum.ufl.edu/discover-fish/species-profiles/tiger-shark/",
+    "checkedAt": "2026-12-07"
+  },
+  {
+    "materialId": "sandiego-zoo-rattlesnake-v1",
+    "speciesKey": "RP-SN-01",
+    "topic": "wildlife-education",
+    "season": "GENERAL",
+    "content": "방울뱀은 독을 가진 뱀이며 여러 종이 서로 다른 서식 환경에 산다. 위협을 느끼면 피하거나 경고 행동을 보일 수 있으므로 가까이 접근하지 않는다. 이 자료는 생태 소개이며 가정 사육 지침이 아니다. 체험 설계 범위: 전문 시설을 배경으로 안전한 거리에서 관찰하며 행동, 서식 환경과 보호를 배우는 가상 상황을 사용한다. 직접 잡기, 만지기 또는 먹이 주기를 권하는 질문은 만들지 않는다. 사용자의 답변은 실제 행동 완료가 아닌 가상 상황에 대한 계획으로 다룬다.",
+    "organization": "San Diego Zoo",
+    "documentTitle": "Rattlesnake",
+    "url": "https://animals.sandiegozoo.org/animals/rattlesnake",
+    "checkedAt": "2026-12-07"
+  }]

@@ -26,13 +26,18 @@ class CareMaterialCatalogTest {
   @Test
   void reviewedMaterialsCoverSupportedCatalogProductsOnly() {
     CareMaterialCatalog catalog = new CareMaterialCatalog();
+
     String[][] products = { { "K9-BD-01", "DOGS" }, { "K9-PO-02", "DOGS" }, { "K9-DL-01", "DOGS" },
         { "K9-RT-01", "DOGS" }, { "K9-RT-02", "DOGS" }, { "K9-CW-01", "DOGS" }, { "FL-DSH-01", "CATS" },
-        { "FL-DLH-02", "CATS" }, { "FI-FW-01", "FISH" }, { "FI-FW-02", "FISH" }, { "AV-CB-01", "BIRDS" },
-        { "AV-SB-02", "BIRDS" }, { "RP-LI-02", "REPTILES" } };
+        { "FL-DLH-02", "CATS" }, { "FI-FW-01", "FISH" }, { "FI-FW-02", "FISH" }, { "FI-SW-01", "FISH" },
+        { "FI-SW-02", "FISH" }, { "AV-CB-01", "BIRDS" }, { "AV-SB-02", "BIRDS" }, { "RP-LI-02", "REPTILES" },
+        { "RP-SN-01", "REPTILES" } };
+
     for (String[] product : products) {
       List<CareMaterial> rows = catalog.forProduct(product[0], product[1]);
+
       assertFalse(rows.isEmpty(), product[0]);
+
       for (CareMaterial row : rows) {
         assertTrue(row.getSpeciesKey().equals(product[0]) || row.getSpeciesKey().equals(product[1]));
         assertTrue(row.getUrl().startsWith("https://"));
@@ -40,10 +45,9 @@ class CareMaterialCatalogTest {
         assertFalse(row.getContent().isEmpty());
       }
     }
-    assertTrue(catalog.forProduct("FI-SW-01", "FISH").isEmpty());
-    assertTrue(catalog.forProduct("FI-SW-02", "FISH").isEmpty());
-    assertTrue(catalog.forProduct("RP-SN-01", "REPTILES").isEmpty());
+
     assertTrue(catalog.forProduct("unknown", "unknown").isEmpty());
+
     assertTrue(catalog.forProduct("FI-FW-01", "FISH").stream().allMatch(row -> row.getSpeciesKey().equals("FI-FW-01")));
   }
 }

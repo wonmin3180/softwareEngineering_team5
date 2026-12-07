@@ -37,10 +37,14 @@ class OpenAiQuestionClientTest {
   @Test
   void selectsOnlyApplicableReviewedMaterials() {
     CareMaterialCatalog catalog = new CareMaterialCatalog();
+
     assertEquals(2, catalog.forProduct("K9-BD-01", "DOGS").size());
     assertEquals(1, catalog.forProduct("FI-FW-02", "FISH").size());
-    assertTrue(catalog.forProduct("FI-SW-02", "FISH").isEmpty());
-    assertTrue(catalog.forProduct("RP-SN-01", "REPTILES").isEmpty());
+
+    assertFalse(catalog.forProduct("FI-SW-01", "FISH").isEmpty());
+    assertFalse(catalog.forProduct("FI-SW-02", "FISH").isEmpty());
+    assertFalse(catalog.forProduct("RP-SN-01", "REPTILES").isEmpty());
+
     assertEquals("GENERAL", catalog.forProduct("AV-CB-01", "BIRDS").get(0).getSeason());
   }
 
