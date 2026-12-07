@@ -115,12 +115,55 @@ class StubAiClientTest {
     assertThat(question(request(items.getItem("EST-11"), 5)).getQuestionText()).contains("영상");
   }
 
+  @Test
+  void theNextDecisionFollowsTheAnswerAndNotJustTheDay() {
+    QuestionGenerationRequest dog = request(items.getItem("EST-6"), 2);
+    GeneratedQuestion first = question(dog);
+    answer(dog, first, first.getOptions().get(1));
+    GeneratedQuestion second = question(dog);
+    assertThat(second.getQuestionText()).contains("걷는 길").doesNotContain("뭘 먼저 하고 갈래");
+    answer(dog, second, "엄마가 대신 산책할게");
+    GeneratedQuestion third = question(dog);
+    assertThat(third.getQuestionText()).contains("엄마", "산책").doesNotContain("엄마가 대신 산책할게");
+    dog.getPreviousTurns().get(1).setAnswerText("아침 7시쯤 챙길게");
+    assertThat(question(dog).getQuestionText()).contains("아침 7시").doesNotContain("엄마");
+    dog.getPreviousTurns().get(1).setAnswerText("엄마에게 부탁하지 않을게");
+    String declined = question(dog).getQuestionText();
+    assertThat(declined).doesNotContain("엄마", "부탁한다면").contains("산책");
+    dog.getPreviousTurns().get(1).setAnswerText("잘 모르겠어");
+    assertThat(question(dog).getQuestionText()).isEqualTo(declined);
+    answer(dog, question(dog), "저녁 7시에 문자로 연락할게");
+    assertThat(question(dog).getQuestionText()).contains("저녁 7시", "연락").doesNotContain("약속");
+  }
+
+  @Test
+  void firstDayUsesTheChosenObjectWithoutTurningTheOwnersRoomIntoTheAnimalsRoom() {
+    QuestionGenerationRequest cat = request(items.getItem("EST-16"), 1);
+    GeneratedQuestion first = question(cat);
+    answer(cat, first, first.getOptions().get(0));
+    answer(cat, question(cat), "방해되지 않게 거실에 담요를 깔아 줄게");
+    GeneratedQuestion third = question(cat);
+    assertThat(third.getQuestionText()).contains("담요");
+    answer(cat, third, "내 방에 물그릇을 둘게");
+    assertThat(question(cat).getQuestionText()).contains("네 방", "물그릇").doesNotContain("내 방");
+  }
+
+  @Test
+  void legacyChoicesDoNotRepeatTheThirdQuestionAfterAnUnclearReply() {
+    QuestionGenerationRequest request = request(items.getItem("EST-6"), 2);
+    answer(request, question(request), "나가기 전에 저녁에 할 일을 나눠 둘게");
+    GeneratedQuestion second = question(request);
+    answer(request, second, "모르겠어");
+    assertThat(question(request).getQuestionText()).isNotEqualTo(second.getQuestionText());
+  }
+
   private GeneratedQuestion question(QuestionGenerationRequest request) {
     GeneratedQuestion result = client.generateQuestion(request);
     GeneratedQuestion retry = client.generateQuestion(request);
     assertThat(result.getQuestionText())
         .as("%s day %d question %d", request.getProductId(), request.getDayNumber(), request.getQuestionNumber())
-        .isNotBlank().doesNotContain("양말", request.getPetName()).isEqualTo(retry.getQuestionText());
+        .isNotBlank().doesNotContain("양말", "지금 나랑 뭘 먼저 하고 갈래", "내 모습에서 뭘 더 보고 싶어", request.getPetName())
+        .isEqualTo(retry.getQuestionText());
     assertThat(result.getAnswerType()).isEqualTo(request.getQuestionNumber() == 1 ? "choice" : "text");
     assertThat(retry.getAnswerType()).isEqualTo(result.getAnswerType());
     assertThat(retry.getOptions()).isEqualTo(result.getOptions());

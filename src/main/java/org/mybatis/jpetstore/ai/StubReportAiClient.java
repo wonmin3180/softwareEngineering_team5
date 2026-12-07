@@ -21,6 +21,7 @@ import org.mybatis.jpetstore.dto.GeneratedReport;
 import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.mybatis.jpetstore.dto.ReportFinding;
 import org.mybatis.jpetstore.dto.ReportGenerationContext;
+import org.mybatis.jpetstore.support.PreparedPoints;
 
 /** Development fixture only: no medical, suitability or readiness assessment. */
 public class StubReportAiClient implements ReportAiClient {
@@ -54,18 +55,20 @@ public class StubReportAiClient implements ReportAiClient {
     PreviousTurn last = Collections.max(context.getTurns(), java.util.Comparator
         .comparingInt(PreviousTurn::getDayNumber).thenComparingInt(PreviousTurn::getQuestionNumber));
     ReportFinding finding = new ReportFinding();
-    finding.setDescription("[테스트 리포트] " + context.getPetName() + "의 체험에서 작성한 답변: " + last.getAnswerText());
-    boolean shark = context.getCareMaterials().stream()
-        .anyMatch(material -> "FI-SW-02".equals(material.getSpeciesKey()));
-    boolean snake = context.getCareMaterials().stream()
-        .anyMatch(material -> "RP-SN-01".equals(material.getSpeciesKey()));
-    if (snake) {
-      finding.setCheckQuestion("야생동물센터의 다음 사진이나 영상에서 오늘의 기록과 무엇을 비교해 볼까요?");
+    boolean observation = PreparedPoints.isObservation(context);
+    if (observation) {
+      finding.setDescription(context.getPetName() + "의 관찰 기록을 다음에도 비교할 방법을 생각해 보세요.");
+      finding.setCheckQuestion("다음에 사진이나 영상을 볼 때 오늘의 기록과 무엇을 비교해 볼까요?");
+    } else if (last.getDayNumber() == 7) {
+      finding.setDescription(context.getPetName() + "의 겨울철 생활 환경을 다시 살펴보세요.");
+      finding.setCheckQuestion("비슷한 겨울날에도 같은 방법을 쓰려면 어떤 조건이 필요할까요?");
     } else {
-      finding.setCheckQuestion(shark ? "다음에 관찰센터를 찾으면 오늘의 기록과 무엇을 비교해 볼까요?" : "이 답변을 실제 돌봄에서 실행하려면 무엇을 더 확인해야 하나요?");
+      finding.setDescription(context.getPetName() + "의 평소 모습과 달라진 점을 비교할 기준을 생각해 보세요.");
+      finding.setCheckQuestion("작은 변화를 알아차릴 수 있도록 평소에 어떤 모습을 기록해 둘까요?");
     }
     finding.setEvidenceQuestionIds(Collections.singletonList(last.getQuestionId()));
     GeneratedReport report = new GeneratedReport();
+    report.setPreparedPoints(PreparedPoints.fromChoices(context.getTurns(), observation));
     report.setImprovementPoints(Collections.singletonList(finding));
     return report;
   }

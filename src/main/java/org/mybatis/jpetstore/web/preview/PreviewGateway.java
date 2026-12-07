@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.servlet.ServletException;
@@ -28,9 +29,15 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.mybatis.jpetstore.ai.StubReportAiClient;
+import org.mybatis.jpetstore.dto.GeneratedReport;
+import org.mybatis.jpetstore.dto.PreviousTurn;
+import org.mybatis.jpetstore.dto.ReportGenerationContext;
+import org.mybatis.jpetstore.service.CareMaterialCatalog;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.web.AnimalPresentation;
+import org.mybatis.jpetstore.web.ReportPresentation;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.web.context.support.WebApplicationContextUtils;
 
@@ -80,7 +87,7 @@ public final class PreviewGateway implements Serializable {
         Map<String, String> progress = new LinkedHashMap<>();
         Map<String, Boolean> completed = new LinkedHashMap<>();
         Map<String, String> petNames = new HashMap<>();
-        java.util.List<PreviewAnimal> completedAnimals = new ArrayList<>();
+        List<PreviewAnimal> completedAnimals = new ArrayList<>();
         PreviewGateway currentStore = store;
         long now = System.currentTimeMillis();
         currentStore.records.forEach((item, record) -> {
@@ -258,67 +265,28 @@ public final class PreviewGateway implements Serializable {
         return;
       }
       request.setAttribute("animal", animal);
-      java.util.List<String> answers = play.reportAnswers();
-      request.setAttribute("answers", answers);
-      request.setAttribute("answerCount", answers.size());
-      request.setAttribute("duration", play.totalDays());
-      java.util.List<Map<String, String>> preparedPoints = new ArrayList<>();
-      java.util.List<Map<String, String>> followUps = new ArrayList<>();
-      if (AnimalPresentation.TIGER_SHARK.equals(animal.getProductId())) {
-        addEvidence(preparedPoints, "관찰창 너머로 살펴볼 모습을 골랐어요.", answers, 0);
-        addEvidence(preparedPoints, "관찰 시간에 늦었을 때의 방법을 골랐어요.", answers, 4);
-        addEvidence(preparedPoints, "헤엄치는 길의 변화를 살펴봤어요.", answers, 8);
-        addFollowUp(followUps, "다음 관찰 때 오늘의 기록과 무엇을 비교해 볼까요?", answers, 11);
-      } else if ("RP-SN-01".equals(animal.getProductId())) {
-        addEvidence(preparedPoints, "야생동물센터의 사진과 영상에서 살펴볼 모습을 골랐어요.", answers, 0);
-        addEvidence(preparedPoints, "상영 시간에 늦었을 때의 방법을 골랐어요.", answers, 4);
-        addEvidence(preparedPoints, "평소와 달라 보이는 모습을 살펴봤어요.", answers, 8);
-        addFollowUp(followUps, "다음 사진이나 영상에서 오늘의 기록과 무엇을 비교해 볼까요?", answers, 11);
-      } else {
-        addEvidence(preparedPoints, "첫날 머물 공간이나 행동을 미리 생각했어요.", answers, 0);
-        addEvidence(preparedPoints, "외출 중 돌봄 방법을 골랐어요.", answers, 4);
-        addEvidence(preparedPoints, "평소와 다른 점을 살펴볼 항목을 정했어요.", answers, 8);
-        addEvidence(preparedPoints, "봄철 환경 변화에 맞춘 돌봄을 생각했어요.", answers, 12);
-        addEvidence(preparedPoints, "여름철 건강과 생활 환경을 준비했어요.", answers, 16);
-        addEvidence(preparedPoints, "가을철 생활 변화를 살펴봤어요.", answers, 20);
-        addEvidence(preparedPoints, "겨울철 안전한 돌봄 방법을 정했어요.", answers, 24);
-        addFollowUp(followUps, "첫날 필요한 안전한 공간과 용품을 확인해 보세요.", answers, 3);
-        addFollowUp(followUps, "외출 때 돌봄을 부탁할 사람과 일정을 정해 보세요.", answers, 7);
-        addFollowUp(followUps, "월 예산에 용품과 진료 비용이 포함되는지 확인해 보세요.", answers, 11);
-        addFollowUp(followUps, "봄철 돌봄 환경에서 추가로 필요한 준비물을 확인해 보세요.", answers, 15);
-        addFollowUp(followUps, "여름철 온도와 건강 관리 방법을 확인해 보세요.", answers, 19);
-        addFollowUp(followUps, "가을철 생활 변화에 필요한 돌봄 일정을 확인해 보세요.", answers, 23);
-        addFollowUp(followUps, "겨울철 보온과 안전 관리 방법을 확인해 보세요.", answers, 27);
-      }
-      request.setAttribute("preparedPoints", preparedPoints);
-      request.setAttribute("followUps", followUps);
-      request.setAttribute("setup", store.setups.get(animal));
       Map<String, String> setup = store.setups.get(animal);
       String petName = setup == null ? animal.getPetName() : setup.get("petName");
+      List<PreviousTurn> turns = play.reportTurns();
+      ReportGenerationContext context = new ReportGenerationContext();
+      context.setTurns(turns);
+      context.setPetName(petName);
+      context.setTotalDays(play.totalDays());
+      context.setCategoryId(animal.getCategoryId());
+      context.setAnimalName(animal.getLabel());
+      context.setItemId(animal.getItemId());
+      CareMaterialCatalog catalog = new CareMaterialCatalog();
+      context.setCareMaterials(
+          context.getTotalDays() == 3 ? catalog.forDay(animal.getProductId(), animal.getCategoryId(), 3)
+              : catalog.forProduct(animal.getProductId(), animal.getCategoryId()));
+      GeneratedReport report = new StubReportAiClient().generateReport(context);
+      ReportPresentation.model(report, turns, animal.getSprite()).forEach(request::setAttribute);
+      request.setAttribute("duration", context.getTotalDays());
+      request.setAttribute("setup", setup);
       request.setAttribute("petName", petName);
       request.setAttribute("withPetName", PetNameText.withPet(petName));
       request.setAttribute("reportId", animal.getItemId());
     }
     request.getRequestDispatcher("/WEB-INF/jsp/experience/Report.jsp").forward(request, response);
-  }
-
-  private static void addEvidence(java.util.List<Map<String, String>> points, String title,
-      java.util.List<String> answers, int answerIndex) {
-    if (answers.size() <= answerIndex)
-      return;
-    Map<String, String> point = new HashMap<>();
-    point.put("title", title);
-    point.put("evidence", answers.get(answerIndex));
-    points.add(point);
-  }
-
-  private static void addFollowUp(java.util.List<Map<String, String>> followUps, String question,
-      java.util.List<String> answers, int answerIndex) {
-    if (answers.size() <= answerIndex)
-      return;
-    Map<String, String> item = new HashMap<>();
-    item.put("question", question);
-    item.put("evidence", answers.get(answerIndex));
-    followUps.add(item);
   }
 }

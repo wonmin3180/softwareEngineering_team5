@@ -84,10 +84,10 @@
                 </c:choose>
                 <c:if test="${!reportStage}">
                     <details>
-                        <summary>오늘 저장된 답변 보기</summary>
+                        <summary>오늘의 질문과 답변 보기</summary>
                         <ol class="answer-list">
-                            <c:forEach var="answer" items="${dayAnswers}">
-                                <li><c:out value="${answer}"/></li>
+                            <c:forEach var="turn" items="${dayAnswers}">
+                                <li><%@ include file="Turn.jspf" %></li>
                             </c:forEach>
                         </ol>
                     </details>

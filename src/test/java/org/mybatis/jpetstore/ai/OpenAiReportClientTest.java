@@ -150,6 +150,20 @@ class OpenAiReportClientTest {
   }
 
   @Test
+  void missingPreparedItemsUseOnlyRecordedChoicesAndKeepTheModelsFollowUp() throws Exception {
+    context.getTurns().get(4).setAnswerType("choice");
+    context.getTurns().get(4).setAnswerText("가족에게 저녁 돌봄을 부탁할게");
+    respond(envelope("{\"preparedPoints\":[],\"improvementPoints\":[{\"description\":\"저녁 일과를 정리해 보세요.\","
+        + "\"checkQuestion\":\"누구에게 연락할까요?\",\"evidenceQuestionIds\":[106]}]}"));
+    GeneratedReport report = client().generateReport(context);
+    assertEquals(1, report.getPreparedPoints().size());
+    assertEquals(java.util.Collections.singletonList(105L), report.getPreparedPoints().get(0).getEvidenceQuestionIds());
+    assertTrue(report.getPreparedPoints().get(0).getDescription().contains("귀가"));
+    assertEquals("누구에게 연락할까요?", report.getImprovementPoints().get(0).getCheckQuestion());
+    verify(factory, times(1)).open();
+  }
+
+  @Test
   void keepsHousematesAndSpeciesInformationSeparateFromTheNamedAnimal() {
     context.setPetName("두부");
     context.setCategoryId("CATS");

@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.StringJoiner;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -28,13 +27,14 @@ import javax.servlet.http.HttpSession;
 import org.mybatis.jpetstore.domain.ExperienceReport;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.dto.GeneratedReport;
-import org.mybatis.jpetstore.dto.ReportFinding;
+import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.mybatis.jpetstore.mapper.ExperienceMapper;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.ExperienceService;
 import org.mybatis.jpetstore.service.ReportService;
 import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.web.AnimalPresentation;
+import org.mybatis.jpetstore.web.ReportPresentation;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -105,21 +105,12 @@ public class ReportController {
 
     List<Map<String, Object>> answeredQuestions = experienceMapper.findAnsweredQuestions(savedReport.getExperienceId());
 
-    Map<Long, String> evidenceByQuestion = new LinkedHashMap<>();
-    List<String> answerTexts = new ArrayList<>();
-
+    Map<String, Object> animal = animalModel((String) experience.get("itemId"));
+    PetNameText pet = new PetNameText((String) experience.get("petName"), (String) animal.get("categoryId"),
+        (Boolean) experience.get("hasExistingPet"));
+    List<PreviousTurn> turns = new ArrayList<>();
     for (Map<String, Object> answered : answeredQuestions) {
-      long questionId = ((Number) answered.get("questionId")).longValue();
-
-      int day = ((Number) answered.get("dayNumber")).intValue();
-      int number = ((Number) answered.get("questionNumber")).intValue();
-
-      String answerText = (String) answered.get("answerText");
-
-      String displayText = day + "일차 " + number + "번: " + answerText;
-
-      evidenceByQuestion.put(questionId, displayText);
-      answerTexts.add(displayText);
+      turns.add(ReportPresentation.savedTurn(answered, pet));
     }
 
     Map<String, Object> setup = new LinkedHashMap<>();
@@ -134,16 +125,9 @@ public class ReportController {
     model.addAttribute("petName", experience.get("petName"));
     model.addAttribute("withPetName", PetNameText.withPet((String) experience.get("petName")));
     model.addAttribute("duration", experience.get("totalDays"));
-    model.addAttribute("answerCount", answeredQuestions.size());
-
-    model.addAttribute("animal", animalModel((String) experience.get("itemId")));
-
+    model.addAttribute("animal", animal);
     model.addAttribute("setup", setup);
-    model.addAttribute("answers", answerTexts);
-
-    model.addAttribute("preparedPoints", findingModels(content.getPreparedPoints(), evidenceByQuestion));
-
-    model.addAttribute("followUps", findingModels(content.getImprovementPoints(), evidenceByQuestion));
+    model.addAllAttributes(ReportPresentation.model(content, turns, (String) animal.get("sprite")));
   }
 
   @GetMapping("/reports")
@@ -264,41 +248,9 @@ public class ReportController {
     animal.put("itemId", itemId);
     animal.put("label", label);
     animal.put("sprite", sprite);
+    animal.put("categoryId", item == null || item.getProduct() == null ? null : item.getProduct().getCategoryId());
 
     return animal;
-  }
-
-  private List<Map<String, String>> findingModels(List<ReportFinding> findings, Map<Long, String> evidenceByQuestion) {
-
-    List<Map<String, String>> result = new ArrayList<>();
-
-    if (findings == null) {
-      return result;
-    }
-
-    for (ReportFinding finding : findings) {
-      StringJoiner evidence = new StringJoiner(" / ");
-
-      for (Long questionId : finding.getEvidenceQuestionIds()) {
-        String answer = evidenceByQuestion.get(questionId);
-
-        if (answer == null) {
-          throw new IllegalStateException("리포트 근거에 해당하는 저장 답변을 찾을 수 없습니다.");
-        }
-
-        evidence.add(answer);
-      }
-
-      Map<String, String> row = new LinkedHashMap<>();
-      row.put("title", finding.getDescription());
-      row.put("description", finding.getDescription());
-      row.put("question", finding.getCheckQuestion());
-      row.put("evidence", evidence.toString());
-
-      result.add(row);
-    }
-
-    return result;
   }
 
   private AccountSession currentAccount(HttpServletRequest request) {

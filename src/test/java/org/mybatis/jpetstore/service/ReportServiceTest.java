@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.domain.ExperienceReport;
 import org.mybatis.jpetstore.dto.GeneratedReport;
 import org.mybatis.jpetstore.dto.ReportFinding;
+import org.mybatis.jpetstore.dto.ReportGenerationContext;
 import org.mybatis.jpetstore.dto.ReportGenerationRequest;
 import org.mybatis.jpetstore.mapper.ReportMapper;
 import org.mybatis.spring.SqlSessionFactoryBean;
@@ -165,16 +166,28 @@ class ReportServiceTest {
           org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive());
       return new org.mybatis.jpetstore.ai.StubReportAiClient().generateReport(context);
     };
-    ReportGenerationService generation = new ReportGenerationService(reportMapper,
-        (id, user) -> ReportTestFixtures.context(3), ai, service);
+    ReportGenerationContext answers = ReportTestFixtures.context(3);
+    answers.getTurns().get(0).setAnswerType("choice");
+    answers.getTurns().get(0).setAnswerText("조용한 방에 숨을 곳을 둘게");
+    answers.getTurns().get(4).setAnswerType("choice");
+    answers.getTurns().get(4).setAnswerText("가족에게 저녁 돌봄을 부탁할게");
+    answers.getTurns().get(8).setAnswerType("choice");
+    answers.getTurns().get(8).setAnswerText("어제와 움직임을 비교할게");
+    ReportGenerationService generation = new ReportGenerationService(reportMapper, (id, user) -> answers, ai, service);
     ExperienceReport first = generation.generateAndSaveReport(request("owner"));
     ExperienceReport retry = generation.generateAndSaveReport(request("owner"));
     assertEquals(first.getReportId(), retry.getReportId());
     assertEquals(1, calls.get());
     assertEquals(1, count());
     assertEquals("COMPLETED", status());
-    assertEquals(Collections.singletonList(112L),
-        service.getReportContent(first.getReportId(), "owner").getImprovementPoints().get(0).getEvidenceQuestionIds());
+    GeneratedReport saved = service.getReportContent(first.getReportId(), "owner");
+    assertEquals(3, saved.getPreparedPoints().size());
+    for (int day = 0; day < 3; day++) {
+      ReportFinding point = saved.getPreparedPoints().get(day);
+      assertFalse(point.getDescription().trim().isEmpty());
+      assertEquals(Collections.singletonList(101L + 4 * day), point.getEvidenceQuestionIds());
+    }
+    assertEquals(Collections.singletonList(112L), saved.getImprovementPoints().get(0).getEvidenceQuestionIds());
   }
 
   @Test

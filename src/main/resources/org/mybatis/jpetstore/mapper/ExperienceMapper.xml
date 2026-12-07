@@ -149,6 +149,7 @@
                q.day_number AS "dayNumber",
                q.question_number AS "questionNumber",
                q.question_text AS "questionText",
+               q.answer_type AS "answerType",
                a.answer_text AS "answerText"
         FROM experience_question q
                  JOIN experience_answer a

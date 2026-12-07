@@ -17,6 +17,7 @@ package org.mybatis.jpetstore.web.preview;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -26,6 +27,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.junit.jupiter.api.Test;
+import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -81,7 +83,7 @@ class PlayPreviewTest {
     }
     MockHttpServletRequest second = view();
     assertThat(second.getAttribute("questionNumber")).isEqualTo(2);
-    assertThat(preview.reportAnswers()).containsExactly(answer);
+    assertThat(preview.reportTurns()).extracting(PreviousTurn::getAnswerText).containsExactly(answer);
     assertThat(second.getAttribute("questionText").toString()).doesNotContain(answer).endsWith("?");
     assertThat(post((String) second.getAttribute("questionId"), "answer", "  ").getStatus()).isEqualTo(422);
     assertThat(currentId()).isEqualTo(second.getAttribute("questionId"));
@@ -94,15 +96,22 @@ class PlayPreviewTest {
     String original = currentId();
     String choice = ((List<?>) view().getAttribute("options")).get(2).toString();
     List<String> answers = Arrays.asList(choice, "담요를 준비할게", "조금 떨어져서 기다릴게", "숨을 상자");
+    List<String> questions = new ArrayList<>();
     for (String answer : answers) {
+      questions.add((String) view().getAttribute("questionText"));
       assertThat(post(currentId(), "answer", answer).getStatus()).isEqualTo(303);
     }
     MockHttpServletRequest complete = view();
     assertThat(complete.getAttribute("dayComplete")).isEqualTo(true);
-    assertThat(complete.getAttribute("dayAnswers")).isEqualTo(answers);
+    assertThat(complete.getAttribute("dayAnswers")).isEqualTo(preview.reportTurns());
+    assertThat(preview.reportTurns()).extracting(PreviousTurn::getQuestionText).containsExactlyElementsOf(questions);
+    assertThat(preview.reportTurns()).extracting(PreviousTurn::getAnswerText).containsExactlyElementsOf(answers);
+    assertThat(preview.reportTurns()).extracting(PreviousTurn::getAnswerType).containsExactly("choice", "text", "text",
+        "text");
     post((String) complete.getAttribute("questionId"), "action", "restart");
     post(original, "answer", answers.get(0));
     assertThat(currentId()).isNotEqualTo(original);
+    assertThat(preview.reportTurns()).isEmpty();
     assertThat(view().getAttribute("questionNumber")).isEqualTo(1);
   }
 
@@ -160,7 +169,7 @@ class PlayPreviewTest {
     }
 
     assertThat(preview.totalDays()).isEqualTo(7);
-    assertThat(preview.reportAnswers()).hasSize(28);
+    assertThat(preview.reportTurns()).hasSize(28);
     assertThat(view().getAttribute("savedCount")).isEqualTo(28);
   }
 
@@ -199,7 +208,7 @@ class PlayPreviewTest {
         assertThat(ready.getAttribute("generationState")).isNull();
         assertThat(ready.getAttribute("savedCount")).isEqualTo(step);
         if (step == 1) {
-          assertThat(preview.reportAnswers()).containsExactly(answer);
+          assertThat(preview.reportTurns()).extracting(PreviousTurn::getAnswerText).containsExactly(answer);
           assertThat(ready.getAttribute("questionText")).isEqualTo(failed.getAttribute("questionText"));
         }
       }

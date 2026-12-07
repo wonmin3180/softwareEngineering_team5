@@ -62,9 +62,16 @@ public final class OpenAiQuestionClient implements AiClient {
     try {
       ObjectNode data = mapper.valueToTree(input);
       data.remove(Arrays.asList("experienceId", "itemId", "petName"));
+      // Only a first question needs a new backdrop. Mark the exact pair to continue in the existing history.
+      if (input.getQuestionNumber() > 1)
+        data.remove("sceneCue");
       PetNameText pet = new PetNameText(input.getPetName(), input.getCategoryId(), input.getHasExistingPet());
       // Earlier questions can include legacy introductions. Keep answers verbatim.
       for (JsonNode turn : data.path("previousTurns")) {
+        if (input.getQuestionNumber() > 1 && turn.path("dayNumber").asInt() == input.getDayNumber()
+            && turn.path("questionNumber").asInt() == input.getQuestionNumber() - 1) {
+          ((ObjectNode) turn).put("immediate", true);
+        }
         if (turn.path("questionText").isTextual()) {
           ((ObjectNode) turn).put("questionText", pet.question(turn.get("questionText").textValue()));
         }

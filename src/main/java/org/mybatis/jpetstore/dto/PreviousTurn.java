@@ -15,7 +15,10 @@
  */
 package org.mybatis.jpetstore.dto;
 
-public class PreviousTurn {
+import java.io.Serializable;
+
+public class PreviousTurn implements Serializable {
+  private static final long serialVersionUID = 1L;
 
   private Long questionId;
   private int dayNumber;

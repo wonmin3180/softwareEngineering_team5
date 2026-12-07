@@ -55,7 +55,10 @@
 .setup-animal p { margin: .2rem 0; padding: 0; }
 .setup-note { color: #555; font-size: .9rem; }
 .report-card h2 { margin-top: 1rem; padding-bottom: .25rem; border-bottom: 1px solid #ccc; color: #444; }
-.report-checklist { padding-left: 1.4rem; line-height: 1.6; }
+.report-checklist { padding-left: 1.25rem; line-height: 1.6; overflow-wrap: anywhere; }
+.report-checklist li + li { margin-top: 1.2rem; }
+.report-checklist p { margin: .25rem 0; }
+.report-evidence { margin: .5rem 0; padding: .7rem .9rem; background: #edf2eb; border-left: 3px solid #79957d; }
 .report-card .answer-list { line-height: 1.6; }
 .report-chart { display: grid; gap: .3rem; max-width: 420px; }
 .report-day { display: grid; grid-template-columns: 4rem 1fr 3rem; gap: .5rem; align-items: center; }

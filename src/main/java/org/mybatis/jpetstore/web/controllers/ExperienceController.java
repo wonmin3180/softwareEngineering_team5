@@ -31,11 +31,13 @@ import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
+import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.mybatis.jpetstore.mapper.ExperienceMapper;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.ExperienceService;
 import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.web.AnimalPresentation;
+import org.mybatis.jpetstore.web.ReportPresentation;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -208,14 +210,14 @@ public class ExperienceController {
       model.addAttribute("sceneAction", "SWIM");
     }
 
+    PetNameText pet = new PetNameText((String) experience.get("petName"),
+        product == null ? null : product.getCategoryId(), (Boolean) experience.get("hasExistingPet"));
     // 조회 요청에서는 저장된 상태만 읽고 생성이나 진행 변경을 하지 않는다.
     switch (status) {
       case "AWAITING_ANSWER": {
         Map<String, Object> question = requireQuestion(experienceId, day, questionNumber);
 
         model.addAttribute("questionId", question.get("questionId"));
-        PetNameText pet = new PetNameText((String) experience.get("petName"),
-            product == null ? null : product.getCategoryId(), (Boolean) experience.get("hasExistingPet"));
         model.addAttribute("questionText", pet.question((String) question.get("questionText")));
         model.addAttribute("answerType", question.get("answerType"));
         model.addAttribute("options", readOptions((String) question.get("optionsJson")));
@@ -223,11 +225,11 @@ public class ExperienceController {
       }
 
       case "DAY_COMPLETE": {
-        List<String> dayAnswers = new ArrayList<>();
+        List<PreviousTurn> dayAnswers = new ArrayList<>();
 
         for (Map<String, Object> answered : answeredQuestions) {
           if (((Number) answered.get("dayNumber")).intValue() == day) {
-            dayAnswers.add((String) answered.get("answerText"));
+            dayAnswers.add(ReportPresentation.savedTurn(answered, pet));
           }
         }
 

@@ -139,15 +139,34 @@ class ReportGenerationServiceTest {
   @Test
   void sevenDaysAndReversedAnswersUseActualLastQuestionId() {
     ReportGenerationContext sevenDays = ReportTestFixtures.context(7);
+    sevenDays.setCareMaterials(new CareMaterialCatalog().forProduct("FI-SW-02", "FISH"));
     for (int i = 0; i < sevenDays.getTurns().size(); i++) {
       sevenDays.getTurns().get(i).setQuestionId(900L + i);
+      if (i % 4 == 0) {
+        sevenDays.getTurns().get(i).setAnswerType("choice");
+        sevenDays.getTurns().get(i).setAnswerText("사진과 영상을 비교할게");
+      }
     }
     Collections.reverse(sevenDays.getTurns());
     java.util.Set<Long> ids = new ReportContextValidator().validate(sevenDays, 1L);
     GeneratedReport report = new StubReportAiClient().generateReport(sevenDays);
     new AiReportValidator().validate(report, ids);
+    assertEquals(7, report.getPreparedPoints().size());
+    for (int day = 0; day < 7; day++) {
+      assertEquals(Collections.singletonList(900L + 4 * day),
+          report.getPreparedPoints().get(day).getEvidenceQuestionIds());
+      assertFalse(report.getPreparedPoints().get(day).getDescription().contains("돌봄"));
+    }
     assertEquals(Collections.singletonList(927L), report.getImprovementPoints().get(0).getEvidenceQuestionIds());
     assertTrue(report.getImprovementPoints().get(0).getDescription().contains(sevenDays.getPetName()));
+  }
+
+  @Test
+  void doesNotInventStrengthsFromAmbiguousFreeText() {
+    context.getTurns().forEach(turn -> turn.setAnswerText("글쎄"));
+    GeneratedReport report = new StubReportAiClient().generateReport(context);
+    assertTrue(report.getPreparedPoints().isEmpty());
+    assertFalse(report.getImprovementPoints().isEmpty());
   }
 
   @Test

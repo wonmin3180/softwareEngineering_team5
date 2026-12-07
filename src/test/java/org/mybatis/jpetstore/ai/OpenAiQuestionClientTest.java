@@ -132,9 +132,20 @@ class OpenAiQuestionClientTest {
     input.setPetName(petName);
     if (number > 1) {
       PreviousTurn previous = new PreviousTurn();
+      previous.setDayNumber(day);
+      previous.setQuestionNumber(number - 1);
       previous.setQuestionText("안녕, 나는 " + petName + "! 어디에 있을래?");
       previous.setAnswerText("두부가 쉬도록 기다릴게");
-      input.setPreviousTurns(Collections.singletonList(previous));
+      if (day > 1) {
+        PreviousTurn yesterday = new PreviousTurn();
+        yesterday.setDayNumber(day - 1);
+        yesterday.setQuestionNumber(number - 1);
+        yesterday.setQuestionText("어제 질문");
+        yesterday.setAnswerText("어제 답변");
+        input.setPreviousTurns(java.util.Arrays.asList(yesterday, previous));
+      } else {
+        input.setPreviousTurns(Collections.singletonList(previous));
+      }
     }
     input.setCareMaterials(new CareMaterialCatalog().forProduct("K9-BD-01", "DOGS"));
     GeneratedQuestion question = null;
@@ -153,11 +164,18 @@ class OpenAiQuestionClientTest {
     assertEquals("DOGS", data.get("categoryId").asText());
     assertFalse(data.has("petName"));
     assertEquals(input.getSeason(), data.path("season").asText());
-    assertEquals(input.getSceneCue(), data.path("sceneCue").asText());
-    if (number > 1) {
-      assertEquals("어디에 있을래?", data.at("/previousTurns/0/questionText").asText());
-      assertEquals("두부가 쉬도록 기다릴게", data.at("/previousTurns/0/answerText").asText());
-      assertEquals("안녕, 나는 " + petName + "! 어디에 있을래?", input.getPreviousTurns().get(0).getQuestionText());
+    if (number == 1) {
+      assertEquals(input.getSceneCue(), data.path("sceneCue").asText());
+    } else {
+      assertFalse(data.has("sceneCue"));
+      int index = day > 1 ? 1 : 0;
+      if (index == 1)
+        assertFalse(data.at("/previousTurns/0").has("immediate"));
+      JsonNode recent = data.path("previousTurns").get(index);
+      assertTrue(recent.path("immediate").asBoolean());
+      assertEquals("어디에 있을래?", recent.path("questionText").asText());
+      assertEquals("두부가 쉬도록 기다릴게", recent.path("answerText").asText());
+      assertEquals("안녕, 나는 " + petName + "! 어디에 있을래?", input.getPreviousTurns().get(index).getQuestionText());
     }
     assertFalse(data.has("itemId"));
     assertFalse(data.has("experienceId"));

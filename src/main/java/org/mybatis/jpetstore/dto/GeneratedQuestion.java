@@ -15,10 +15,12 @@
  */
 package org.mybatis.jpetstore.dto;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GeneratedQuestion {
+public class GeneratedQuestion implements Serializable {
+  private static final long serialVersionUID = 1L;
 
   private String questionText;
   private String answerType;

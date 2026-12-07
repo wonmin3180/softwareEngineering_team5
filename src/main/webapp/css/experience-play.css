@@ -90,6 +90,20 @@ h1, h2 { color: #284235; }
     @keyframes look { 45%, 70% { transform: scaleX(-1); } }
 }
 .question { max-width: 700px; padding: 1rem 0; }
+.answer-list { margin: .5rem 0 1rem; padding: 0; list-style: none; }
+.answer-list > li { padding: .85rem 0; border-bottom: 1px solid #d8dfd6; }
+.saved-turn { overflow-wrap: anywhere; line-height: 1.55; }
+.saved-turn + .saved-turn { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid #cbd4c9; }
+.turn-position { color: #426650; font-size: .86rem; font-weight: bold; }
+.saved-turn dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem .8rem; margin: .35rem 0 0; }
+.saved-turn dt { color: #426650; font-weight: bold; }
+.saved-turn dd { margin: 0; white-space: pre-wrap; }
+.turn-answer { font-weight: bold; }
+@media (max-width: 480px) {
+    .saved-turn dl { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+    .saved-turn dt { font-size: .86rem; }
+    .turn-question { padding-bottom: .35rem; }
+}
 .question fieldset { margin: 0; padding: 0; border: 0; }
 .question legend { width: 100%; padding: 0; }
 .speaker { display: block; margin-bottom: .35rem; color: #555; font-weight: bold; }

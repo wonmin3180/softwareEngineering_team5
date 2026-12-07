@@ -36,30 +36,48 @@
             <c:forEach begin="1" end="${duration}" var="day"><div class="report-day"><span>${day}일차</span><span class="report-bar"><span></span></span><strong>4/4</strong></div></c:forEach>
         </div>
         <h2>${observation ? '관찰한 점' : '준비된 점'}</h2>
-        <ul class="report-checklist"><c:forEach items="${preparedPoints}" var="point"><li><strong><c:out value="${point.title}"/></strong><blockquote>답변 근거: <c:out value="${point.evidence}"/></blockquote></li></c:forEach></ul>
+        <c:choose>
+            <c:when test="${empty preparedPoints}">
+                <p class="setup-note">${observation ? '저장된 답변에서 구체적인 관찰 내용을 찾기 어려워요.' : '저장된 답변만으로는 구체적으로 준비한 내용을 확인하기 어려워요.'} 아래에서 질문과 답변을 다시 살펴보세요.</p>
+            </c:when>
+            <c:otherwise>
+                <ul class="report-checklist prepared-points">
+                    <c:forEach items="${preparedPoints}" var="point">
+                        <li>
+                            <strong><c:out value="${point.description}"/></strong>
+                            <blockquote class="report-evidence" aria-label="근거가 된 문답">
+                                <c:forEach items="${point.evidence}" var="turn">
+                                    <%@ include file="Turn.jspf" %>
+                                </c:forEach>
+                            </blockquote>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
         <h2>${observation ? '다음 관찰에서 확인할 질문' : '입양 전에 확인할 질문'}</h2>
-
-        <ul class="report-checklist">
+        <ul class="report-checklist follow-ups">
             <c:forEach items="${followUps}" var="followUp">
                 <li>
-                    <p>
-                        <c:out value="${followUp.description}"/>
-                    </p>
-
+                    <p><c:out value="${followUp.description}"/></p>
                     <label>
                         <input type="checkbox">
                         <c:out value="${followUp.question}"/>
                     </label>
-
-                    <blockquote>
-                        관련 답변:
-                        <c:out value="${followUp.evidence}"/>
+                    <blockquote class="report-evidence" aria-label="근거가 된 문답">
+                        <c:forEach items="${followUp.evidence}" var="turn">
+                            <%@ include file="Turn.jspf" %>
+                        </c:forEach>
                     </blockquote>
                 </li>
             </c:forEach>
         </ul>
-        <h2>체험 답변 (<c:out value="${answerCount}"/>개)</h2>
-        <ol class="answer-list"><c:forEach items="${answers}" var="answer"><li><c:out value="${answer}"/></li></c:forEach></ol>
+        <h2>체험 질문과 답변 (<c:out value="${answerCount}"/>개)</h2>
+        <ol class="answer-list">
+            <c:forEach items="${answers}" var="turn">
+                <li><%@ include file="Turn.jspf" %></li>
+            </c:forEach>
+        </ol>
         <p class="setup-note">
             <c:choose>
                 <c:when test="${animal.sprite eq 'snake'}">야생동물센터의 사진과 영상으로 방울뱀을 관찰한 가상 체험을 정리했어요.</c:when>
