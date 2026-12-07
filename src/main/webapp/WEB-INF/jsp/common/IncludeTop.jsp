@@ -25,6 +25,10 @@
 
 <head>
     <link rel="StyleSheet" href="${pageContext.request.contextPath}/css/jpetstore.css" type="text/css" media="screen" />
+    <c:if test="${showHomePicker}">
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link rel="stylesheet" href="<c:url value='/css/experience-home.css'/>" />
+    </c:if>
     <meta name="generator" content="HTML Tidy for Linux/x86 (vers 1st November 2002), see www.w3.org" />
     <title>JPetStore Demo</title>
     <meta charset="UTF-8" />

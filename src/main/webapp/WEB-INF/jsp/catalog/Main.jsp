@@ -34,15 +34,15 @@
     </c:if>
     <div id="Sidebar">
         <div id="SidebarContent">
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=FISH"><img src="${pageContext.request.contextPath}/images/fish_icon.gif" /></a> <br />
+            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=FISH"><img src="${pageContext.request.contextPath}/images/fish_icon.gif" alt="Fish" /></a> <br />
             Saltwater, Freshwater <br />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=DOGS"><img src="${pageContext.request.contextPath}/images/dogs_icon.gif" /></a> <br />
+            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=DOGS"><img src="${pageContext.request.contextPath}/images/dogs_icon.gif" alt="Dogs" /></a> <br />
             Various Breeds <br />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=CATS"><img src="${pageContext.request.contextPath}/images/cats_icon.gif" /></a> <br />
+            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=CATS"><img src="${pageContext.request.contextPath}/images/cats_icon.gif" alt="Cats" /></a> <br />
             Various Breeds, Exotic Varieties <br />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=REPTILES"><img src="${pageContext.request.contextPath}/images/reptiles_icon.gif" /></a> <br />
+            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=REPTILES"><img src="${pageContext.request.contextPath}/images/reptiles_icon.gif" alt="Reptiles" /></a> <br />
             Lizards, Turtles, Snakes <br />
-            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=BIRDS"><img src="${pageContext.request.contextPath}/images/birds_icon.gif" /></a> <br />
+            <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=BIRDS"><img src="${pageContext.request.contextPath}/images/birds_icon.gif" alt="Birds" /></a> <br />
             Exotic Varieties
         </div>
     </div>
@@ -57,10 +57,13 @@
                 <area alt="Cats" coords="225,240,295,310" href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=CATS" shape="RECT" />
                 <area alt="Birds" coords="280,180,350,250" href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=BIRDS" shape="RECT" />
             </map>
-            <img height="355" src="${pageContext.request.contextPath}/images/splash.gif" align="middle" usemap="#estoremap" width="350" />
+            <img height="355" src="${pageContext.request.contextPath}/images/splash.gif" alt="동물 카테고리" align="middle" usemap="#estoremap" width="350" />
         </div>
     </div>
 
+    <c:if test="${showHomePicker}">
+        <%@ include file="../experience/HomePicker.jspf" %>
+    </c:if>
     <div id="Separator">&nbsp;</div>
 </div>
 

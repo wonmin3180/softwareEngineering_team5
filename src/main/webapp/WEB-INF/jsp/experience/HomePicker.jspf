@@ -1,0 +1,77 @@
+<%--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+--%>
+<%@ page pageEncoding="UTF-8" import="org.mybatis.jpetstore.web.AnimalPresentation" %>
+<aside id="experience-picker" aria-labelledby="picker-title">
+    <c:set var="preference" value="${sessionScope.accountBean.account.favouriteCategoryId}" />
+    <c:choose>
+        <c:when test="${not empty favouriteProducts}">
+            <div class="picker-heading">
+                <div>
+                    <div class="picker-preference">
+                        <span aria-hidden="true">♥</span>
+                        <c:choose>
+                            <c:when test="${preference eq 'DOGS'}">강아지</c:when>
+                            <c:when test="${preference eq 'CATS'}">고양이</c:when>
+                            <c:when test="${preference eq 'FISH'}">물고기</c:when>
+                            <c:when test="${preference eq 'BIRDS'}">새</c:when>
+                            <c:when test="${preference eq 'REPTILES'}">파충류</c:when>
+                            <c:otherwise><c:out value="${preference}" /></c:otherwise>
+                        </c:choose>
+                        <a href="<c:url value='/account/edit'/>" aria-label="선호동물 변경">변경</a>
+                    </div>
+                    <h2 id="picker-title">선호동물로 시작하기</h2>
+                </div>
+                <img class="picker-pet" alt="" width="56" height="56" hidden />
+            </div>
+            <fieldset class="picker-choices" hidden>
+                <legend>함께할 동물을 골라주세요</legend>
+            </fieldset>
+            <form method="get" action="<c:url value='/experience/setup'/>">
+                <div class="picker-single" hidden>
+                    <span>선택한 동물</span>
+                    <output for="picker-item"></output>
+                </div>
+                <label for="picker-item">세부 선택</label>
+                <select id="picker-item" name="itemId" required>
+                    <c:forEach var="group" items="${favouriteProducts}">
+                        <c:set var="product" value="${group.value[0].product}" />
+                        <optgroup label="<c:out value='${product.name}'/>" data-product="<c:out value='${group.key}'/>"
+                                  data-sprite="<c:url value='/images/experience/${AnimalPresentation.sprite(group.key, preference)}.png'/>">
+                            <c:forEach var="variant" items="${group.value}">
+                                <option value="<c:out value='${variant.itemId}'/>">
+                                    <c:out value="${variant.attribute1} ${variant.attribute2} ${variant.attribute3} ${variant.attribute4} ${variant.attribute5}"/>
+                                    · <c:out value="${variant.itemId}"/>
+                                </option>
+                            </c:forEach>
+                        </optgroup>
+                    </c:forEach>
+                </select>
+                <button type="submit">체험하기 <span aria-hidden="true">→</span></button>
+            </form>
+            <script src="<c:url value='/js/experience-home.js'/>" defer></script>
+        </c:when>
+        <c:otherwise>
+            <h2 id="picker-title">선호동물로 시작하기</h2>
+            <p><c:choose>
+                <c:when test="${empty preference}">선호 동물 카테고리를 설정해보세요.</c:when>
+                <c:otherwise>이 카테고리에는 아직 체험할 동물이 없어요.</c:otherwise>
+            </c:choose></p>
+            <a class="picker-settings" href="<c:url value='/account/edit'/>">선호동물 설정하기</a>
+        </c:otherwise>
+    </c:choose>
+</aside>
