@@ -34,6 +34,7 @@ import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.ExperienceService;
 import org.mybatis.jpetstore.service.ReportService;
 import org.mybatis.jpetstore.support.PetNameText;
+import org.mybatis.jpetstore.web.AnimalPresentation;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -254,17 +255,9 @@ public class ReportController {
       String categoryId = item.getProduct().getCategoryId();
       String productId = item.getProduct().getProductId();
 
-      if ("CATS".equals(categoryId)) {
-        sprite = "ginger-cat";
-      } else if ("DOGS".equals(categoryId)) {
-        sprite = "retriever";
-      } else if ("FISH".equals(categoryId)) {
-        sprite = "goldfish";
-      } else if ("BIRDS".equals(categoryId)) {
-        sprite = "parrot";
-      } else if ("REPTILES".equals(categoryId)) {
-        sprite = "RP-SN-01".equals(productId) ? "snake" : "iguana";
-      }
+      sprite = AnimalPresentation.sprite(productId, categoryId);
+      if (AnimalPresentation.TIGER_SHARK.equals(productId))
+        label = "타이거샤크 (" + label + ")";
     }
 
     Map<String, Object> animal = new LinkedHashMap<>();

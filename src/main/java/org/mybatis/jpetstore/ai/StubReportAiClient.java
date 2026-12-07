@@ -55,7 +55,9 @@ public class StubReportAiClient implements ReportAiClient {
         .comparingInt(PreviousTurn::getDayNumber).thenComparingInt(PreviousTurn::getQuestionNumber));
     ReportFinding finding = new ReportFinding();
     finding.setDescription("[테스트 리포트] " + context.getPetName() + "의 체험에서 작성한 답변: " + last.getAnswerText());
-    finding.setCheckQuestion("이 답변을 실제 돌봄에서 실행하려면 무엇을 더 확인해야 하나요?");
+    boolean shark = context.getCareMaterials().stream()
+        .anyMatch(material -> "FI-SW-02".equals(material.getSpeciesKey()));
+    finding.setCheckQuestion(shark ? "다음에 관찰센터를 찾으면 오늘의 기록과 무엇을 비교해 볼까요?" : "이 답변을 실제 돌봄에서 실행하려면 무엇을 더 확인해야 하나요?");
     finding.setEvidenceQuestionIds(Collections.singletonList(last.getQuestionId()));
     GeneratedReport report = new GeneratedReport();
     report.setImprovementPoints(Collections.singletonList(finding));

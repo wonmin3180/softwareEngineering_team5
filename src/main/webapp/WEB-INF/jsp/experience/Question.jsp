@@ -23,7 +23,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:out value="${petName}"/>의 돌봄 체험 · JPetStore</title>
+    <title><c:out value="${petName}"/>의 ${animalSprite eq 'tiger-shark' ? '관찰' : '돌봄'} 체험 · JPetStore</title>
     <link rel="stylesheet" href="<c:url value='/css/experience-play.css'/>">
 </head>
 <body>
@@ -43,7 +43,7 @@
             </c:forEach>
         </div>
     </header>
-    <exp:scene petName="${petName}" categoryId="${categoryId}" productId="${productId}" spriteUrl="${spriteUrl}"
+    <exp:scene petName="${petName}" categoryId="${categoryId}" sprite="${animalSprite}" spriteUrl="${spriteUrl}"
                sceneAction="${sceneAction}" actionSpriteUrl="${actionSpriteUrl}"/>
     <c:choose>
         <c:when test="${not empty generationState}">
@@ -58,7 +58,7 @@
                         <c:if test="${not empty reportUrl}"><a href="<c:out value='${reportUrl}'/>">내 리포트 보기</a></c:if>
                         <c:if test="${totalDays == 3 && (preview or not empty extendUrl)}">
                             <div class="seasonal-extension">
-                                <h3>4일 더 살아보기</h3>
+                                <h3>${animalSprite eq 'tiger-shark' ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
                                 <c:choose>
                                     <c:when test="${preview}">
                                         <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
@@ -74,7 +74,7 @@
                             </div>
                         </c:if>
                     </c:when>
-                    <c:otherwise><h2>${currentDay}일차 돌봄을 마쳤어요</h2></c:otherwise>
+                    <c:otherwise><h2>${currentDay}일차 ${animalSprite eq 'tiger-shark' ? '관찰을' : '돌봄을'} 마쳤어요</h2></c:otherwise>
                 </c:choose>
                 <c:if test="${!reportStage}">
                     <details>
@@ -88,7 +88,7 @@
                     <c:choose>
                         <c:when test="${canExtend or canFinish}">
                             <div class="seasonal-extension">
-                                <h3>4일 더 살아보기</h3>
+                                <h3>${animalSprite eq 'tiger-shark' ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
                                 <div class="experience-actions">
                                     <c:if test="${canExtend}">
                                         <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">

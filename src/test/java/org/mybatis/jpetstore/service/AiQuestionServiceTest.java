@@ -84,6 +84,50 @@ class AiQuestionServiceTest {
   }
 
   @Test
+  void tigerSharkUsesTheObservationCenterForAllSevenDays() {
+    AiQuestionService service = new AiQuestionService(new StubAiClient());
+    QuestionGenerationRequest input = request(1);
+    input.setTotalDays(7);
+    input.setCategoryId("FISH");
+    input.setCareMaterials(new CareMaterialCatalog().forProduct("FI-SW-02", "FISH"));
+    input.setHasExistingPet(true);
+    input.setExistingPetType("고양이");
+    input.setAbsenceRange("7.5");
+    String[] themes = { "타이거샤크", "관찰 시간", "원", "봄", "여름", "친구", "겨울" };
+    for (int day = 1; day <= 7; day++) {
+      input.setDayNumber(day);
+      input.setQuestionNumber(1);
+      GeneratedQuestion opening = service.generateQuestion(input);
+      assertTrue(opening.getQuestionText().contains(themes[day - 1]), opening.getQuestionText());
+      if (day == 1) {
+        assertTrue(opening.getQuestionText().contains("콩이"));
+        assertTrue(opening.getQuestionText().contains("관찰센터"));
+      }
+      assertEquals(3, opening.getOptions().size());
+      input.setQuestionNumber(2);
+      PreviousTurn choice = turn(day, 1, "");
+      input.getPreviousTurns().add(choice);
+      Set<String> replies = new HashSet<>();
+      for (String option : opening.getOptions()) {
+        choice.setAnswerText(option);
+        assertTrue(replies.add(service.generateQuestion(input).getQuestionText()));
+      }
+      for (int number = 2; number <= 4; number++) {
+        input.setQuestionNumber(number);
+        GeneratedQuestion question = service.generateQuestion(input);
+        assertEquals("text", question.getAnswerType());
+        assertTrue(question.getOptions().isEmpty());
+        assertFalse(question.getQuestionText().matches(".*(고양이|집에|입양|현관|가계부|먹이).*"), question.getQuestionText());
+        input.getPreviousTurns().add(turn(day, number, "그림을 그릴게"));
+      }
+    }
+    input.setDayNumber(1);
+    input.setQuestionNumber(1);
+    input.setCareMaterials(new CareMaterialCatalog().forProduct("FI-FW-02", "FISH"));
+    assertTrue(service.generateQuestion(input).getQuestionText().contains("지느러미"));
+  }
+
+  @Test
   void speciesHousematesAndActualCostsChangeTheScene() {
     AiQuestionService service = new AiQuestionService(new StubAiClient());
     QuestionGenerationRequest input = request(1);

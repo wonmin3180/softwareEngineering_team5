@@ -27,6 +27,13 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.mybatis.jpetstore.ai.StubAiClient;
+import org.mybatis.jpetstore.dto.GeneratedQuestion;
+import org.mybatis.jpetstore.dto.PreviousTurn;
+import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
+import org.mybatis.jpetstore.service.CareMaterialCatalog;
+import org.mybatis.jpetstore.web.AnimalPresentation;
+
 /** Session-scoped sample experience for front-end development. */
 public class PlayPreview implements Serializable {
   private static final long serialVersionUID = 1L;
@@ -97,7 +104,13 @@ public class PlayPreview implements Serializable {
       String questionId = runId + "-" + day + "-" + answered + (firstText ? "-text" : "") + "-" + attempt
           + (generation == null ? "" : "-gen");
       PlayDay scene = PlayDay.values()[day - 1];
-      List<String> options = scene.options(answered, firstText, animal);
+      String petName = setup.get("petName");
+      if (petName == null || petName.trim().isEmpty())
+        petName = animal.getPetName();
+      GeneratedQuestion observation = !dayComplete && AnimalPresentation.TIGER_SHARK.equals(animal.getProductId())
+          ? observationQuestion(animal, petName, dayStart, answered) : null;
+      List<String> options = observation == null || firstText ? scene.options(answered, firstText, animal)
+          : observation.getOptions();
       if ("POST".equals(request.getMethod())) {
         String error = null;
         if (questionId.equals(request.getParameter("questionId"))) {
@@ -118,9 +131,8 @@ public class PlayPreview implements Serializable {
         request.setAttribute("submittedAnswer", request.getParameter("answer"));
       }
       request.setAttribute("preview", true);
-      String configuredPetName = setup.get("petName");
-      request.setAttribute("petName",
-          configuredPetName == null || configuredPetName.trim().isEmpty() ? animal.getPetName() : configuredPetName);
+      request.setAttribute("petName", petName);
+      request.setAttribute("animalSprite", animal.getSprite());
       request.setAttribute("itemId", animal.getItemId());
       request.setAttribute("categoryId", animal.getCategoryId());
       request.setAttribute("productId", animal.getProductId());
@@ -129,7 +141,7 @@ public class PlayPreview implements Serializable {
       request.setAttribute("playUrl", path);
       request.setAttribute("currentDay", day);
       request.setAttribute("totalDays", totalDays);
-      request.setAttribute("dayTitle", scene.title);
+      request.setAttribute("dayTitle", AnimalPresentation.dayTitle(animal.getProductId(), day, scene.title));
       request.setAttribute("questionNumber", Math.min(answered + 1, QUESTIONS_PER_DAY));
       request.setAttribute("questionId", questionId);
       request.setAttribute("spriteUrl", request.getContextPath() + "/images/experience/" + animal.getSprite() + ".png");
@@ -153,10 +165,31 @@ public class PlayPreview implements Serializable {
         request.setAttribute("options", options);
         request.setAttribute("answerType", options.isEmpty() ? "text" : "choice");
         request.setAttribute("questionText",
-            questionText(scene, answered, firstText, answers.subList(dayStart, answers.size()), animal));
+            observation == null
+                ? questionText(scene, answered, firstText, answers.subList(dayStart, answers.size()), animal)
+                : observation.getQuestionText());
       }
     }
     request.getRequestDispatcher("/WEB-INF/jsp/experience/Question.jsp").forward(request, response);
+  }
+
+  // Use the same offline observation scenes as the integrated experience.
+  private GeneratedQuestion observationQuestion(PreviewAnimal animal, String petName, int dayStart, int answered) {
+    QuestionGenerationRequest input = new QuestionGenerationRequest();
+    input.setPetName(petName);
+    input.setDayNumber(day);
+    input.setQuestionNumber(answered + 1);
+    input.setCareMaterials(new CareMaterialCatalog().forProduct(animal.getProductId(), animal.getCategoryId()));
+    List<PreviousTurn> turns = new ArrayList<>();
+    for (int i = 0; i < answered; i++) {
+      PreviousTurn turn = new PreviousTurn();
+      turn.setDayNumber(day);
+      turn.setQuestionNumber(i + 1);
+      turn.setAnswerText(answers.get(dayStart + i));
+      turns.add(turn);
+    }
+    input.setPreviousTurns(turns);
+    return new StubAiClient().generateQuestion(input);
   }
 
   synchronized List<String> reportAnswers() {

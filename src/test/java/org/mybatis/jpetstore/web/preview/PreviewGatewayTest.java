@@ -64,6 +64,22 @@ class PreviewGatewayTest {
   }
 
   @Test
+  void showsTheCatalogFishAndKeepsTheSharkInTheObservationCenter() throws Exception {
+    assertThat(PreviewAnimal.find("EST-1").getSprite()).isEqualTo("angelfish");
+    assertThat(PreviewAnimal.find("EST-4").getSprite()).isEqualTo("koi");
+    assertThat(PreviewAnimal.find("EST-20").getSprite()).isEqualTo("goldfish");
+    assertThat(PreviewAnimal.find("EST-3").getLabel()).isEqualTo("타이거샤크");
+    login("guest-a");
+    setupPreview("EST-3");
+    MockHttpServletRequest shark = request("GET", "EST-3");
+    open(shark, false);
+    assertThat(shark.getAttribute("animalSprite")).isEqualTo("tiger-shark");
+    assertThat(shark.getAttribute("sceneAction")).isEqualTo("SWIM");
+    assertThat(shark.getAttribute("dayTitle")).isEqualTo("관찰창 너머 첫 만남");
+    assertThat((String) shark.getAttribute("questionText")).contains("두부", "타이거샤크").doesNotContain("금붕어");
+  }
+
+  @Test
   void guestsAreSentToTheDefaultAccountPage() throws Exception {
     MockHttpServletRequest request = request("GET", "EST-20");
     MockHttpServletResponse response = open(request, false);

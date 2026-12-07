@@ -30,9 +30,11 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.mybatis.jpetstore.domain.Item;
+import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.mapper.ExperienceMapper;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.ExperienceService;
+import org.mybatis.jpetstore.web.AnimalPresentation;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -181,7 +183,6 @@ public class ExperienceController {
     model.addAttribute("experienceId", experienceId);
     model.addAttribute("status", status);
     model.addAttribute("petName", experience.get("petName"));
-    model.addAttribute("dayTitle", DAY_TITLES[day - 1]);
     model.addAttribute("currentDay", day);
     model.addAttribute("questionNumber", questionNumber);
     model.addAttribute("totalDays", totalDays);
@@ -202,9 +203,12 @@ public class ExperienceController {
 
     Item item = catalogService.getItem((String) experience.get("itemId"));
 
-    if (item != null && item.getProduct() != null) {
-      model.addAttribute("categoryId", item.getProduct().getCategoryId());
-      model.addAttribute("productId", item.getProduct().getProductId());
+    Product product = item == null ? null : item.getProduct();
+    addAnimalModel(product, model);
+    model.addAttribute("dayTitle",
+        AnimalPresentation.dayTitle(product == null ? null : product.getProductId(), day, DAY_TITLES[day - 1]));
+    if ("AWAITING_ANSWER".equals(status) && product != null && "FISH".equals(product.getCategoryId())) {
+      model.addAttribute("sceneAction", "SWIM");
     }
 
     // 조회 요청에서는 저장된 상태만 읽고 생성이나 진행 변경을 하지 않는다.
@@ -304,10 +308,17 @@ public class ExperienceController {
     model.addAttribute("totalDays", 3);
     model.addAttribute("startUrl", request.getContextPath() + "/experience/start");
 
-    if (item.getProduct() != null) {
-      model.addAttribute("product", item.getProduct());
-      model.addAttribute("categoryId", item.getProduct().getCategoryId());
-      model.addAttribute("productId", item.getProduct().getProductId());
+    addAnimalModel(item.getProduct(), model);
+  }
+
+  private void addAnimalModel(Product product, Model model) {
+    if (product != null) {
+      String categoryId = product.getCategoryId();
+      String productId = product.getProductId();
+      model.addAttribute("product", product);
+      model.addAttribute("categoryId", categoryId);
+      model.addAttribute("productId", productId);
+      model.addAttribute("animalSprite", AnimalPresentation.sprite(productId, categoryId));
     }
   }
 

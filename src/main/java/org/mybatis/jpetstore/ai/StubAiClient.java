@@ -92,6 +92,43 @@ public class StubAiClient implements AiClient {
           .choice("사용 설명서를 같이 펼쳐 볼게", "설명서 한쪽에 그림이 여러 개 있어. 어떤 부분부터 찾아볼래?")
           .choice("도움을 받을 수 있는 곳에 연락할게", "전화가 연결되면 내 일과 중 어떤 부분부터 이야기해 줄래?");
 
+  // FI-SW-02 is a wildlife observation experience at a professional facility.
+  private static final Scene[] SHARK_DAYS = {
+      new Scene("해양 관찰센터의 커다란 유리창 너머로 네가 보여. 내 어떤 모습부터 보고 싶어?", "물빛이 어두워지면서 내 모습이 잠깐 가려졌어. 다시 나타날 때까지 뭘 해 볼래?",
+          "관찰실 문을 닫을 시간이야. 내일도 날 알아볼 수 있게 오늘 본 모습 중 뭘 남겨 둘래?")
+              .choice("헤엄치는 길을 따라 눈을 움직일게", "내가 관찰창 한쪽에서 천천히 방향을 틀었어. 내가 지나간 길을 어떻게 그려 볼래?")
+              .choice("지느러미의 움직임을 볼게", "푸른 물빛 사이로 내 등지느러미가 먼저 보여. 어느 순간을 수첩에 그려 볼래?")
+              .choice("안내판의 그림과 비교해 볼게", "안내판에는 내 옆모습이 그려져 있어. 내가 옆으로 지날 때 어디를 눈여겨볼래?"),
+      new Scene("오늘은 네가 관찰 시간에 조금 늦는대. 놓친 내 모습을 어떻게 만나 볼래?", "관찰실이 평소보다 일찍 문을 닫는대. 남은 시간엔 뭘 먼저 볼래?",
+          "오늘의 관찰 일지가 한 장 더 늘었어. 다음에 늦을 때를 위해 안내 선생님과 뭘 약속해 둘래?")
+              .choice("센터의 녹화 영상을 볼게", "영상 속 내가 화면 끝으로 헤엄쳐 가. 어떤 장면을 다시 돌려 볼래?")
+              .choice("관찰 일지를 먼저 읽을게", "일지에 내가 지나간 시각이 적혀 있어. 어느 때의 기록을 찾아볼래?")
+              .choice("안내 선생님께 물어볼게", "선생님이 오늘 아침 내 사진을 펼쳐 주셨어. 어떤 게 궁금해?"),
+      new Scene("어제는 관찰창 앞으로 지나갔는데 오늘은 멀리서 크게 원을 그려. 뭘 먼저 살펴볼래?", "한 바퀴를 더 돌아도 창가에선 내 꼬리만 보여. 지금 보이는 걸 어떻게 기록할래?",
+          "선생님이 오늘 그린 그림을 보러 오셨어. 내일 비교해 볼 수 있게 어떤 설명을 덧붙일래?")
+              .choice("어제 그린 길과 비교해 볼게", "어제 네가 그린 선과 내가 멀어지기 시작했어. 어디에 표시를 남길래?")
+              .choice("한 바퀴 도는 걸 기다려 볼게", "내가 바위 뒤로 사라졌다가 다시 보여. 어느 지점을 기준으로 삼을래?")
+              .choice("다른 관찰창에서도 바라볼게", "옆 창에선 아까 안 보이던 바위가 보여. 여기선 내 모습이 어떻게 달라 보여?"),
+      new Scene("봄맞이 대청소로 관찰창 앞에 안내 줄이 생겼어. 오늘은 어디서 날 볼래?", "청소가 길어져서 관찰실 일부가 더 닫힌대. 오늘 계획을 어떻게 바꿀래?",
+          "봄 햇살이 다시 관찰창에 비쳐. 다음 방문 전에 센터에 뭘 물어볼래?").choice("열린 관찰창으로 갈게", "옆 창엔 아이들이 모여 있어. 어디에서 차례를 기다릴래?")
+              .choice("영상실에서 관찰할게", "화면에 내가 위에서 내려다본 모습으로 나와. 어디에 앉아 볼래?")
+              .choice("전시 지도를 살펴볼게", "지도에 돌아가는 길이 둘이나 있어. 어떤 기준으로 길을 고를래?"),
+      new Scene("여름 햇살이 관찰 화면에 비쳐 내 모습이 흐릿해. 어떻게 다시 살펴볼래?", "관찰 영상이 잠깐 멈췄어. 기다리는 동안 내 바다에 대해 뭘 알아보고 싶어?",
+          "해가 기울자 내 모습이 또렷해졌어. 다음번에 영상을 볼 때를 위해 뭘 기억해 둘래?")
+              .choice("빛이 덜 드는 자리로 옮길게", "옆자리에서는 내 그림자가 먼저 보여. 어떤 순간을 기다릴래?")
+              .choice("나중에 다시 영상을 볼게", "센터 시간표에 다음 상영 시각이 적혀 있어. 그때까지 뭘 둘러볼래?")
+              .choice("해설을 들으면서 볼게", "해설에서 내가 사는 바다 이야기가 들려와. 어떤 장면과 연결해 볼래?"),
+      new Scene("낙엽이 흩날리는 날, 네 친구들이 처음으로 관찰센터에 왔어. 날 어떻게 소개할래?", "다음 관람객이 벌써 도착했어. 친구들과 남은 시간을 어떻게 나눠 쓸래?",
+          "친구들이 가을이 가기 전에 또 오고 싶대. 다음 관람 때 함께 지킬 약속을 하나 정해 볼래?")
+              .choice("관찰창 앞에서 같이 볼게", "내 꼬리가 창 너머로 스쳐 지나가. 친구들에게 어디를 보라고 할래?")
+              .choice("내가 그린 관찰 일지를 보여 줄게", "친구가 일지 속 선을 따라 손가락을 움직여. 어떤 날의 이야기를 들려줄래?")
+              .choice("바다 보호 전시부터 둘러볼게", "전시장에 바다 사진이 여럿 걸려 있어. 어떤 사진으로 내 이야기를 시작할래?"),
+      new Scene("눈 내리는 겨울 저녁, 센터의 관찰 화면이 꺼졌어. 오늘은 어떤 방법으로 날 만나 볼래?", "오늘은 화면이 다시 켜지지 않는대. 관찰 일지의 빈칸에 뭘 남길래?",
+          "겨울 전시를 마칠 시간이야. 우리가 함께 본 바다를 위해 앞으로 어떤 일을 해 보고 싶어?")
+              .choice("전에 봤던 사진을 꺼낼게", "사진 속 내 등 위로 물결 그림자가 일렁여. 어떤 순간이 떠올라?")
+              .choice("관찰 노트를 펼칠게", "첫 장에는 우리가 처음 만난 날의 그림이 있어. 지금 그 옆에 뭘 더 그리고 싶어?")
+              .choice("센터 해설을 들을게", "선생님이 바다 지도를 펼쳤어. 내 서식지에 관해 어떤 질문을 해 볼래?") };
+
   @Override
   public GeneratedQuestion generateQuestion(QuestionGenerationRequest request) {
     Scene scene = sceneFor(request);
@@ -119,6 +156,9 @@ public class StubAiClient implements AiClient {
   }
 
   private Scene sceneFor(QuestionGenerationRequest request) {
+    if (request.getCareMaterials().stream().anyMatch(material -> "FI-SW-02".equals(material.getSpeciesKey()))) {
+      return SHARK_DAYS[request.getDayNumber() - 1];
+    }
     switch (request.getDayNumber()) {
       case 1:
         return "CATS".equals(request.getCategoryId()) || "DOGS".equals(request.getCategoryId()) ? ARRIVAL : FIRST_HELLO;
@@ -143,6 +183,8 @@ public class StubAiClient implements AiClient {
     String category = request.getCategoryId();
     if (request.getDayNumber() == 1) {
       String greeting = "안녕, 나는 " + request.getPetName() + "! ";
+      if (scene == SHARK_DAYS[0])
+        return "안녕, 나는 타이거샤크 " + request.getPetName() + "! " + scene.opening;
       if ("CATS".equals(category))
         return greeting + "이동장 밖으로 수염만 빼꼼 내밀었어. " + scene.opening;
       if ("DOGS".equals(category))
@@ -175,6 +217,11 @@ public class StubAiClient implements AiClient {
 
   private String change(QuestionGenerationRequest request, Scene scene) {
     String answer = answerAt(request, 2);
+    if (scene == SHARK_DAYS[0]) {
+      if (answer.contains("그림") || answer.contains("그릴"))
+        return "그림을 그리는 사이 내가 창 너머로 쏙 사라졌어. 다 못 그린 부분은 어떻게 해 둘래?";
+      return scene.change;
+    }
     if (request.getDayNumber() == 1 && Boolean.TRUE.equals(request.getHasExistingPet())) {
       String housemate = request.getExistingPetType();
       if (housemate == null || housemate.trim().isEmpty())

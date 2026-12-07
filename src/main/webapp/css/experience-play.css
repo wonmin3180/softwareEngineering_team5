@@ -60,16 +60,20 @@ h1, h2 { color: #284235; }
     image-rendering: pixelated;
 }
 .pet { position: absolute; left: 41%; bottom: 17%; width: 17%; image-rendering: pixelated; }
-.scene[data-species=goldfish] {
+.scene[data-category=FISH] {
     background: linear-gradient(#c6e1d9 0 60%, #84b6af 80%, #d6c8a0 81%);
 }
-.scene[data-species=goldfish] .pet { bottom: 27%; }
+.scene[data-category=FISH] .pet { bottom: 27%; }
+.scene[data-species=tiger-shark] {
+    background: linear-gradient(165deg, #9edbdc, #509ab1 50%, #295b7a);
+}
+.scene[data-species=tiger-shark] .pet { width: 24%; left: 38%; bottom: 20%; }
 .scene[data-species=parrot] .scene-ground { position: absolute; bottom: 21%; left: 30%; width: 42%; height: 4%; background: #897052; }
 .scene[data-species=iguana], .scene[data-species=snake] {
     background: linear-gradient(#b7ccb0 0 56%, #a0b997 56% 65%, #ddcb9c 65% 79%, #c5b47f 79%);
 }
 .pet-food { position: absolute; left: 55%; bottom: 17%; width: 7%; height: 4%; background: #bc7658; border-top: .2rem solid #785643; }
-.scene[data-species=goldfish] .pet-food { bottom: 63%; width: 4px; height: 4px; border: 0; box-shadow: 6px -5px #b48a64, 9px 4px #be8d61; }
+.scene[data-category=FISH] .pet-food { bottom: 63%; width: 4px; height: 4px; border: 0; box-shadow: 6px -5px #b48a64, 9px 4px #be8d61; }
 @media (prefers-reduced-motion: no-preference) {
     .scene[data-motion=IDLE] .pet { animation: idle 2.6s steps(2) infinite; }
     .scene[data-motion=FEED] .pet { animation: feed 2.2s steps(3) infinite; }
