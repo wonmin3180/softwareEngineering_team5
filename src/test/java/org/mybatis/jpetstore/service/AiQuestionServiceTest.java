@@ -18,10 +18,13 @@ package org.mybatis.jpetstore.service;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.ai.StubAiClient;
 import org.mybatis.jpetstore.dto.GeneratedQuestion;
+import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
 
 class AiQuestionServiceTest {
@@ -45,6 +48,76 @@ class AiQuestionServiceTest {
 
     assertEquals("text", result.getAnswerType());
     assertTrue(result.getOptions().isEmpty());
+  }
+
+  @Test
+  void eachDayHasThreeDistinctBranchesAndThreeTextTurns() {
+    AiQuestionService service = new AiQuestionService(new StubAiClient());
+    QuestionGenerationRequest input = request(1);
+    input.setTotalDays(7);
+    input.setCategoryId("CATS");
+    Set<String> openings = new HashSet<>();
+    for (int day = 1; day <= 7; day++) {
+      input.setDayNumber(day);
+      input.setQuestionNumber(1);
+      GeneratedQuestion opening = service.generateQuestion(input);
+      assertTrue(openings.add(opening.getQuestionText()));
+      assertEquals(3, opening.getOptions().size());
+      Set<String> responses = new HashSet<>();
+      input.setQuestionNumber(2);
+      PreviousTurn choice = turn(day, 1, "");
+      input.getPreviousTurns().add(choice);
+      for (String option : opening.getOptions()) {
+        choice.setAnswerText(option);
+        GeneratedQuestion reply = service.generateQuestion(input);
+        assertTrue(responses.add(reply.getQuestionText()));
+        assertFalse(reply.getQuestionText().contains(option));
+      }
+      for (int number = 2; number <= 4; number++) {
+        input.setQuestionNumber(number);
+        GeneratedQuestion followUp = service.generateQuestion(input);
+        assertEquals("text", followUp.getAnswerType());
+        assertTrue(followUp.getOptions().isEmpty());
+        input.getPreviousTurns().add(turn(day, number, "곁에서 기다릴게"));
+      }
+    }
+  }
+
+  @Test
+  void speciesHousematesAndActualCostsChangeTheScene() {
+    AiQuestionService service = new AiQuestionService(new StubAiClient());
+    QuestionGenerationRequest input = request(1);
+    input.setCategoryId("FISH");
+    GeneratedQuestion first = service.generateQuestion(input);
+    assertTrue(first.getQuestionText().contains("지느러미"));
+    assertFalse(first.getOptions().toString().contains("이동장"));
+    input.setQuestionNumber(3);
+    input.setHasExistingPet(true);
+    input.setExistingPetType("고양이");
+    assertTrue(service.generateQuestion(input).getQuestionText().contains("고양이"));
+
+    input.setDayNumber(2);
+    input.setQuestionNumber(1);
+    input.setAbsenceRange("7.5");
+    assertTrue(service.generateQuestion(input).getQuestionText().contains("7.5시간"));
+
+    input.setDayNumber(3);
+    input.setQuestionNumber(4);
+    PreviousTurn recent = turn(3, 3, "오늘 모습을 기록할게");
+    input.setPreviousTurns(Arrays.asList(turn(2, 3, "구매할게"), recent));
+    assertFalse(service.generateQuestion(input).getQuestionText().contains("100000"));
+    recent.setAnswerText("병원에 갈게");
+    assertTrue(service.generateQuestion(input).getQuestionText().contains("100000"));
+    recent.setAnswerText("새로 주문 안 할게");
+    assertFalse(service.generateQuestion(input).getQuestionText().contains("100000"));
+  }
+
+  private PreviousTurn turn(int day, int number, String answer) {
+    PreviousTurn turn = new PreviousTurn();
+    turn.setDayNumber(day);
+    turn.setQuestionNumber(number);
+    turn.setAnswerText(answer);
+    return turn;
   }
 
   @Test

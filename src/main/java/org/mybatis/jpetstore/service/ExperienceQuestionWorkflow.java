@@ -93,10 +93,12 @@ public class ExperienceQuestionWorkflow {
         throw new IllegalStateException("이전 문답이 완료되지 않았습니다.");
       }
       Map<String, Object> product = jdbc.queryForMap(
-          "SELECT p.productid,p.category FROM item i JOIN product p ON p.productid=i.productid WHERE i.itemid=?",
+          "SELECT p.productid,p.category,p.name FROM item i JOIN product p ON p.productid=i.productid WHERE i.itemid=?",
           input.getItemId());
+      input.setAnimalName((String) product.get("NAME"));
+      input.setCategoryId((String) product.get("CATEGORY"));
       input.setCareMaterials(
-          new CareMaterialCatalog().forProduct((String) product.get("PRODUCTID"), (String) product.get("CATEGORY")));
+          new CareMaterialCatalog().forProduct((String) product.get("PRODUCTID"), input.getCategoryId()));
       GeneratedQuestion generated = ai.generateQuestion(input);
       String options = new ObjectMapper().writeValueAsString(generated.getOptions());
       if (generated.getQuestionText().length() > 2000 || options.length() > 8000) {

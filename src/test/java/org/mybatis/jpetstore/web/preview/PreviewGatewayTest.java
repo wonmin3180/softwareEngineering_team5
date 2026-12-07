@@ -50,6 +50,19 @@ class PreviewGatewayTest {
     return response;
   }
 
+  private void setupPreview(String itemId) throws Exception {
+    MockHttpServletRequest setup = request("POST", itemId);
+    setup.setRequestURI("/experience/setup.jsp");
+    setup.addParameter("petName", "두부");
+    setup.addParameter("monthlyBudget", "100000");
+    setup.addParameter("totalDays", "3");
+    setup.addParameter("absenceRange", "2to5");
+    setup.addParameter("hasExistingPet", "false");
+    MockHttpServletResponse response = new MockHttpServletResponse();
+    PreviewGateway.setup(setup, response);
+    assertThat(response.getStatus()).isEqualTo(303);
+  }
+
   @Test
   void guestsAreSentToTheDefaultAccountPage() throws Exception {
     MockHttpServletRequest request = request("GET", "EST-20");
@@ -72,6 +85,8 @@ class PreviewGatewayTest {
   @Test
   void resumeListsAreScopedToLoggedInUserAndCatalogItem() throws Exception {
     login("guest-a");
+    setupPreview("EST-16");
+    setupPreview("EST-20");
     MockHttpServletRequest first = request("GET", "EST-16");
     open(first, false);
     MockHttpServletRequest submit = request("POST", "EST-16");
@@ -94,6 +109,9 @@ class PreviewGatewayTest {
     open(otherEntry, true);
     assertThat((Map<?, ?>) otherEntry.getAttribute("progressByItem")).isEmpty();
     assertThat(open(submit, false).getStatus()).isEqualTo(409);
+    assertThat(open(request("GET", "EST-16"), false).getRedirectedUrl())
+        .endsWith("/experience/setup.jsp?itemId=EST-16");
+    setupPreview("EST-16");
     MockHttpServletRequest other = request("GET", "EST-16");
     open(other, false);
     assertThat(other.getAttribute("savedCount")).isEqualTo(0);
