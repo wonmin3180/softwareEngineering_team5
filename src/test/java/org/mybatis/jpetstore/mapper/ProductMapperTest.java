@@ -95,6 +95,19 @@ class ProductMapperTest {
         .isEqualTo("<image src=\"/jpetstore/images/fish3.gif\">Fresh Water fish from Japan");
   }
 
+  @Test
+  void setupDescriptionOmitsTheImageButKeepsTheCatalogMarkupIntact() {
+    Product bulldog = mapper.getProduct("K9-BD-01");
+    assertThat(bulldog.getDescriptionText()).isEqualTo("Friendly dog from England");
+    assertThat(bulldog.getDescription()).startsWith("<image src=\"/jpetstore/images/dog2.gif\">");
+    Product plain = new Product();
+    assertThat(plain.getDescriptionText()).isNull();
+    plain.setDescription("작은 동물 > 큰 동물");
+    assertThat(plain.getDescriptionText()).isEqualTo("작은 동물 > 큰 동물");
+    plain.setDescription("  <IMG src='cat.gif' /> 고양이 소개");
+    assertThat(plain.getDescriptionText()).isEqualTo("고양이 소개");
+  }
+
   /**
    * Search product list.
    */

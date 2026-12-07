@@ -16,6 +16,7 @@
 package org.mybatis.jpetstore.domain;
 
 import java.io.Serializable;
+import java.util.regex.Pattern;
 
 /**
  * The Class Product.
@@ -24,6 +25,9 @@ public class Product implements Serializable {
 
   /** The serial version uid. */
   private static final long serialVersionUID = -7492639752670189553L;
+
+  // The legacy catalog embeds a thumbnail before the description. Setup has its own sprite.
+  private static final Pattern THUMBNAIL = Pattern.compile("(?i)^\\s*<(?:image|img)\\b[^>]*>\\s*");
 
   /** The product id. */
   private String productId;
@@ -98,6 +102,10 @@ public class Product implements Serializable {
    */
   public String getDescription() {
     return description;
+  }
+
+  public String getDescriptionText() {
+    return description == null ? null : THUMBNAIL.matcher(description).replaceFirst("");
   }
 
   /**

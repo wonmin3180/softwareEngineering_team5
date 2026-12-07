@@ -24,7 +24,7 @@
     <nav class="topbar"><a href="<c:url value='/catalog'/>">← JPetStore</a><span>나랑 살아볼래?</span></nav>
     <c:set var="setupItemId" value="${not empty itemId ? itemId : (not empty item.itemId ? item.itemId : animal.itemId)}"/>
     <c:set var="setupName" value="${not empty product.name ? product.name : (not empty item.product.name ? item.product.name : animal.label)}"/>
-    <c:set var="setupDescription" value="${not empty product.description ? product.description : (not empty item.product.description ? item.product.description : animal.description)}"/>
+    <c:set var="setupDescription" value="${not empty product.descriptionText ? product.descriptionText : (not empty item.product.descriptionText ? item.product.descriptionText : animal.description)}"/>
     <c:set var="setupStock" value="${not empty item ? item.quantity : animal.stock}"/>
     <c:set var="setupCategory" value="${not empty product.categoryId ? product.categoryId : item.product.categoryId}"/>
     <c:choose>
@@ -32,6 +32,7 @@
         <c:when test="${setupCategory eq 'DOGS'}"><c:set var="setupSprite" value="retriever"/></c:when>
         <c:when test="${setupCategory eq 'FISH'}"><c:set var="setupSprite" value="goldfish"/></c:when>
         <c:when test="${setupCategory eq 'BIRDS'}"><c:set var="setupSprite" value="parrot"/></c:when>
+        <c:when test="${product.productId eq 'RP-SN-01' or item.product.productId eq 'RP-SN-01'}"><c:set var="setupSprite" value="snake"/></c:when>
         <c:when test="${setupCategory eq 'REPTILES'}"><c:set var="setupSprite" value="iguana"/></c:when>
         <c:otherwise><c:set var="setupSprite" value="${not empty animal.sprite ? animal.sprite : 'paw'}"/></c:otherwise>
     </c:choose>
