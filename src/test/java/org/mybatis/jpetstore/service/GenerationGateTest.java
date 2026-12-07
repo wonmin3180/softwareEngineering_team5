@@ -15,11 +15,14 @@
  */
 package org.mybatis.jpetstore.service;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.junit.jupiter.api.Test;
 
 class GenerationGateTest {
-  @Test void failureReleasesGateAndDifferentKeysDoNotBlock() {
+  @Test
+  void failureReleasesGateAndDifferentKeysDoNotBlock() {
     assertThrows(IllegalStateException.class, () -> GenerationGate.run("test", false, () -> {
       assertTrue(GenerationGate.run("other", false, () -> true));
       throw new IllegalStateException();

@@ -16,7 +16,10 @@
 package org.mybatis.jpetstore.ai;
 
 import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -25,7 +28,8 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HashSet;
 
-import org.mybatis.jpetstore.dto.*;
+import org.mybatis.jpetstore.dto.GeneratedQuestion;
+import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
 import org.mybatis.jpetstore.validator.AiQuestionValidator;
 
 public final class OpenAiQuestionClient implements AiClient {
@@ -55,28 +59,30 @@ public final class OpenAiQuestionClient implements AiClient {
     if (input == null || input.getCareMaterials().isEmpty())
       throw new IllegalArgumentException("검증된 돌봄 자료가 없습니다.");
     try {
-      ObjectNode data=mapper.valueToTree(input);
-      data.remove(Arrays.asList("experienceId","itemId"));
-      ObjectNode request=mapper.createObjectNode();
-      request.put("model",config.getModel()).put("store",false).put("max_output_tokens",config.getMaxOutputTokens());
-      if(!config.getReasoningEffort().isEmpty()) request.putObject("reasoning").put("effort",config.getReasoningEffort());
-      request.putArray("input").addObject().put("role","system")
-          .put("content",ReportPromptBuilder.resource("/ai/question-instructions.txt"));
-      ((com.fasterxml.jackson.databind.node.ArrayNode)request.get("input")).addObject()
-          .put("role","user").put("content",data.toString());
-      ObjectNode format=request.putObject("text").putObject("format");
-      format.put("name","jpetstore_question_v1").put("type","json_schema").put("strict",true);
+      ObjectNode data = mapper.valueToTree(input);
+      data.remove(Arrays.asList("experienceId", "itemId"));
+      ObjectNode request = mapper.createObjectNode();
+      request.put("model", config.getModel()).put("store", false).put("max_output_tokens", config.getMaxOutputTokens());
+      if (!config.getReasoningEffort().isEmpty())
+        request.putObject("reasoning").put("effort", config.getReasoningEffort());
+      request.putArray("input").addObject().put("role", "system").put("content",
+          ReportPromptBuilder.resource("/ai/question-instructions.txt"));
+      ((com.fasterxml.jackson.databind.node.ArrayNode) request.get("input")).addObject().put("role", "user")
+          .put("content", data.toString());
+      ObjectNode format = request.putObject("text").putObject("format");
+      format.put("name", "jpetstore_question_v1").put("type", "json_schema").put("strict", true);
       // Bind the contract to the current day's question, rather than letting the
       // model interpret "first question" as the first question of the whole journey.
-      ObjectNode schema=(ObjectNode)mapper.readTree(ReportPromptBuilder.resource("/ai/question-schema.json"));
-      boolean choice=input.getQuestionNumber()==1;
-      ObjectNode properties=(ObjectNode)schema.get("properties");
-      ((ObjectNode)properties.get("answerType")).putArray("enum").add(choice ? "choice" : "text");
-      ((ObjectNode)properties.get("options")).put("minItems",choice ? 3 : 0).put("maxItems",choice ? 3 : 0);
-      format.set("schema",schema);
-      JsonNode result=transport.execute(request);
-      HashSet<String> fields=new HashSet<>();
-      if(result==null || !result.isObject()) throw new IllegalStateException();
+      ObjectNode schema = (ObjectNode) mapper.readTree(ReportPromptBuilder.resource("/ai/question-schema.json"));
+      boolean choice = input.getQuestionNumber() == 1;
+      ObjectNode properties = (ObjectNode) schema.get("properties");
+      ((ObjectNode) properties.get("answerType")).putArray("enum").add(choice ? "choice" : "text");
+      ((ObjectNode) properties.get("options")).put("minItems", choice ? 3 : 0).put("maxItems", choice ? 3 : 0);
+      format.set("schema", schema);
+      JsonNode result = transport.execute(request);
+      HashSet<String> fields = new HashSet<>();
+      if (result == null || !result.isObject())
+        throw new IllegalStateException();
       result.fieldNames().forEachRemaining(fields::add);
       if (!fields.equals(new HashSet<>(Arrays.asList("questionText", "answerType", "options")))
           || !result.path("questionText").isTextual() || !result.path("answerType").isTextual()

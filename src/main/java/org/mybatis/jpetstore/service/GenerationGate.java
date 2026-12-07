@@ -19,17 +19,20 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
-/** Coalesces overlapping workflow calls within one application JVM, without DB locks.
- * No expiry: a slow request must finish before another may generate the same experience.
- * Multi-server deployments need a shared lease/fencing implementation instead.
+/**
+ * Coalesces overlapping workflow calls within one application JVM, without DB locks. No expiry: a slow request must
+ * finish before another may generate the same experience. Multi-server deployments need a shared lease/fencing
+ * implementation instead.
  */
 final class GenerationGate {
   private static final Set<String> ACTIVE = ConcurrentHashMap.newKeySet();
 
-  private GenerationGate() { }
+  private GenerationGate() {
+  }
 
   static <T> T run(String key, T inProgress, Supplier<T> action) {
-    if (!ACTIVE.add(key)) return inProgress;
+    if (!ACTIVE.add(key))
+      return inProgress;
     try {
       return action.get();
     } finally {

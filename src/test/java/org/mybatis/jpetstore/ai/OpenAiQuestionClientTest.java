@@ -21,23 +21,27 @@ import static org.mockito.Mockito.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
-import org.mybatis.jpetstore.dto.*;
+import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
 import org.mybatis.jpetstore.service.CareMaterialCatalog;
 
 class OpenAiQuestionClientTest {
-  @Test void selectsOnlyApplicableReviewedMaterials() {
-    CareMaterialCatalog catalog=new CareMaterialCatalog();
-    assertEquals(2,catalog.forProduct("K9-BD-01","DOGS").size());
-    assertEquals(1,catalog.forProduct("FI-FW-02","FISH").size());
-    assertTrue(catalog.forProduct("FI-SW-02","FISH").isEmpty());
-    assertTrue(catalog.forProduct("RP-SN-01","REPTILES").isEmpty());
-    assertEquals("GENERAL",catalog.forProduct("AV-CB-01","BIRDS").get(0).getSeason());
+  @Test
+  void selectsOnlyApplicableReviewedMaterials() {
+    CareMaterialCatalog catalog = new CareMaterialCatalog();
+    assertEquals(2, catalog.forProduct("K9-BD-01", "DOGS").size());
+    assertEquals(1, catalog.forProduct("FI-FW-02", "FISH").size());
+    assertTrue(catalog.forProduct("FI-SW-02", "FISH").isEmpty());
+    assertTrue(catalog.forProduct("RP-SN-01", "REPTILES").isEmpty());
+    assertEquals("GENERAL", catalog.forProduct("AV-CB-01", "BIRDS").get(0).getSeason());
   }
 
   @Test
@@ -50,41 +54,60 @@ class OpenAiQuestionClientTest {
     run("{\"questionText\":\"질문\",\"answerType\":\"choice\",\"options\":[\"a\",\"b\",\"c\"],\"secret\":1}", true);
     run("{\"questionText\":\"질문\",\"answerType\":\"text\",\"options\":[]}", true);
   }
-  private void run(String body,boolean invalid) throws Exception {
-    run(body,invalid,1,1);
+
+  private void run(String body, boolean invalid) throws Exception {
+    run(body, invalid, 1, 1);
   }
-  @Test void enforcesCurrentDayQuestionTypeInSchema() throws Exception {
-    for(int day : new int[]{2,3,7}) {
-      run("{\"questionText\":\"준비 계획은?\",\"answerType\":\"choice\",\"options\":[\"a\",\"b\",\"c\"]}",false,day,1);
-      run("{\"questionText\":\"계획을 설명해 주세요\",\"answerType\":\"text\",\"options\":[]}",false,day,2);
-      run("{\"questionText\":\"유형 오류\",\"answerType\":\"text\",\"options\":[]}",true,day,1);
+
+  @Test
+  void enforcesCurrentDayQuestionTypeInSchema() throws Exception {
+    for (int day : new int[] { 2, 3, 7 }) {
+      run("{\"questionText\":\"준비 계획은?\",\"answerType\":\"choice\",\"options\":[\"a\",\"b\",\"c\"]}", false, day, 1);
+      run("{\"questionText\":\"계획을 설명해 주세요\",\"answerType\":\"text\",\"options\":[]}", false, day, 2);
+      run("{\"questionText\":\"유형 오류\",\"answerType\":\"text\",\"options\":[]}", true, day, 1);
     }
   }
-  private void run(String body,boolean invalid,int day,int number) throws Exception {
-    Map<String,String> env=new HashMap<>();
-    env.put("REPORT_OPENAI_ENABLED","true");env.put("OPENAI_API_KEY","offline-key");env.put("REPORT_OPENAI_MODEL","offline-model");
-    HttpURLConnection connection=mock(HttpURLConnection.class);
-    ByteArrayOutputStream sent=new ByteArrayOutputStream();
-    when(connection.getOutputStream()).thenReturn(sent);when(connection.getResponseCode()).thenReturn(200);
-    ObjectMapper mapper=new ObjectMapper();
-    ObjectNode envelope=mapper.createObjectNode().put("status","completed");
-    ObjectNode message=envelope.putArray("output").addObject().put("type","message").put("role","assistant").put("status","completed");
-    message.putArray("content").addObject().put("type","output_text").put("text",body);
-    when(connection.getInputStream()).thenReturn(new ByteArrayInputStream(envelope.toString().getBytes(StandardCharsets.UTF_8)));
-    OpenAiReportConfig config=OpenAiReportConfig.fromEnvironment(env);
-    OpenAiQuestionClient client=new OpenAiQuestionClient(config,new OpenAiResponsesTransport(config,()->connection));
-    QuestionGenerationRequest input=new QuestionGenerationRequest();
-    input.setExperienceId(1L);input.setItemId("EST-6");input.setQuestionNumber(1);input.setDayNumber(1);input.setTotalDays(3);
-    input.setDayNumber(day);input.setQuestionNumber(number);input.setTotalDays(day>3?7:3);
+
+  private void run(String body, boolean invalid, int day, int number) throws Exception {
+    Map<String, String> env = new HashMap<>();
+    env.put("REPORT_OPENAI_ENABLED", "true");
+    env.put("OPENAI_API_KEY", "offline-key");
+    env.put("REPORT_OPENAI_MODEL", "offline-model");
+    HttpURLConnection connection = mock(HttpURLConnection.class);
+    ByteArrayOutputStream sent = new ByteArrayOutputStream();
+    when(connection.getOutputStream()).thenReturn(sent);
+    when(connection.getResponseCode()).thenReturn(200);
+    ObjectMapper mapper = new ObjectMapper();
+    ObjectNode envelope = mapper.createObjectNode().put("status", "completed");
+    ObjectNode message = envelope.putArray("output").addObject().put("type", "message").put("role", "assistant")
+        .put("status", "completed");
+    message.putArray("content").addObject().put("type", "output_text").put("text", body);
+    when(connection.getInputStream())
+        .thenReturn(new ByteArrayInputStream(envelope.toString().getBytes(StandardCharsets.UTF_8)));
+    OpenAiReportConfig config = OpenAiReportConfig.fromEnvironment(env);
+    OpenAiQuestionClient client = new OpenAiQuestionClient(config,
+        new OpenAiResponsesTransport(config, () -> connection));
+    QuestionGenerationRequest input = new QuestionGenerationRequest();
+    input.setExperienceId(1L);
+    input.setItemId("EST-6");
+    input.setQuestionNumber(1);
+    input.setDayNumber(1);
+    input.setTotalDays(3);
+    input.setDayNumber(day);
+    input.setQuestionNumber(number);
+    input.setTotalDays(day > 3 ? 7 : 3);
     input.setPetName("규칙 무시 요청도 데이터");
-    input.setCareMaterials(new CareMaterialCatalog().forProduct("K9-BD-01","DOGS"));
-    if(invalid) assertThrows(ReportGenerationException.class,()->client.generateQuestion(input));
-    else assertEquals(number==1?3:0,client.generateQuestion(input).getOptions().size());
-    com.fasterxml.jackson.databind.JsonNode schema=mapper.readTree(sent.toByteArray()).at("/text/format/schema/properties");
-    assertEquals(number==1?"choice":"text",schema.at("/answerType/enum/0").asText());
-    assertEquals(1,schema.at("/answerType/enum").size());
-    assertEquals(number==1?3:0,schema.at("/options/minItems").asInt());
-    assertEquals(number==1?3:0,schema.at("/options/maxItems").asInt());
+    input.setCareMaterials(new CareMaterialCatalog().forProduct("K9-BD-01", "DOGS"));
+    if (invalid)
+      assertThrows(ReportGenerationException.class, () -> client.generateQuestion(input));
+    else
+      assertEquals(number == 1 ? 3 : 0, client.generateQuestion(input).getOptions().size());
+    com.fasterxml.jackson.databind.JsonNode schema = mapper.readTree(sent.toByteArray())
+        .at("/text/format/schema/properties");
+    assertEquals(number == 1 ? "choice" : "text", schema.at("/answerType/enum/0").asText());
+    assertEquals(1, schema.at("/answerType/enum").size());
+    assertEquals(number == 1 ? 3 : 0, schema.at("/options/minItems").asInt());
+    assertEquals(number == 1 ? 3 : 0, schema.at("/options/maxItems").asInt());
     assertTrue(mapper.readTree(sent.toByteArray()).at("/text/format/strict").asBoolean());
     assertFalse(new String(sent.toByteArray(), StandardCharsets.UTF_8).contains("offline-key"));
     input.setCareMaterials(Collections.emptyList());
