@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.ai;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -90,6 +91,8 @@ class OpenAiQuestionClientTest {
     QuestionGenerationRequest input = new QuestionGenerationRequest();
     input.setExperienceId(1L);
     input.setItemId("EST-6");
+    input.setAnimalName("Bulldog");
+    input.setCategoryId("DOGS");
     input.setQuestionNumber(1);
     input.setDayNumber(1);
     input.setTotalDays(3);
@@ -102,8 +105,17 @@ class OpenAiQuestionClientTest {
       assertThrows(ReportGenerationException.class, () -> client.generateQuestion(input));
     else
       assertEquals(number == 1 ? 3 : 0, client.generateQuestion(input).getOptions().size());
-    com.fasterxml.jackson.databind.JsonNode schema = mapper.readTree(sent.toByteArray())
-        .at("/text/format/schema/properties");
+    JsonNode payload = mapper.readTree(sent.toByteArray());
+    String instructions = payload.at("/input/0/content").asText();
+    assertTrue(instructions.contains("previousTurns"));
+    assertFalse(instructions.contains(input.getPetName()));
+    JsonNode data = mapper.readTree(payload.at("/input/1/content").asText());
+    assertEquals("Bulldog", data.get("animalName").asText());
+    assertEquals("DOGS", data.get("categoryId").asText());
+    assertEquals(input.getPetName(), data.get("petName").asText());
+    assertFalse(data.has("itemId"));
+    assertFalse(data.has("experienceId"));
+    JsonNode schema = payload.at("/text/format/schema/properties");
     assertEquals(number == 1 ? "choice" : "text", schema.at("/answerType/enum/0").asText());
     assertEquals(1, schema.at("/answerType/enum").size());
     assertEquals(number == 1 ? 3 : 0, schema.at("/options/minItems").asInt());

@@ -32,6 +32,8 @@ public class QuestionGenerationRequest {
   private Boolean hasExistingPet;
   private String existingPetType;
   private String petName;
+  private String animalName;
+  private String categoryId;
 
   private List<CareMaterial> careMaterials = new ArrayList<>();
 
@@ -123,6 +125,22 @@ public class QuestionGenerationRequest {
 
   public void setPetName(String petName) {
     this.petName = petName;
+  }
+
+  public String getAnimalName() {
+    return animalName;
+  }
+
+  public void setAnimalName(String animalName) {
+    this.animalName = animalName;
+  }
+
+  public String getCategoryId() {
+    return categoryId;
+  }
+
+  public void setCategoryId(String categoryId) {
+    this.categoryId = categoryId;
   }
 
   public List<PreviousTurn> getPreviousTurns() {
