@@ -160,6 +160,67 @@ class StubAiClientTest {
   }
 
   @Test
+  void groomingIsOneDecisionNotAWholeDayOfToolsAndTiming() {
+    for (String item : new String[] { "EST-8", "EST-16" }) {
+      QuestionGenerationRequest request = request(items.getItem(item), 3);
+      GeneratedQuestion first = question(request);
+      assertThat(first.getQuestionText()).contains("털");
+      for (String option : first.getOptions()) {
+        request.getPreviousTurns().clear();
+        request.setQuestionNumber(1);
+        answer(request, first, option);
+        for (int number = 2; number <= 4; number++) {
+          GeneratedQuestion followUp = question(request);
+          assertThat(followUp.getQuestionText()).doesNotContain("빗질", "손질", "빗을", "빗어", "브러시");
+          answer(request, followUp, "매일 저녁에 브러시로 빗어 줄게");
+        }
+      }
+    }
+  }
+
+  @Test
+  void groomingFromALiveOrOlderChoiceLeadsToRestThenANewDay() {
+    for (String item : new String[] { "EST-8", "EST-16" }) {
+      QuestionGenerationRequest request = request(items.getItem(item), 2);
+      GeneratedQuestion first = question(request);
+      assertThat(first.getQuestionText()).doesNotContain("빗질", "빗어");
+      first.setQuestionText("오늘은 네가 늦는대. 내 저녁 일과는 어떻게 챙길래?");
+      answer(request, first, "빗질해 줄게");
+      GeneratedQuestion second = question(request);
+      assertThat(second.getQuestionText()).contains("몸짓").doesNotContain("빗질");
+      answer(request, second, "털을 빗어 줄게");
+      GeneratedQuestion third = question(request);
+      assertThat(third.getQuestionText()).contains("잠들어").doesNotContain("빗질");
+      answer(request, third, "브러시로 손질할게");
+      GeneratedQuestion fourth = question(request);
+      assertThat(fourth.getQuestionText()).contains("움직이는 모습").doesNotContain("빗질");
+      answer(request, fourth, "평소처럼 걷는지 볼게");
+      request.setDayNumber(3);
+      request.setQuestionNumber(1);
+      request.setCareMaterials(catalog.forDay(request.getProductId(), request.getCategoryId(), 3));
+      GeneratedQuestion nextDay = question(request);
+      assertThat(nextDay.getQuestionText()).contains(item.equals("EST-8") ? "문턱" : "식탁").doesNotContain("빗질", "손질");
+      answer(request, nextDay, nextDay.getOptions().get(0));
+      assertThat(question(request).getQuestionText()).contains(item.equals("EST-8") ? "가방" : "청소기");
+    }
+  }
+
+  @Test
+  void groomingDoesNotReplaceResidentPetOrSeasonalDecisions() {
+    QuestionGenerationRequest firstDay = request(items.getItem("EST-16"), 1);
+    firstDay.setHasExistingPet(true);
+    firstDay.setExistingPetType("강아지");
+    answer(firstDay, question(firstDay), "빗질해 줄게");
+    answer(firstDay, question(firstDay), "빗질해 줄게");
+    assertThat(question(firstDay).getQuestionText()).contains("강아지").doesNotContain("빗질");
+    QuestionGenerationRequest summer = request(items.getItem("EST-16"), 5);
+    GeneratedQuestion first = question(summer);
+    answer(summer, first, first.getOptions().get(0));
+    answer(summer, question(summer), "빗질해 줄게");
+    assertThat(question(summer).getQuestionText()).contains("그늘").doesNotContain("빗질");
+  }
+
+  @Test
   void legacyChoicesDoNotRepeatTheThirdQuestionAfterAnUnclearReply() {
     QuestionGenerationRequest request = request(items.getItem("EST-6"), 2);
     answer(request, question(request), "나가기 전에 저녁에 할 일을 나눠 둘게");
@@ -175,6 +236,10 @@ class StubAiClientTest {
         .as("%s day %d question %d", request.getProductId(), request.getDayNumber(), request.getQuestionNumber())
         .isNotBlank().doesNotContain("양말", "지금 나랑 뭘 먼저 하고 갈래", "내 모습에서 뭘 더 보고 싶어", request.getPetName())
         .isEqualTo(retry.getQuestionText());
+    assertThat(CareFocus.repeats(request, result.getQuestionText()))
+        .as("%s day %d question %d repeats an earlier action: %s", request.getProductId(), request.getDayNumber(),
+            request.getQuestionNumber(), result.getQuestionText())
+        .isFalse();
     assertThat(result.getAnswerType()).isEqualTo(request.getQuestionNumber() == 1 ? "choice" : "text");
     assertThat(retry.getAnswerType()).isEqualTo(result.getAnswerType());
     assertThat(retry.getOptions()).isEqualTo(result.getOptions());

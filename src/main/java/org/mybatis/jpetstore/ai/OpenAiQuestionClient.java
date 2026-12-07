@@ -21,6 +21,7 @@ import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
@@ -62,28 +63,33 @@ public final class OpenAiQuestionClient implements AiClient {
     try {
       ObjectNode data = mapper.valueToTree(input);
       data.remove(Arrays.asList("experienceId", "itemId", "petName"));
-      // Only a first question needs a new backdrop. Mark the exact pair to continue in the existing history.
       if (input.getQuestionNumber() > 1)
         data.remove("sceneCue");
       PetNameText pet = new PetNameText(input.getPetName(), input.getCategoryId(), input.getHasExistingPet());
-      // Earlier questions can include legacy introductions. Keep answers verbatim.
-      for (JsonNode turn : data.path("previousTurns")) {
-        if (input.getQuestionNumber() > 1 && turn.path("dayNumber").asInt() == input.getDayNumber()
-            && turn.path("questionNumber").asInt() == input.getQuestionNumber() - 1) {
-          ((ObjectNode) turn).put("immediate", true);
-        }
-        if (turn.path("questionText").isTextual()) {
-          ((ObjectNode) turn).put("questionText", pet.question(turn.get("questionText").textValue()));
-        }
+      // Keep yesterday's subjects as exclusions, not as another conversation for the model to continue.
+      // This is only the question payload. The stored history and report still use every turn.
+      ArrayNode today = mapper.createArrayNode();
+      for (JsonNode node : data.path("previousTurns")) {
+        ObjectNode turn = (ObjectNode) node;
+        int number = turn.path("questionNumber").asInt();
+        if (turn.path("dayNumber").asInt() != input.getDayNumber() || number >= input.getQuestionNumber())
+          continue;
+        if (number == input.getQuestionNumber() - 1)
+          turn.put("immediate", true);
+        if (turn.path("questionText").isTextual())
+          turn.put("questionText", pet.question(turn.get("questionText").textValue()));
+        today.add(turn);
       }
+      data.set("previousTurns", today);
+      data.set("coveredActions", mapper.valueToTree(CareFocus.labels(input, input.getDayNumber())));
+      data.set("yesterdayActions", mapper.valueToTree(CareFocus.labels(input, input.getDayNumber() - 1)));
       ObjectNode request = mapper.createObjectNode();
       request.put("model", config.getModel()).put("store", false).put("max_output_tokens", config.getMaxOutputTokens());
       if (!config.getReasoningEffort().isEmpty())
         request.putObject("reasoning").put("effort", config.getReasoningEffort());
       request.putArray("input").addObject().put("role", "system").put("content",
           ReportPromptBuilder.resource("/ai/question-instructions.txt"));
-      ((com.fasterxml.jackson.databind.node.ArrayNode) request.get("input")).addObject().put("role", "user")
-          .put("content", data.toString());
+      ((ArrayNode) request.get("input")).addObject().put("role", "user").put("content", data.toString());
       ObjectNode format = request.putObject("text").putObject("format");
       format.put("name", "jpetstore_question_v1").put("type", "json_schema").put("strict", true);
       // Bind the contract to the current day's question, rather than letting the
@@ -119,6 +125,15 @@ public final class OpenAiQuestionClient implements AiClient {
               && (!"choice".equals(question.getAnswerType()) || question.getOptions().size() != 3))
           || (input.getQuestionNumber() != 1 && !"text".equals(question.getAnswerType())))
         throw new IllegalStateException();
+      // Only a well-formed but repetitive question can use the authored scene for this exact turn.
+      // Transport and schema errors still follow the existing retry path. Never issue a second billable request.
+      if (CareFocus.repeats(input, question)) {
+        GeneratedQuestion alternative = new StubAiClient().generateQuestion(input);
+        if (CareFocus.repeats(input, alternative))
+          throw new IllegalStateException("이미 다룬 돌봄 행동입니다.");
+        new AiQuestionValidator().validate(alternative);
+        return alternative;
+      }
       return question;
     } catch (ReportGenerationException error) {
       throw error;

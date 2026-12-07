@@ -34,6 +34,12 @@ final class CareFollowUp {
   private CareFollowUp() {
   }
 
+  static boolean groomingReply(QuestionGenerationRequest request, String reply) {
+    return request.getDayNumber() <= 3
+        && ("CATS".equals(request.getCategoryId()) || "DOGS".equals(request.getCategoryId()))
+        && !UNCLEAR.matcher(reply).find() && CareFocus.grooming(reply);
+  }
+
   static String next(QuestionGenerationRequest request, String product, Scene scene, String reply) {
     int day = request.getDayNumber();
     boolean closing = request.getQuestionNumber() == 4;
@@ -70,11 +76,20 @@ final class CareFollowUp {
       return "한 달 돌봄 예산은 " + request.getMonthlyBudget() + "원이야. " + action + " 어떤 비용부터 알아둘래?";
     }
 
+    if (groomingReply(request, answer)) {
+      if (closing)
+        return "내일도 내가 편하게 지내는지 보려면 평소에 움직이는 모습 중 어떤 점을 기억해 둘래?";
+      if (day == 2)
+        return "늦은 밤에 현관문이 열리면 불빛이 들고 발소리도 나. 내가 잠들어 있다면 어떻게 들어올래?";
+      return "내가 잠깐 혼자 있고 싶을 수도 있어. 사람들이 지나는 길에서 떨어진 곳에 어떻게 쉴 자리를 만들어 줄래?";
+    }
+
     if (day == 1 && companion) {
       Matcher place = PLACE.matcher(answer);
       if (has(answer, "물그릇", "물 그릇", "급수")) {
         String bowl = place.find() ? place.group() + " 쪽에 물그릇을 둔다면 " : "물그릇을 둔다면 ";
-        return closing ? bowl + "하루 중 언제 물을 새로 갈아 줄래?" : bowl + "내가 혼자 물을 마시러 다닐 수 있게 어떤 길을 비워 둘래?";
+        return closing ? bowl + "밤에 혼자 찾아갈 수도 있어. 내일 아침엔 내가 새집에 익숙해졌는지 뭘 보고 알아챌래?"
+            : bowl + "내가 쉬는 곳과 오가게 되겠네. 사람들이 지날 때도 편히 다니려면 어떤 길을 비워 둘래?";
       }
       if (has(answer, "담요", "방석", "매트")) {
         String bedding = answer.contains("담요") ? "담요" : answer.contains("방석") ? "방석" : "매트";
@@ -95,22 +110,22 @@ final class CareFollowUp {
       if (helper.find()) {
         String who = helper.group();
         if (closing)
-          return "다음에도 " + who + "에게 부탁한다면 내 일과 중 어떤 내용을 메모로 남겨 둘래?";
+          return who + "와 네가 번갈아 나를 돌보는 날엔 평소와 달랐던 내 모습을 어떻게 서로 알려 줄래?";
         if ("DOGS".equals(category) && answer.contains("산책"))
-          return who + "에게 산책을 부탁한다면 내가 평소에 걷는 길에서 특히 조심할 곳을 어떻게 알려 줄래?";
+          return who + "와 산책을 가면 내가 평소보다 일찍 멈출 수도 있어. 더 걷기 어려울 때 보이는 신호를 어떻게 알려 줄래?";
         return who + "에게 부탁한다면 같은 일을 두 번 하지 않도록 돌본 내용을 어떻게 주고받을래?";
       }
       if (time.find()) {
         if (has(answer, "전화", "문자", "카톡", "연락", "메시지"))
           return time.group() + "에 연락한다면 내 일과 중 어떤 내용을 " + (closing ? "다음에도 꼭 주고받을래?" : "먼저 물어볼래?");
-        return closing ? "다음에도 " + time.group() + "에 시간을 내려면 네 일정에서 어느 부분을 비워 두면 좋을까?"
-            : time.group() + "에 나를 챙긴다면 평소와 간격이 달라질 수도 있겠네. 다음 돌봄 시간은 어떻게 잡을래?";
+        return closing ? time.group() + "에 맞춰 우리 일과를 바꾼다면 다음 날 내 모습에서 어떤 차이를 살펴볼래?"
+            : time.group() + "에 나를 챙긴다면 집에 돌아올 때까지 간격이 달라지겠네. 돌아와서 내 상태를 살필 때 평소와 뭘 비교할래?";
       }
       if (has(answer, "문자", "연락", "전화", "메시지", "카톡"))
         return closing ? "다음에 늦는 날에도 바로 연락할 수 있게 내 일과 중 어떤 내용을 미리 적어 둘래?"
             : "연락할 때 내 평소 일과를 모르는 사람도 이해할 수 있게 어느 시간에 뭘 해 달라고 할래?";
       if (has(answer, "산책", "걷기") && "DOGS".equals(category))
-        return closing ? "우리 산책을 꾸준히 이어 가려면 바쁜 날에도 어느 시간대를 비워 둘래?"
+        return closing ? "바쁜 날엔 나도 서둘러 걷다가 쉽게 지칠 수 있어. 다음에는 내 어떤 행동을 보고 돌아올 때를 정할래?"
             : "산책 중에 내가 자주 멈춰 냄새를 맡기도 해. 바쁜 날에도 서두르지 않게 어떤 길을 고를래?";
     }
 
@@ -118,11 +133,10 @@ final class CareFollowUp {
       if (has(answer, "병원", "수의사", "진료"))
         return closing ? "나중에 상담할 때 오늘과 평소의 차이를 설명하려면 어떤 기록을 남겨 둘래?" : "병원에 내 상태를 설명할 때 평소와 달라진 시점을 어떻게 알려 줄래?";
       if (has(answer, "사진", "영상", "촬영", "찍을", "찍어"))
-        return closing ? "다음에도 같은 조건에서 내 모습을 비교하려면 사진이나 영상을 언제 남기는 게 좋을까?"
-            : "사진이나 영상으로 남긴다면 평소와 달라진 부분이 잘 보이게 어느 순간을 담을래?";
+        return closing ? "사진이나 영상에서 본 변화가 내일까지 이어진다면 어떤 모습이 보일 때 도움을 구할래?"
+            : "한 장면만으론 평소에도 그런지 알기 어려워. 주변이 조용해지면 내 움직임에서 어떤 차이를 살펴볼래?";
       if (has(answer, "기록", "메모", "일지"))
-        return closing ? "지금 남길 기록을 내일 같은 시간에 다시 본다면 어떤 차이를 눈여겨볼래?"
-            : "기록을 남길 때 오늘 한 번 보인 모습인지 자꾸 반복되는지 알 수 있도록 뭘 함께 적을래?";
+        return closing ? "내일도 이런 변화가 이어진다면 어떤 모습이 보일 때 도움을 구할래?" : "메모해 둔 모습이 평소와 얼마나 다른지 보려면 내 하루 중 어느 때와 비교해 볼래?";
     }
 
     if (day >= 4) {
@@ -133,7 +147,7 @@ final class CareFollowUp {
         return closing ? "내 낮과 밤이 일정하게 이어지도록 조명 시간을 언제 다시 살펴볼래?"
             : "방 안의 불빛도 내 쪽으로 들어올 수 있어. 내가 쉬는 동안 조명과 주변 빛을 어떻게 나눠 관리할래?";
       if ("DOGS".equals(category) && has(answer, "산책", "걷기") && day == 5)
-        return closing ? "다음 더운 날에도 선선한 시간에 산책하려면 네 일과 중 언제가 좋을까?"
+        return closing ? "날이 더우면 해가 져도 길에 열기가 남을 수 있어. 내일도 밖에 나가기 전에 무엇부터 살펴볼래?"
             : "산책길엔 그늘진 길과 해가 오래 드는 길이 있어. 나가기 전에 바닥이 뜨겁지 않은지 어떻게 살펴볼래?";
       if (day == 7 && companion && has(answer, "담요", "방석", "쿠션"))
         return closing ? "내일도 푹 쉴 수 있게 잠자리에서 어떤 점을 계속 살필래?" : "밤엔 바닥이 더 차가워질 수 있어. 내 잠자리를 찬바람이 덜 드는 곳에 두려면 어느 쪽이 좋을까?";

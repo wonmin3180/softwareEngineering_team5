@@ -54,7 +54,7 @@ public class StubAiClient implements AiClient {
   private static final Scene UNPACKING = new Scene("짐을 푸는 동안 어디서 마음 놓고 쉴 수 있을까?",
       "짐을 정리하는 동안 나는 조용한 구석과 방 입구를 오가고 있어. 내가 편하게 드나들려면 어느 쪽을 비워 둘까?",
       "내일 아침에도 사람들이 바쁘게 오갈 거야. 오늘 정리한 공간 중 내 쉼터로 계속 쓸 곳은 어디야?")
-          .choice("방 한쪽에 담요를 깔아 둘게", "담요를 깔려는 방에 햇빛이 드는 곳과 그늘진 곳이 있어. 내가 더우면 자리를 옮길 수 있게 담요를 어떻게 놓을래?")
+          .choice("방 한쪽에 담요를 깔아 둘게", "담요를 깔려는 방에 햇빛이 드는 곳과 그늘진 곳이 있어. 내가 더우면 그늘로 갈 수 있게 어느 길을 비워 둘래?")
           .choice("짐이 오가지 않는 방을 비워 둘게", "그 방에 있으면 짐을 푸는 동안에도 조용히 쉴 수 있겠어. 혼자 물을 마시러 가는 길은 어떻게 마련할래?")
           .choice("이동장 주변부터 정리할게", "이동장 옆에 끈이 달린 포장재와 빈 상자가 보여. 내가 나와도 안전하도록 뭘 먼저 치울래?");
 
@@ -76,13 +76,20 @@ public class StubAiClient implements AiClient {
       "물결이 잔잔해져서 연못 가장자리와 깊은 곳이 함께 보여. 내가 자주 머무는 곳을 어떻게 구분해 둘래?", "해가 지니 물속이 잘 안 보여. 내일도 비슷한 조건에서 날 살필 수 있는 시간은 언제야?")
           .choice("물빛과 수면의 움직임을 살필게", "연못 한쪽에서는 물결이 일고 다른 쪽은 잔잔해. 평소와 비교하려면 물이 순환하는 곳에서 어떤 모습을 기억해 둘래?")
           .choice("다가갈 때 네 반응을 살필게", "네 그림자가 수면에 닿으면 내가 잠깐 멀어질 수도 있어. 나를 놀라게 하지 않고 반응을 살필 위치는 어디가 좋을까?")
-          .choice("네가 자주 헤엄치는 길을 기록할게", "내가 그늘에서 열린 물가까지 오가는 길이 보여. 내일과 비교하려면 어느 지점을 기준으로 기록할래?");
+          .choice("네가 자주 헤엄치는 길을 기록할게", "내가 그늘에서 열린 물가까지 오가는 길이 보여. 내가 물가에 가까이 올 때 네 그림자가 드리우지 않게 어디에 서서 볼래?");
 
   private static final Scene DIFFERENT = new Scene("어제와 달리 오늘은 한쪽 구석에 머물러. 평소와 달라진 원인을 짐작하기 전에 뭘 살펴볼래?",
       "주위가 조용해져도 나는 같은 자리에 있어. 평소 일과와 비교하려면 지금 무엇을 기록할래?", "내일도 이 모습이 이어진다면 전문가에게 설명할 수 있게 어떤 변화를 남겨 둘래?")
           .choice("어제 같은 시간의 기록과 비교할게", "어제 기록엔 쉬던 위치와 움직인 시간이 남아 있어. 오늘은 어떤 차이가 보이면 더 살펴볼래?")
           .choice("쉬는 자리 주변을 살필게", "내 자리 옆으로 낯선 그림자가 드리워져 있어. 빛이 드는 방향이 어제와 어떻게 달라졌는지 어디서 살펴볼래?")
           .choice("평소처럼 움직이는지 살필게", "지금은 익숙한 자리에서 좀처럼 벗어나지 않아. 움직임이 줄었는지 비교하려면 어떤 일과를 기준으로 삼을래?");
+
+  private static final Scene PERSIAN_EVENING = new Scene("평소 저녁이면 네가 천천히 굴려 주는 공을 기다려. 늦는 오늘은 우리 놀이를 어떻게 맞출까?",
+      "공이 지나가도 나는 방석에 누워 눈으로만 따라가. 내 쪽에서 다시 다가올 때까지 어느 자리를 조용히 비워 둘래?",
+      "다음에도 늦는 날엔 내가 먼저 다가오는지, 누워 쉬는지에 따라 저녁 일과를 어떻게 바꿔 줄래?")
+          .choice("나가기 전에 잠깐 같이 놀게", "난 공을 한참 바라보다가 뒤늦게 따라가기도 해. 외출 전에 서두르지 않으려면 네 일 중 뭘 미리 해 둘래?")
+          .choice("익숙한 사람에게 들러 달라고 할게", "누가 찾아오면 난 상자 안에서 가만히 밖을 보곤 해. 그럴 땐 기다려 달라고 어떤 신호를 알려 줄래?")
+          .choice("집에 와서 네가 깨어 있으면 놀게", "늦은 밤엔 가족들도 자고 있을 거야. 공이 굴러가도 발소리가 덜 울리는 곳은 어디야?");
 
   private static final Scene SPRING = new Scene("봄맞이 대청소 날이야. 내 자리 앞에 빈 상자가 하나둘 쌓여. 어디부터 손댈까?",
       "금방 끝날 줄 알았던 정리가 저녁까지 이어진대. 그동안 우리 공간을 어떻게 나눠 쓸까?", "마지막 상자가 접히는 소리가 나. 다음 대청소 때도 어디만큼은 비워 두기로 할까?")
@@ -124,7 +131,11 @@ public class StubAiClient implements AiClient {
         break;
       case 3:
       case 4:
-        question.setQuestionText(CareFollowUp.next(request, productOf(request), scene, answerAt(request, number - 1)));
+        String next = CareFollowUp.next(request, productOf(request), scene, answerAt(request, number - 1));
+        // A concrete cue can be background for the next decision without becoming the same task again.
+        if (CareFocus.repeats(request, next))
+          next = number == 3 ? scene.change : scene.closing;
+        question.setQuestionText(next);
         break;
       default:
         throw new IllegalArgumentException("문항 번호는 1~4여야 합니다.");
@@ -137,9 +148,12 @@ public class StubAiClient implements AiClient {
     String reply = scene.replies.get(first);
     if (reply != null)
       return reply;
-    // A resumed run may contain a choice saved before the offline text changed.
+    // Live or saved choices may differ from the current offline wording.
     if (AnimalScenes.homeCompanion(productOf(request), request.getDayNumber()) != null)
       return "앞서 고른 방법을 가상의 집에서 이어가려면 아직 정하지 못한 조건 하나는 뭐야?";
+
+    if (CareFollowUp.groomingReply(request, first))
+      return "내가 네 손에서 살짝 물러설 수도 있어. 내가 더 쉬고 싶은지 어떤 몸짓을 보고 알아챌래?";
     if (request.getDayNumber() == 2) {
       if (first.contains("들러") || first.contains("부탁"))
         return "대신 들러 줄 사람이 내 저녁 일과를 놓치지 않게 어떤 내용을 전할래?";
@@ -173,7 +187,7 @@ public class StubAiClient implements AiClient {
       case 2:
         return evening(product, request.getCategoryId());
       case 3:
-        Scene change = ChangeScenes.forProduct(product);
+        Scene change = ChangeScenes.forProduct(product, CareFocus.groomingCoveredBeforeToday(request));
         return change == null ? DIFFERENT : change;
       case 4:
         return SPRING;
@@ -273,18 +287,17 @@ public class StubAiClient implements AiClient {
       return routine("저녁에 내 사육장 온도를 살피던 일은 어떻게 할까?", "사육장 온도를 살피는 시간", "따뜻한 쪽과 서늘한 쪽의 온도", "저녁에 사육장 온도가 평소와 비슷한지",
           "위쪽 가지와 바닥 쪽은 온도가 다를 수 있어. 평소와 달라진 곳이 있는지 비교하려면 어느 지점들을 기록할래?");
     if ("DOGS".equals(category))
-      return routine("늘 저녁이면 산책 줄 앞에서 널 기다리는데 오늘 산책은 어떻게 할까?", "산책 시간", "평소 걷는 길과 쉬는 지점", "산책할 때 내가 평소처럼 걷는지",
+      return routine("늘 저녁이면 산책 줄 앞에서 널 기다리는데 오늘 산책은 어떻게 할까?", "산책 시간", "평소 걷는 길과 쉬는 지점", "내가 평소처럼 걷는지",
           "나는 산책 중에 냄새를 맡느라 한곳에 오래 머물기도 해. 시간이 빠듯한 날에도 서두르지 않으려면 어떤 길을 고를래?");
     if ("FL-DLH-02".equals(product))
-      return routine("저녁마다 내 긴 털을 빗어 주던 시간은 어떻게 할까?", "빗질 시간", "빗질을 시작하는 부위와 쉬는 순간", "엉킨 털이나 내가 불편해하는 곳이 있는지",
-          "긴 털을 빗다가 내가 슬쩍 몸을 돌리기도 해. 잠깐 쉬었다 이어 갈 시간을 어떻게 남겨 둘래?");
-    return routine("늘 저녁이면 장난감을 들고 오던 널 기다리는데 오늘 놀이는 어떻게 할까?", "놀이 시간", "익숙한 장난감과 평소 노는 방식", "놀이 중에 내가 언제 쉬고 싶어 하는지",
-        "장난감을 쫓다가도 중간에 내가 옆으로 누울 수 있어. 늦은 저녁에 놀이는 언제쯤 마치는 게 좋을까?");
+      return PERSIAN_EVENING;
+    return routine("늘 저녁이면 장난감을 들고 오던 널 기다리는데 오늘 놀이는 어떻게 할까?", "놀이 시간", "익숙한 장난감과 평소 노는 방식", "내가 쉬고 싶어 하는지",
+        "공을 쫓다가도 중간에 내가 옆으로 누울 수 있어. 내가 방해받지 않고 쉬도록 어디를 비워 둘래?");
   }
 
   private Scene routine(String question, String activity, String handover, String signal, String clue) {
-    return new Scene(question, clue, "바쁜 날에도 " + activity + "을 지킬 수 있게 오늘 생각한 방법 중 뭘 계속 해 볼래?")
-        .choice(activity + "을 외출 전으로 옮길게", activity + "을 앞당기면 저녁까지 간격이 길어지겠네. 집을 나서는 시각을 생각하면 언제 시작하는 게 좋을까?")
+    return new Scene(question, clue, "다음에도 네가 늦는다면 오늘 살펴본 내 모습 중 어떤 변화를 눈여겨볼래?")
+        .choice(activity + "을 외출 전으로 옮길게", "내 일과가 네 외출 준비와 겹치겠네. 집을 나서기 전에 서두르지 않도록 네 할 일 중 뭘 미리 해 둘래?")
         .choice("익숙한 사람에게 잠깐 들러 달라고 할게", "대신 와 줄 사람에게 " + handover + " 이야기를 해 주면 좋겠어. 평소 내 일과 중 어떤 부분을 꼭 전할래?")
         .choice("일정을 조정해서 평소 시간에 들를게", "평소 시간에 맞춰 잠깐 돌아온다면 시간이 넉넉하진 않겠어. " + signal + " 어떻게 살필래?");
   }

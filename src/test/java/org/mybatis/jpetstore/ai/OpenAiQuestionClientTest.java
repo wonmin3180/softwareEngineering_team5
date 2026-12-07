@@ -169,9 +169,9 @@ class OpenAiQuestionClientTest {
     } else {
       assertFalse(data.has("sceneCue"));
       int index = day > 1 ? 1 : 0;
-      if (index == 1)
-        assertFalse(data.at("/previousTurns/0").has("immediate"));
-      JsonNode recent = data.path("previousTurns").get(index);
+      assertEquals(1, data.path("previousTurns").size());
+      assertFalse(data.toString().contains("어제 답변"));
+      JsonNode recent = data.at("/previousTurns/0");
       assertTrue(recent.path("immediate").asBoolean());
       assertEquals("어디에 있을래?", recent.path("questionText").asText());
       assertEquals("두부가 쉬도록 기다릴게", recent.path("answerText").asText());
