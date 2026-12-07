@@ -18,10 +18,13 @@ package org.mybatis.jpetstore.dto;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.mybatis.jpetstore.support.ExperienceDay;
+
 public class QuestionGenerationRequest {
 
   private Long experienceId;
   private String itemId;
+  private String productId;
 
   private int totalDays;
   private int dayNumber;
@@ -61,6 +64,22 @@ public class QuestionGenerationRequest {
 
   public void setItemId(String itemId) {
     this.itemId = itemId;
+  }
+
+  public String getProductId() {
+    return productId;
+  }
+
+  public void setProductId(String productId) {
+    this.productId = productId;
+  }
+
+  public String getSeason() {
+    return ExperienceDay.season(dayNumber);
+  }
+
+  public String getSceneCue() {
+    return ExperienceDay.sceneCue(experienceId, itemId, dayNumber);
   }
 
   public int getTotalDays() {

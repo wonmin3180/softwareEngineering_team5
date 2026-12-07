@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.web.preview;
 import java.io.Serializable;
 import java.util.Objects;
 
+import org.mybatis.jpetstore.service.CareMaterialCatalog;
 import org.mybatis.jpetstore.web.AnimalPresentation;
 
 /** Mock animal profile derived from one of the JPetStore sample catalog item IDs. */
@@ -65,23 +66,19 @@ public final class PreviewAnimal implements Serializable {
     return AnimalPresentation.sprite(productId, categoryId);
   }
 
-  boolean isCompanion() {
-    return "CATS".equals(categoryId) || "DOGS".equals(categoryId);
-  }
-
   /** Seed inventory for the sample catalog used by this isolated preview. */
   public int getStock() {
     return "EST-19".equals(itemId) ? 0 : 10000;
   }
 
   public boolean isSeasonalCareAvailable() {
-    return "CATS".equals(categoryId) || "DOGS".equals(categoryId) || "BIRDS".equals(categoryId);
+    return new CareMaterialCatalog().hasFourSeasons(productId, categoryId);
   }
 
   String action(int day, int answered) {
     if (AnimalPresentation.TIGER_SHARK.equals(productId))
       return "SWIM";
-    if (day == 2 && answered < 2)
+    if (day == 2 && answered < 2 && !"RP-SN-01".equals(productId))
       return "FEED";
     if (day == 1 || day == 4 || day == 6)
       return action;

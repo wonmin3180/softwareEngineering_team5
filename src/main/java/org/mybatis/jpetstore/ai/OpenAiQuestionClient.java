@@ -61,7 +61,14 @@ public final class OpenAiQuestionClient implements AiClient {
       throw new IllegalArgumentException("검증된 돌봄 자료가 없습니다.");
     try {
       ObjectNode data = mapper.valueToTree(input);
-      data.remove(Arrays.asList("experienceId", "itemId"));
+      data.remove(Arrays.asList("experienceId", "itemId", "petName"));
+      PetNameText pet = new PetNameText(input.getPetName(), input.getCategoryId(), input.getHasExistingPet());
+      // Earlier questions can include legacy introductions. Keep answers verbatim.
+      for (JsonNode turn : data.path("previousTurns")) {
+        if (turn.path("questionText").isTextual()) {
+          ((ObjectNode) turn).put("questionText", pet.question(turn.get("questionText").textValue()));
+        }
+      }
       ObjectNode request = mapper.createObjectNode();
       request.put("model", config.getModel()).put("store", false).put("max_output_tokens", config.getMaxOutputTokens());
       if (!config.getReasoningEffort().isEmpty())
@@ -96,13 +103,8 @@ public final class OpenAiQuestionClient implements AiClient {
       GeneratedQuestion question = mapper.treeToValue(result, GeneratedQuestion.class);
       if (question.getQuestionText().trim().isEmpty() || question.getQuestionText().length() > 2000)
         throw new IllegalStateException();
-      PetNameText pet = new PetNameText(input.getPetName(), input.getCategoryId(), input.getHasExistingPet());
-      String text = pet.render(question.getQuestionText());
-      if (input.getDayNumber() == 1 && input.getQuestionNumber() == 1 && !text.contains(input.getPetName())) {
-        text = "안녕, 나는 " + input.getPetName() + "! " + text;
-      }
-      question.setQuestionText(text);
-      question.getOptions().replaceAll(pet::render);
+      question.setQuestionText(pet.question(question.getQuestionText()));
+      question.getOptions().replaceAll(pet::choice);
       new AiQuestionValidator().validate(question);
       if (question.getQuestionText().length() > 2000
           || question.getOptions().stream().anyMatch(option -> option.length() > 2000)

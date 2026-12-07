@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.web.preview;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +32,7 @@ import org.mybatis.jpetstore.ai.StubAiClient;
 import org.mybatis.jpetstore.dto.GeneratedQuestion;
 import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
+import org.mybatis.jpetstore.service.AiQuestionService;
 import org.mybatis.jpetstore.service.CareMaterialCatalog;
 import org.mybatis.jpetstore.web.AnimalPresentation;
 
@@ -38,6 +40,8 @@ import org.mybatis.jpetstore.web.AnimalPresentation;
 public class PlayPreview implements Serializable {
   private static final long serialVersionUID = 1L;
   private static final int QUESTIONS_PER_DAY = 4;
+  private static final AiQuestionService QUESTIONS = new AiQuestionService(new StubAiClient());
+  private static final CareMaterialCatalog MATERIALS = new CareMaterialCatalog();
   private final List<String> answers = new ArrayList<>();
   private String runId = UUID.randomUUID().toString();
   private int day = 1;
@@ -103,14 +107,11 @@ public class PlayPreview implements Serializable {
       // The day changes before another answer is saved. Include both in the token for stale forms.
       String questionId = runId + "-" + day + "-" + answered + (firstText ? "-text" : "") + "-" + attempt
           + (generation == null ? "" : "-gen");
-      PlayDay scene = PlayDay.values()[day - 1];
       String petName = setup.get("petName");
       if (petName == null || petName.trim().isEmpty())
         petName = animal.getPetName();
-      GeneratedQuestion observation = !dayComplete && AnimalPresentation.TIGER_SHARK.equals(animal.getProductId())
-          ? observationQuestion(animal, petName, dayStart, answered) : null;
-      List<String> options = observation == null || firstText ? scene.options(answered, firstText, animal)
-          : observation.getOptions();
+      GeneratedQuestion question = dayComplete ? null : previewQuestion(animal, petName, answered);
+      List<String> options = question == null || firstText ? Collections.emptyList() : question.getOptions();
       if ("POST".equals(request.getMethod())) {
         String error = null;
         if (questionId.equals(request.getParameter("questionId"))) {
@@ -141,7 +142,7 @@ public class PlayPreview implements Serializable {
       request.setAttribute("playUrl", path);
       request.setAttribute("currentDay", day);
       request.setAttribute("totalDays", totalDays);
-      request.setAttribute("dayTitle", AnimalPresentation.dayTitle(animal.getProductId(), day, scene.title));
+      request.setAttribute("dayTitle", AnimalPresentation.dayTitle(animal.getProductId(), day));
       request.setAttribute("questionNumber", Math.min(answered + 1, QUESTIONS_PER_DAY));
       request.setAttribute("questionId", questionId);
       request.setAttribute("spriteUrl", request.getContextPath() + "/images/experience/" + animal.getSprite() + ".png");
@@ -164,32 +165,41 @@ public class PlayPreview implements Serializable {
       } else {
         request.setAttribute("options", options);
         request.setAttribute("answerType", options.isEmpty() ? "text" : "choice");
-        request.setAttribute("questionText",
-            observation == null
-                ? questionText(scene, answered, firstText, answers.subList(dayStart, answers.size()), animal)
-                : observation.getQuestionText());
+        request.setAttribute("questionText", question.getQuestionText());
       }
     }
     request.getRequestDispatcher("/WEB-INF/jsp/experience/Question.jsp").forward(request, response);
   }
 
-  // Use the same offline observation scenes as the integrated experience.
-  private GeneratedQuestion observationQuestion(PreviewAnimal animal, String petName, int dayStart, int answered) {
+  // Use the same offline scenes for every animal. A stable run ID keeps reloads and retries on the same scene.
+  private GeneratedQuestion previewQuestion(PreviewAnimal animal, String petName, int answered) {
     QuestionGenerationRequest input = new QuestionGenerationRequest();
+    input.setExperienceId(Integer.toUnsignedLong(runId.hashCode()));
+    input.setItemId(animal.getItemId());
+    input.setProductId(animal.getProductId());
+    input.setCategoryId(animal.getCategoryId());
+    input.setAnimalName(animal.getLabel());
     input.setPetName(petName);
+    input.setTotalDays(totalDays);
     input.setDayNumber(day);
     input.setQuestionNumber(answered + 1);
-    input.setCareMaterials(new CareMaterialCatalog().forProduct(animal.getProductId(), animal.getCategoryId()));
+    input.setAbsenceRange(setup.get("absenceRange"));
+    input.setHasExistingPet(Boolean.valueOf(setup.get("hasExistingPet")));
+    input.setExistingPetType(setup.get("existingPetType"));
+    if (setup.containsKey("monthlyBudget")) {
+      input.setMonthlyBudget(Integer.valueOf(setup.get("monthlyBudget")));
+    }
+    input.setCareMaterials(MATERIALS.forDay(animal.getProductId(), animal.getCategoryId(), day));
     List<PreviousTurn> turns = new ArrayList<>();
-    for (int i = 0; i < answered; i++) {
+    for (int i = 0; i < answers.size(); i++) {
       PreviousTurn turn = new PreviousTurn();
-      turn.setDayNumber(day);
-      turn.setQuestionNumber(i + 1);
-      turn.setAnswerText(answers.get(dayStart + i));
+      turn.setDayNumber(i / QUESTIONS_PER_DAY + 1);
+      turn.setQuestionNumber(i % QUESTIONS_PER_DAY + 1);
+      turn.setAnswerText(answers.get(i));
       turns.add(turn);
     }
     input.setPreviousTurns(turns);
-    return new StubAiClient().generateQuestion(input);
+    return QUESTIONS.generateQuestion(input);
   }
 
   synchronized List<String> reportAnswers() {
@@ -204,25 +214,6 @@ public class PlayPreview implements Serializable {
     return completedAt;
   }
 
-  private String questionText(PlayDay scene, int answered, boolean firstText, List<String> dayAnswers,
-      PreviewAnimal animal) {
-    if (day == 2 && answered == 0) {
-      String outing = setup.get("absenceRange");
-      String time = "under2".equals(outing) ? "2시간 미만" : "over5".equals(outing) ? "5시간 이상" : "2~5시간";
-      return "오늘은 네가 " + time + " 동안 집을 비운대. 내 평소 돌봄을 어떻게 챙겨줄래?";
-    }
-    if (day == 1 && answered == 2 && "true".equals(setup.get("hasExistingPet"))) {
-      return "집에는 " + setup.get("existingPetType") + "도 살고 있대. 우리가 처음 만날 때 어떻게 도와줄래?";
-    }
-    if (day == 1 && answered == 2 && "false".equals(setup.get("hasExistingPet"))) {
-      return "나는 처음 만나는 친구는 없지만 새 집이 낯설어. 편안하게 적응하도록 뭘 해줄래?";
-    }
-    if (day == 3 && answered == 3) {
-      return "월 돌봄 예산 " + setup.getOrDefault("monthlyBudget", "0") + "원 안에서 입양 전에 무엇을 알아볼래?";
-    }
-    return scene.prompt(answered, firstText, dayAnswers, animal);
-  }
-
   private String submit(HttpServletRequest request, boolean dayComplete, List<String> options, PreviewAnimal animal,
       long now) {
     String action = request.getParameter("action");
@@ -235,7 +226,8 @@ public class PlayPreview implements Serializable {
     if ("nextDay".equals(action) && dayComplete && day < totalDays) {
       day++;
       schedule(Generation.QUESTION, simulateFailure, now);
-    } else if ("extend".equals(action) && dayComplete && day == 3 && totalDays == 3) {
+    } else if ("extend".equals(action) && dayComplete && day == 3 && totalDays == 3
+        && animal.isSeasonalCareAvailable()) {
       totalDays = 7;
       completedAt = 0L;
       day++;

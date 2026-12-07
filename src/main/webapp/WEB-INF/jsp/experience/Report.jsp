@@ -23,7 +23,7 @@
 <title>체험 리포트 · JPetStore</title><link rel="stylesheet" href="<c:url value='/css/experience-play.css'/>"><link rel="stylesheet" href="<c:url value='/css/experience-entry.css'/>"></head>
 <body><main class="play report-page">
     <nav class="topbar"><a href="<c:url value='/reports'/>">← 리포트 보관함</a><span>체험 결과</span></nav>
-    <c:set var="observation" value="${animal.sprite eq 'tiger-shark'}"/>
+    <c:set var="observation" value="${animal.sprite eq 'tiger-shark' or animal.sprite eq 'snake'}"/>
     <section class="report-card">
         <p class="progress">체험 완료 · 리포트 #<c:out value="${reportId}"/></p>
         <h1><c:out value="${withPetName}"/> 함께한 <c:out value="${duration}"/>일 체험</h1>
@@ -62,7 +62,8 @@
         <ol class="answer-list"><c:forEach items="${answers}" var="answer"><li><c:out value="${answer}"/></li></c:forEach></ol>
         <p class="setup-note">
             <c:choose>
-                <c:when test="${observation}">이 리포트는 해양 관찰센터에서 타이거샤크를 만나는 가상 체험을 바탕으로 작성했어요.</c:when>
+                <c:when test="${animal.sprite eq 'snake'}">야생동물센터의 사진과 영상으로 방울뱀을 관찰한 가상 체험을 정리했어요.</c:when>
+                <c:when test="${animal.sprite eq 'tiger-shark'}">이 리포트는 해양 관찰센터에서 타이거샤크를 만나는 가상 체험을 바탕으로 작성했어요.</c:when>
                 <c:otherwise>이 리포트는 저장된 체험 답변을 바탕으로 준비 사항을 정리하며, 입양 적합성을 판정하지 않습니다.</c:otherwise>
             </c:choose>
         </p>

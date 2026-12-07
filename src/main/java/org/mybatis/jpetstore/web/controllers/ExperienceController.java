@@ -34,6 +34,7 @@ import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.mapper.ExperienceMapper;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.ExperienceService;
+import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.web.AnimalPresentation;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.http.HttpStatus;
@@ -50,9 +51,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 @Controller
 @RequestMapping("/experience")
 public class ExperienceController {
-
-  private static final String[] DAY_TITLES = { "오늘 처음 네 집에 왔어", "오늘은 집에 늦게 온대", "오늘은 내가 평소랑 좀 달라", "너와 맞이하는 따뜻한 봄",
-      "햇살 가득한 여름날, 너와 나", "선선한 가을에도 네 곁에", "추운 겨울, 함께라서 따뜻해" };
 
   private static final TypeReference<List<String>> OPTION_LIST = new TypeReference<List<String>>() {
   };
@@ -205,8 +203,7 @@ public class ExperienceController {
 
     Product product = item == null ? null : item.getProduct();
     addAnimalModel(product, model);
-    model.addAttribute("dayTitle",
-        AnimalPresentation.dayTitle(product == null ? null : product.getProductId(), day, DAY_TITLES[day - 1]));
+    model.addAttribute("dayTitle", AnimalPresentation.dayTitle(product == null ? null : product.getProductId(), day));
     if ("AWAITING_ANSWER".equals(status) && product != null && "FISH".equals(product.getCategoryId())) {
       model.addAttribute("sceneAction", "SWIM");
     }
@@ -217,7 +214,9 @@ public class ExperienceController {
         Map<String, Object> question = requireQuestion(experienceId, day, questionNumber);
 
         model.addAttribute("questionId", question.get("questionId"));
-        model.addAttribute("questionText", question.get("questionText"));
+        PetNameText pet = new PetNameText((String) experience.get("petName"),
+            product == null ? null : product.getCategoryId(), (Boolean) experience.get("hasExistingPet"));
+        model.addAttribute("questionText", pet.question((String) question.get("questionText")));
         model.addAttribute("answerType", question.get("answerType"));
         model.addAttribute("options", readOptions((String) question.get("optionsJson")));
         break;

@@ -23,7 +23,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><c:out value="${petName}"/>의 ${animalSprite eq 'tiger-shark' ? '관찰' : '돌봄'} 체험 · JPetStore</title>
+    <c:set var="observation" value="${animalSprite eq 'tiger-shark' or animalSprite eq 'snake'}"/>
+    <title><c:out value="${petName}"/>의 ${observation ? '관찰' : '돌봄'} 체험 · JPetStore</title>
     <link rel="stylesheet" href="<c:url value='/css/experience-play.css'/>">
 </head>
 <body>
@@ -34,9 +35,13 @@
         </a>
         <span>나랑 살아볼래?</span>
     </nav>
+    <c:set var="seasonalGuide" value="4일 동안 봄·여름·가을·겨울을 하루씩 체험해요."/>
     <header class="day-header">
         <p class="progress">${currentDay}일차</p>
         <h1><c:out value="${dayTitle}"/></h1>
+        <c:if test="${totalDays == 7 && currentDay == 4 && questionNumber == 1}">
+            <p class="seasonal-guide">${seasonalGuide}</p>
+        </c:if>
         <div class="day-dots" aria-hidden="true">
             <c:forEach begin="1" end="4" var="number">
                 <span class="${!dayComplete && number == questionNumber ? 'current' : ''} ${dayComplete || number < questionNumber ? 'done' : ''}"></span>
@@ -56,9 +61,10 @@
                         <h2>체험을 마쳤어요</h2>
                         <p>${totalDays}일 동안 작성한 답변 ${savedCount}개를 모두 저장했어요.</p>
                         <c:if test="${not empty reportUrl}"><a href="<c:out value='${reportUrl}'/>">내 리포트 보기</a></c:if>
-                        <c:if test="${totalDays == 3 && (preview or not empty extendUrl)}">
+                        <c:if test="${totalDays == 3 && not empty extendUrl}">
                             <div class="seasonal-extension">
-                                <h3>${animalSprite eq 'tiger-shark' ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
+                                <h3>${observation ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
+                                <p>${seasonalGuide}</p>
                                 <c:choose>
                                     <c:when test="${preview}">
                                         <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">
@@ -74,7 +80,7 @@
                             </div>
                         </c:if>
                     </c:when>
-                    <c:otherwise><h2>${currentDay}일차 ${animalSprite eq 'tiger-shark' ? '관찰을' : '돌봄을'} 마쳤어요</h2></c:otherwise>
+                    <c:otherwise><h2>${currentDay}일차 ${observation ? '관찰을' : '돌봄을'} 마쳤어요</h2></c:otherwise>
                 </c:choose>
                 <c:if test="${!reportStage}">
                     <details>
@@ -88,7 +94,8 @@
                     <c:choose>
                         <c:when test="${canExtend or canFinish}">
                             <div class="seasonal-extension">
-                                <h3>${animalSprite eq 'tiger-shark' ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
+                                <h3>${observation ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
+                                <c:if test="${canExtend}"><p>${seasonalGuide}</p></c:if>
                                 <div class="experience-actions">
                                     <c:if test="${canExtend}">
                                         <form data-lock-submit method="post" action="<c:out value='${answerUrl}'/>">

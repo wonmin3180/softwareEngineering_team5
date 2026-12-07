@@ -18,6 +18,7 @@ package org.mybatis.jpetstore.web.preview;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -76,7 +77,27 @@ class PreviewGatewayTest {
     assertThat(shark.getAttribute("animalSprite")).isEqualTo("tiger-shark");
     assertThat(shark.getAttribute("sceneAction")).isEqualTo("SWIM");
     assertThat(shark.getAttribute("dayTitle")).isEqualTo("관찰창 너머 첫 만남");
-    assertThat((String) shark.getAttribute("questionText")).contains("두부", "타이거샤크").doesNotContain("금붕어");
+    assertThat(shark.getAttribute("petName")).isEqualTo("두부");
+    assertThat((String) shark.getAttribute("questionText")).contains("관찰").doesNotContain("두부", "금붕어");
+  }
+
+  @Test
+  void allPreviewAnimalsKeepTheChosenNameOnTheLabelAndRestoreTheSameChoices() throws Exception {
+    login("guest-a");
+    for (PreviewAnimal animal : PreviewAnimal.catalogItems()) {
+      String itemId = animal.getItemId();
+      setupPreview(itemId);
+      MockHttpServletRequest first = request("GET", itemId);
+      MockHttpServletRequest resumed = request("GET", itemId);
+      open(first, false);
+      open(resumed, false);
+
+      assertThat(first.getAttribute("petName")).isEqualTo("두부");
+      assertThat((String) first.getAttribute("questionText")).as(itemId).doesNotContain("두부").endsWith("?");
+      assertThat((List<?>) first.getAttribute("options")).hasSize(3);
+      assertThat(resumed.getAttribute("questionText")).isEqualTo(first.getAttribute("questionText"));
+      assertThat(resumed.getAttribute("options")).isEqualTo(first.getAttribute("options"));
+    }
   }
 
   @Test
@@ -107,7 +128,7 @@ class PreviewGatewayTest {
     open(first, false);
     MockHttpServletRequest submit = request("POST", "EST-16");
     submit.addParameter("questionId", first.getAttribute("questionId").toString());
-    submit.addParameter("answer", "이동장을 둔 자리");
+    submit.addParameter("answer", ((List<?>) first.getAttribute("options")).get(0).toString());
     open(submit, false);
 
     MockHttpServletRequest fish = request("GET", "EST-20");

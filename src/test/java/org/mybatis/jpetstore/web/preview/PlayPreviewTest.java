@@ -67,8 +67,10 @@ class PlayPreviewTest {
 
   @Test
   void concurrentSubmitsAndDelayedRetriesAdvanceOnlyOnce() throws Exception {
-    String first = currentId();
-    Callable<Integer> save = () -> post(first, "answer", "숨을 곳을 마련한 조용한 방").getStatus();
+    MockHttpServletRequest screen = view();
+    String first = (String) screen.getAttribute("questionId");
+    String answer = ((List<?>) screen.getAttribute("options")).get(0).toString();
+    Callable<Integer> save = () -> post(first, "answer", answer).getStatus();
     ExecutorService executor = Executors.newFixedThreadPool(2);
     try {
       for (Future<Integer> status : executor.invokeAll(Arrays.asList(save, save))) {
@@ -79,7 +81,8 @@ class PlayPreviewTest {
     }
     MockHttpServletRequest second = view();
     assertThat(second.getAttribute("questionNumber")).isEqualTo(2);
-    assertThat(second.getAttribute("questionText").toString()).contains("숨을 곳을 마련한 조용한 방");
+    assertThat(preview.reportAnswers()).containsExactly(answer);
+    assertThat(second.getAttribute("questionText").toString()).doesNotContain(answer).endsWith("?");
     assertThat(post((String) second.getAttribute("questionId"), "answer", "  ").getStatus()).isEqualTo(422);
     assertThat(currentId()).isEqualTo(second.getAttribute("questionId"));
     assertThat(save.call()).isEqualTo(303);
@@ -89,7 +92,8 @@ class PlayPreviewTest {
   @Test
   void completesWithFourAnswersAndOldFormsCannotModifyRestartedDay() throws Exception {
     String original = currentId();
-    List<String> answers = Arrays.asList("이동장을 둔 자리", "담요를 준비할게", "조금 떨어져서 기다릴게", "숨을 상자");
+    String choice = ((List<?>) view().getAttribute("options")).get(2).toString();
+    List<String> answers = Arrays.asList(choice, "담요를 준비할게", "조금 떨어져서 기다릴게", "숨을 상자");
     for (String answer : answers) {
       assertThat(post(currentId(), "answer", answer).getStatus()).isEqualTo(303);
     }
@@ -194,8 +198,10 @@ class PlayPreviewTest {
         MockHttpServletRequest ready = view();
         assertThat(ready.getAttribute("generationState")).isNull();
         assertThat(ready.getAttribute("savedCount")).isEqualTo(step);
-        if (step == 1)
-          assertThat(ready.getAttribute("questionText").toString()).contains(answer);
+        if (step == 1) {
+          assertThat(preview.reportAnswers()).containsExactly(answer);
+          assertThat(ready.getAttribute("questionText")).isEqualTo(failed.getAttribute("questionText"));
+        }
       }
       if (step == 4 || step == 8) {
         assertThat(preview.position(clock.get())).contains("다음 날로");
@@ -209,12 +215,13 @@ class PlayPreviewTest {
   @Test
   void resumeRestoresUnansweredFirstTextQuestionAndIgnoresOldChoiceSubmission() throws Exception {
     String oldChoice = currentId();
+    String oldAnswer = ((List<?>) view().getAttribute("options")).get(0).toString();
     MockHttpServletRequest first = new MockHttpServletRequest("GET", "/experience/preview.jsp");
     first.addParameter("type", "text");
     preview.handleAt(first, new MockHttpServletResponse(), clock.get());
     assertThat(view().getAttribute("answerType")).isEqualTo("text");
     assertThat(view().getAttribute("questionText")).isEqualTo(first.getAttribute("questionText"));
-    post(oldChoice, "answer", "이동장을 둔 자리");
+    post(oldChoice, "answer", oldAnswer);
     assertThat(view().getAttribute("savedCount")).isEqualTo(0);
     post(currentId(), "answer", "담요를 준비할게");
     assertThat(view().getAttribute("questionNumber")).isEqualTo(2);

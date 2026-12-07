@@ -30,13 +30,13 @@ import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
 class AiQuestionServiceTest {
 
   @Test
-  void returnsChoiceQuestionWithRequestedPetName() {
+  void keepsThePetNameOutOfTheQuestionBody() {
     AiQuestionService service = new AiQuestionService(new StubAiClient());
 
     GeneratedQuestion result = service.generateQuestion(request(1));
 
     assertEquals("choice", result.getAnswerType());
-    assertTrue(result.getQuestionText().contains("콩이"));
+    assertFalse(result.getQuestionText().contains("콩이"));
     assertFalse(result.getOptions().isEmpty());
   }
 
@@ -100,7 +100,7 @@ class AiQuestionServiceTest {
       GeneratedQuestion opening = service.generateQuestion(input);
       assertTrue(opening.getQuestionText().contains(themes[day - 1]), opening.getQuestionText());
       if (day == 1) {
-        assertTrue(opening.getQuestionText().contains("콩이"));
+        assertFalse(opening.getQuestionText().contains("콩이"));
         assertTrue(opening.getQuestionText().contains("관찰센터"));
       }
       assertEquals(3, opening.getOptions().size());

@@ -269,6 +269,11 @@ public final class PreviewGateway implements Serializable {
         addEvidence(preparedPoints, "관찰 시간에 늦었을 때의 방법을 골랐어요.", answers, 4);
         addEvidence(preparedPoints, "헤엄치는 길의 변화를 살펴봤어요.", answers, 8);
         addFollowUp(followUps, "다음 관찰 때 오늘의 기록과 무엇을 비교해 볼까요?", answers, 11);
+      } else if ("RP-SN-01".equals(animal.getProductId())) {
+        addEvidence(preparedPoints, "야생동물센터의 사진과 영상에서 살펴볼 모습을 골랐어요.", answers, 0);
+        addEvidence(preparedPoints, "상영 시간에 늦었을 때의 방법을 골랐어요.", answers, 4);
+        addEvidence(preparedPoints, "평소와 달라 보이는 모습을 살펴봤어요.", answers, 8);
+        addFollowUp(followUps, "다음 사진이나 영상에서 오늘의 기록과 무엇을 비교해 볼까요?", answers, 11);
       } else {
         addEvidence(preparedPoints, "첫날 머물 공간이나 행동을 미리 생각했어요.", answers, 0);
         addEvidence(preparedPoints, "외출 중 돌봄 방법을 골랐어요.", answers, 4);

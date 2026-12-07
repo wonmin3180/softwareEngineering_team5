@@ -22,35 +22,62 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.mybatis.jpetstore.dto.CareMaterial;
+import org.mybatis.jpetstore.support.ExperienceDay;
 
 /** Reviewed, versioned local summaries. Does not fetch arbitrary URLs at runtime. */
 public final class CareMaterialCatalog {
-  public List<CareMaterial> forProduct(String productId, String category) {
-    List<CareMaterial> result = new ArrayList<>();
-    try (InputStream input = getClass().getResourceAsStream("/ai/care-materials.json")) {
+  // Cache only the read-only source. Each request receives its own mutable DTOs.
+  private static final JsonNode ROWS = load();
+
+  private static JsonNode load() {
+    try (InputStream input = CareMaterialCatalog.class.getResourceAsStream("/ai/care-materials.json")) {
       if (input == null)
         throw new IllegalStateException("Missing care material catalog");
-      for (JsonNode row : new ObjectMapper().readTree(input)) {
-        String species = row.path("speciesKey").asText();
-        if (!species.equals(productId) && !species.equals(category))
-          continue;
-        CareMaterial m = new CareMaterial();
-        m.setMaterialId(row.path("materialId").asText());
-        m.setSpeciesKey(species);
-        m.setTopic(row.path("topic").asText());
-        m.setSeason(row.path("season").asText());
-        m.setContent(row.path("content").asText());
-        m.setOrganization(row.path("organization").asText());
-        m.setDocumentTitle(row.path("documentTitle").asText());
-        m.setUrl(row.path("url").asText());
-        m.setCheckedAt(LocalDate.parse(row.path("checkedAt").asText()));
-        result.add(m);
-      }
-      return result;
+      return new ObjectMapper().readTree(input);
     } catch (java.io.IOException e) {
       throw new IllegalStateException("Cannot load care materials", e);
     }
+  }
+
+  public boolean hasFourSeasons(String productId, String category) {
+    Set<String> available = forProduct(productId, category).stream().map(CareMaterial::getSeason)
+        .collect(Collectors.toSet());
+    for (int day = 4; day <= 7; day++) {
+      if (!available.contains(ExperienceDay.season(day)))
+        return false;
+    }
+    return true;
+  }
+
+  public List<CareMaterial> forDay(String productId, String category, int day) {
+    String season = ExperienceDay.season(day);
+    List<CareMaterial> materials = forProduct(productId, category);
+    materials.removeIf(row -> !"GENERAL".equals(row.getSeason()) && !season.equals(row.getSeason()));
+    return materials;
+  }
+
+  public List<CareMaterial> forProduct(String productId, String category) {
+    List<CareMaterial> result = new ArrayList<>();
+    for (JsonNode row : ROWS) {
+      String species = row.path("speciesKey").asText();
+      if (!species.equals(productId) && !species.equals(category))
+        continue;
+      CareMaterial m = new CareMaterial();
+      m.setMaterialId(row.path("materialId").asText());
+      m.setSpeciesKey(species);
+      m.setTopic(row.path("topic").asText());
+      m.setSeason(row.path("season").asText());
+      m.setContent(row.path("content").asText());
+      m.setOrganization(row.path("organization").asText());
+      m.setDocumentTitle(row.path("documentTitle").asText());
+      m.setUrl(row.path("url").asText());
+      m.setCheckedAt(LocalDate.parse(row.path("checkedAt").asText()));
+      result.add(m);
+    }
+    return result;
   }
 }

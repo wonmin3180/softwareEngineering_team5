@@ -83,8 +83,10 @@ public class DatabaseReportAdapter implements ReportExperienceGateway, ReportCon
     context.setAbsenceRange((String) row.get("ABSENCE_RANGE"));
     context.setHasExistingPet((Boolean) row.get("HAS_EXISTING_PET"));
     context.setExistingPetType((String) row.get("EXISTING_PET_TYPE"));
-    context.setCareMaterials(
-        new CareMaterialCatalog().forProduct((String) row.get("PRODUCT_ID"), (String) row.get("CATEGORY_ID")));
+    CareMaterialCatalog catalog = new CareMaterialCatalog();
+    String productId = (String) row.get("PRODUCT_ID");
+    context.setCareMaterials(days == 3 ? catalog.forDay(productId, context.getCategoryId(), days)
+        : catalog.forProduct(productId, context.getCategoryId()));
     context.setTurns(jdbc.query(
         "SELECT q.*, a.answer_text FROM experience_question q JOIN experience_answer a "
             + "ON a.question_id=q.question_id WHERE q.experience_id=? ORDER BY q.day_number,q.question_number",

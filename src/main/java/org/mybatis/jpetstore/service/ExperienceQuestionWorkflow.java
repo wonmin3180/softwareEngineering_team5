@@ -97,8 +97,8 @@ public class ExperienceQuestionWorkflow {
           input.getItemId());
       input.setAnimalName((String) product.get("NAME"));
       input.setCategoryId((String) product.get("CATEGORY"));
-      input.setCareMaterials(
-          new CareMaterialCatalog().forProduct((String) product.get("PRODUCTID"), input.getCategoryId()));
+      input.setProductId((String) product.get("PRODUCTID"));
+      input.setCareMaterials(new CareMaterialCatalog().forDay(input.getProductId(), input.getCategoryId(), day));
       GeneratedQuestion generated = ai.generateQuestion(input);
       String options = new ObjectMapper().writeValueAsString(generated.getOptions());
       if (generated.getQuestionText().length() > 2000 || options.length() > 8000) {
