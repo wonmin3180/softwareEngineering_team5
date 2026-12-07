@@ -32,36 +32,91 @@ public class ReportGenerationContext {
   private List<PreviousTurn> turns = new ArrayList<>();
   private List<CareMaterial> careMaterials = new ArrayList<>();
 
-  public Long getExperienceId() { return experienceId; }
-  public void setExperienceId(Long experienceId) { this.experienceId = experienceId; }
+  public Long getExperienceId() {
+    return experienceId;
+  }
 
-  public String getItemId() { return itemId; }
-  public void setItemId(String itemId) { this.itemId = itemId; }
+  public void setExperienceId(Long experienceId) {
+    this.experienceId = experienceId;
+  }
 
-  public String getAnimalName() { return animalName; }
-  public void setAnimalName(String animalName) { this.animalName = animalName; }
+  public String getItemId() {
+    return itemId;
+  }
 
-  public String getPetName() { return petName; }
-  public void setPetName(String petName) { this.petName = petName; }
+  public void setItemId(String itemId) {
+    this.itemId = itemId;
+  }
 
-  public int getTotalDays() { return totalDays; }
-  public void setTotalDays(int totalDays) { this.totalDays = totalDays; }
+  public String getAnimalName() {
+    return animalName;
+  }
 
-  public Integer getMonthlyBudget() { return monthlyBudget; }
-  public void setMonthlyBudget(Integer monthlyBudget) { this.monthlyBudget = monthlyBudget; }
+  public void setAnimalName(String animalName) {
+    this.animalName = animalName;
+  }
 
-  public String getAbsenceRange() { return absenceRange; }
-  public void setAbsenceRange(String absenceRange) { this.absenceRange = absenceRange; }
+  public String getPetName() {
+    return petName;
+  }
 
-  public Boolean getHasExistingPet() { return hasExistingPet; }
-  public void setHasExistingPet(Boolean hasExistingPet) { this.hasExistingPet = hasExistingPet; }
+  public void setPetName(String petName) {
+    this.petName = petName;
+  }
 
-  public String getExistingPetType() { return existingPetType; }
-  public void setExistingPetType(String existingPetType) { this.existingPetType = existingPetType; }
+  public int getTotalDays() {
+    return totalDays;
+  }
 
-  public List<PreviousTurn> getTurns() { return turns; }
-  public void setTurns(List<PreviousTurn> turns) { this.turns = turns == null ? new ArrayList<>() : new ArrayList<>(turns); }
+  public void setTotalDays(int totalDays) {
+    this.totalDays = totalDays;
+  }
 
-  public List<CareMaterial> getCareMaterials() { return careMaterials; }
-  public void setCareMaterials(List<CareMaterial> careMaterials) { this.careMaterials = careMaterials == null ? new ArrayList<>() : new ArrayList<>(careMaterials); }
+  public Integer getMonthlyBudget() {
+    return monthlyBudget;
+  }
+
+  public void setMonthlyBudget(Integer monthlyBudget) {
+    this.monthlyBudget = monthlyBudget;
+  }
+
+  public String getAbsenceRange() {
+    return absenceRange;
+  }
+
+  public void setAbsenceRange(String absenceRange) {
+    this.absenceRange = absenceRange;
+  }
+
+  public Boolean getHasExistingPet() {
+    return hasExistingPet;
+  }
+
+  public void setHasExistingPet(Boolean hasExistingPet) {
+    this.hasExistingPet = hasExistingPet;
+  }
+
+  public String getExistingPetType() {
+    return existingPetType;
+  }
+
+  public void setExistingPetType(String existingPetType) {
+    this.existingPetType = existingPetType;
+  }
+
+  public List<PreviousTurn> getTurns() {
+    return turns;
+  }
+
+  public void setTurns(List<PreviousTurn> turns) {
+    this.turns = turns == null ? new ArrayList<>() : new ArrayList<>(turns);
+  }
+
+  public List<CareMaterial> getCareMaterials() {
+    return careMaterials;
+  }
+
+  public void setCareMaterials(List<CareMaterial> careMaterials) {
+    this.careMaterials = careMaterials == null ? new ArrayList<>() : new ArrayList<>(careMaterials);
+  }
 }

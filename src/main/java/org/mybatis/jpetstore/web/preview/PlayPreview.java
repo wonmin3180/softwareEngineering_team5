@@ -18,7 +18,9 @@ package org.mybatis.jpetstore.web.preview;
 import java.io.IOException;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import javax.servlet.ServletException;
@@ -33,6 +35,7 @@ public class PlayPreview implements Serializable {
   private String runId = UUID.randomUUID().toString();
   private int day = 1;
   private int totalDays = 3;
+  private final Map<String, String> setup = new HashMap<>();
   private boolean firstQuestionText;
 
   private enum Generation {
@@ -42,7 +45,17 @@ public class PlayPreview implements Serializable {
   private Generation generation;
   private boolean failGeneration;
   private long readyAt;
+  private long completedAt;
   private int attempt;
+
+  PlayPreview() {
+  }
+
+  PlayPreview(int totalDays, Map<String, String> setup) {
+    this.totalDays = totalDays;
+    if (setup != null)
+      this.setup.putAll(setup);
+  }
 
   synchronized String position(long now) {
     finishGenerationIfReady(now);
@@ -65,7 +78,7 @@ public class PlayPreview implements Serializable {
     response.setHeader("Cache-Control", "no-store");
     PreviewAnimal animal = (PreviewAnimal) request.getAttribute("animal");
     if (animal == null)
-      animal = PreviewAnimal.CAT;
+      animal = PreviewAnimal.find("EST-16");
     String path = response.encodeURL(request.getContextPath() + "/experience/preview.jsp") + "?itemId="
         + animal.getItemId();
     synchronized (this) {
@@ -88,7 +101,7 @@ public class PlayPreview implements Serializable {
       if ("POST".equals(request.getMethod())) {
         String error = null;
         if (questionId.equals(request.getParameter("questionId"))) {
-          error = submit(request, dayComplete, options, now);
+          error = submit(request, dayComplete, options, animal, now);
         }
         if (error == null) {
           response.setStatus(HttpServletResponse.SC_SEE_OTHER);
@@ -105,9 +118,13 @@ public class PlayPreview implements Serializable {
         request.setAttribute("submittedAnswer", request.getParameter("answer"));
       }
       request.setAttribute("preview", true);
-      request.setAttribute("petName", animal.getPetName());
+      String configuredPetName = setup.get("petName");
+      request.setAttribute("petName",
+          configuredPetName == null || configuredPetName.trim().isEmpty() ? animal.getPetName() : configuredPetName);
+      request.setAttribute("itemId", animal.getItemId());
       request.setAttribute("categoryId", animal.getCategoryId());
       request.setAttribute("productId", animal.getProductId());
+      request.setAttribute("seasonalCareAvailable", animal.isSeasonalCareAvailable());
       request.setAttribute("sceneAction", dayComplete ? "IDLE" : animal.action(day, answered));
       request.setAttribute("playUrl", path);
       request.setAttribute("currentDay", day);
@@ -119,6 +136,10 @@ public class PlayPreview implements Serializable {
       request.setAttribute("answerUrl", path + (firstText ? "&type=text" : ""));
       request.setAttribute("dayComplete", dayComplete);
       request.setAttribute("reportStage", dayComplete && day == totalDays);
+      request.setAttribute("reportUrl",
+          request.getContextPath() + "/experience/report.jsp?itemId=" + animal.getItemId());
+      request.setAttribute("extendUrl", totalDays == 3 && animal.isSeasonalCareAvailable()
+          ? request.getContextPath() + "/experience/setup.jsp?itemId=" + animal.getItemId() + "&totalDays=7" : null);
       request.setAttribute("savedCount", answers.size());
       if (generation != null) {
         boolean failed = failGeneration && now >= readyAt;
@@ -132,13 +153,45 @@ public class PlayPreview implements Serializable {
         request.setAttribute("options", options);
         request.setAttribute("answerType", options.isEmpty() ? "text" : "choice");
         request.setAttribute("questionText",
-            scene.prompt(answered, firstText, answers.subList(dayStart, answers.size()), animal));
+            questionText(scene, answered, firstText, answers.subList(dayStart, answers.size()), animal));
       }
     }
     request.getRequestDispatcher("/WEB-INF/jsp/experience/Question.jsp").forward(request, response);
   }
 
-  private String submit(HttpServletRequest request, boolean dayComplete, List<String> options, long now) {
+  synchronized List<String> reportAnswers() {
+    return new ArrayList<>(answers);
+  }
+
+  synchronized int totalDays() {
+    return totalDays;
+  }
+
+  synchronized long completedAt() {
+    return completedAt;
+  }
+
+  private String questionText(PlayDay scene, int answered, boolean firstText, List<String> dayAnswers,
+      PreviewAnimal animal) {
+    if (day == 2 && answered == 0) {
+      String outing = setup.get("absenceRange");
+      String time = "under2".equals(outing) ? "2시간 미만" : "over5".equals(outing) ? "5시간 이상" : "2~5시간";
+      return "오늘은 네가 " + time + " 동안 집을 비운대. 내 평소 돌봄을 어떻게 챙겨줄래?";
+    }
+    if (day == 1 && answered == 2 && "true".equals(setup.get("hasExistingPet"))) {
+      return "집에는 " + setup.get("existingPetType") + "도 살고 있대. 우리가 처음 만날 때 어떻게 도와줄래?";
+    }
+    if (day == 1 && answered == 2 && "false".equals(setup.get("hasExistingPet"))) {
+      return "나는 처음 만나는 친구는 없지만 새 집이 낯설어. 편안하게 적응하도록 뭘 해줄래?";
+    }
+    if (day == 3 && answered == 3) {
+      return "월 돌봄 예산 " + setup.getOrDefault("monthlyBudget", "0") + "원 안에서 입양 전에 무엇을 알아볼래?";
+    }
+    return scene.prompt(answered, firstText, dayAnswers, animal);
+  }
+
+  private String submit(HttpServletRequest request, boolean dayComplete, List<String> options, PreviewAnimal animal,
+      long now) {
     String action = request.getParameter("action");
     if (generation != null) {
       if ("retry".equals(action) && failGeneration && now >= readyAt)
@@ -149,12 +202,17 @@ public class PlayPreview implements Serializable {
     if ("nextDay".equals(action) && dayComplete && day < totalDays) {
       day++;
       schedule(Generation.QUESTION, simulateFailure, now);
+    } else if ("extend".equals(action) && dayComplete && day == 3 && totalDays == 3) {
+      totalDays = 7;
+      completedAt = 0L;
+      day++;
+      schedule(Generation.QUESTION, simulateFailure, now);
     } else if ("restart".equals(action) && dayComplete) {
       answers.clear();
       firstQuestionText = false;
       day = 1;
       runId = UUID.randomUUID().toString();
-    } else if ("changeDuration".equals(action) && answers.isEmpty()) {
+    } else if ("changeDuration".equals(action) && answers.isEmpty() && animal.isSeasonalCareAvailable()) {
       totalDays = totalDays == 3 ? 7 : 3;
       runId = UUID.randomUUID().toString();
     } else if (action == null && !dayComplete) {
@@ -175,6 +233,8 @@ public class PlayPreview implements Serializable {
 
   private void finishGenerationIfReady(long now) {
     if (generation != null && now >= readyAt && !failGeneration) {
+      if (generation == Generation.REPORT)
+        completedAt = now;
       generation = null;
     }
   }

@@ -14,17 +14,21 @@
  *    limitations under the License.
  */
 package org.mybatis.jpetstore.ai;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.dto.*;
 import org.mybatis.jpetstore.service.CareMaterialCatalog;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 class OpenAiQuestionClientTest {
   @Test void selectsOnlyApplicableReviewedMaterials() {
@@ -35,12 +39,16 @@ class OpenAiQuestionClientTest {
     assertTrue(catalog.forProduct("RP-SN-01","REPTILES").isEmpty());
     assertEquals("GENERAL",catalog.forProduct("AV-CB-01","BIRDS").get(0).getSeason());
   }
-  @Test void sendsSeparatedPromptAndAcceptsStrictQuestion() throws Exception {
-    run("{\"questionText\":\"무엇을 준비할까요?\",\"answerType\":\"choice\",\"options\":[\"공간\",\"시간\",\"자료\"]}",false);
+
+  @Test
+  void sendsSeparatedPromptAndAcceptsStrictQuestion() throws Exception {
+    run("{\"questionText\":\"무엇을 준비할까요?\",\"answerType\":\"choice\",\"options\":[\"공간\",\"시간\",\"자료\"]}", false);
   }
-  @Test void rejectsExtraFieldsOrWrongQuestionType() throws Exception {
-    run("{\"questionText\":\"질문\",\"answerType\":\"choice\",\"options\":[\"a\",\"b\",\"c\"],\"secret\":1}",true);
-    run("{\"questionText\":\"질문\",\"answerType\":\"text\",\"options\":[]}",true);
+
+  @Test
+  void rejectsExtraFieldsOrWrongQuestionType() throws Exception {
+    run("{\"questionText\":\"질문\",\"answerType\":\"choice\",\"options\":[\"a\",\"b\",\"c\"],\"secret\":1}", true);
+    run("{\"questionText\":\"질문\",\"answerType\":\"text\",\"options\":[]}", true);
   }
   private void run(String body,boolean invalid) throws Exception {
     run(body,invalid,1,1);
@@ -78,9 +86,9 @@ class OpenAiQuestionClientTest {
     assertEquals(number==1?3:0,schema.at("/options/minItems").asInt());
     assertEquals(number==1?3:0,schema.at("/options/maxItems").asInt());
     assertTrue(mapper.readTree(sent.toByteArray()).at("/text/format/strict").asBoolean());
-    assertFalse(new String(sent.toByteArray(),StandardCharsets.UTF_8).contains("offline-key"));
+    assertFalse(new String(sent.toByteArray(), StandardCharsets.UTF_8).contains("offline-key"));
     input.setCareMaterials(Collections.emptyList());
-    assertThrows(IllegalArgumentException.class,()->client.generateQuestion(input));
-    verify(connection,times(1)).getOutputStream();
+    assertThrows(IllegalArgumentException.class, () -> client.generateQuestion(input));
+    verify(connection, times(1)).getOutputStream();
   }
 }

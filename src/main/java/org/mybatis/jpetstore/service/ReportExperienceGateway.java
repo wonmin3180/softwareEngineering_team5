@@ -18,8 +18,8 @@ package org.mybatis.jpetstore.service;
 import java.util.Set;
 
 /**
- * Backend 1 adapter contract. All methods use the same datasource and transaction
- * as ReportMapper. Implementations must not start REQUIRES_NEW transactions.
+ * Backend 1 adapter contract. All methods use the same datasource and transaction as ReportMapper. Implementations must
+ * not start REQUIRES_NEW transactions.
  */
 public interface ReportExperienceGateway {
 
@@ -27,9 +27,8 @@ public interface ReportExperienceGateway {
   void lockOwnedExperience(Long experienceId, String userId);
 
   /**
-   * Under the row lock, verify a report-generatable state and all 12/28 distinct
-   * answered positions. Return question IDs loaded from this experience's DB answers.
-   * Never accept a client-supplied evidence whitelist.
+   * Under the row lock, verify a report-generatable state and all 12/28 distinct answered positions. Return question
+   * IDs loaded from this experience's DB answers. Never accept a client-supplied evidence whitelist.
    */
   Set<Long> requireCompleteAnswerIds(Long experienceId, String userId);
 

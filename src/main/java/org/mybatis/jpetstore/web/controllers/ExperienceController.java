@@ -63,7 +63,8 @@ public class ExperienceController {
   private final ObjectMapper objectMapper = new ObjectMapper();
 
   public ExperienceController(ExperienceService experienceService, ExperienceMapper experienceMapper,
-      CatalogService catalogService, org.mybatis.jpetstore.mapper.ReportMapper reportMapper, org.mybatis.jpetstore.service.ExperienceQuestionWorkflow questions) {
+      CatalogService catalogService, org.mybatis.jpetstore.mapper.ReportMapper reportMapper,
+      org.mybatis.jpetstore.service.ExperienceQuestionWorkflow questions) {
     this.questions = questions;
     this.reportMapper = reportMapper;
     this.experienceService = experienceService;
@@ -118,8 +119,10 @@ public class ExperienceController {
       long experienceId = experienceService.start(accountSession.getAccount().getUsername(), item.getItemId(),
           monthlyBudget, absenceRange, hasExistingPet, existingPetType, petName);
 
-      try { questions.generateIfPending(experienceId, accountSession.getAccount().getUsername(), true); }
-      catch (IllegalStateException failure) { /* Redirect to persisted failure state for retry. */ }
+      try {
+        questions.generateIfPending(experienceId, accountSession.getAccount().getUsername(), true);
+      } catch (IllegalStateException failure) {
+        /* Redirect to persisted failure state for retry. */ }
       // 생성 결과 상태를 조회 화면에서 표시한다.
       return "redirect:/experience/" + experienceId;
 
@@ -247,8 +250,8 @@ public class ExperienceController {
         break;
 
       case "COMPLETED":
-        org.mybatis.jpetstore.domain.ExperienceReport report =
-            reportMapper.findByExperienceIdAndUserId(experienceId, accountSession.getAccount().getUsername());
+        org.mybatis.jpetstore.domain.ExperienceReport report = reportMapper.findByExperienceIdAndUserId(experienceId,
+            accountSession.getAccount().getUsername());
         if (report != null) {
           model.addAttribute("reportUrl", request.getContextPath() + "/reports/" + report.getReportId());
         }

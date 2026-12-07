@@ -37,7 +37,13 @@
                 <td>${item.product.productId}</td>
                 <td>${item.attribute1} ${item.attribute2} ${item.attribute3} ${item.attribute4} ${item.attribute5} ${product.name}</td>
                 <td><fmt:formatNumber value="${item.listPrice}" pattern="$#,##0.00" /></td>
-                <td><a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">Add to Cart</a></td>
+                <td>
+                    <a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">Add to Cart</a>
+                    <c:url var="experienceUrl" value="/experience/setup">
+                        <c:param name="itemId" value="${item.itemId}"/>
+                    </c:url>
+                    <a class="Button" href="${experienceUrl}">&#52404;&#54744;&#54616;&#44592;</a>
+                </td>
             </tr>
         </c:forEach>
         <tr>

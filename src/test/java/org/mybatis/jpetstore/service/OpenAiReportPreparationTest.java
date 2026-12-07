@@ -72,16 +72,15 @@ class OpenAiReportPreparationTest {
         "REPORT_OPENAI_REQUEST_TIMEOUT_MS", "REPORT_OPENAI_MAX_OUTPUT_TOKENS", "REPORT_OPENAI_REASONING_EFFORT")) {
       Map<String, String> env = environment();
       env.put(key, "secret-invalid-value");
-      Exception error = assertThrows(IllegalArgumentException.class,
-          () -> OpenAiReportConfig.fromEnvironment(env));
+      Exception error = assertThrows(IllegalArgumentException.class, () -> OpenAiReportConfig.fromEnvironment(env));
       assertFalse(error.getMessage().contains("secret-invalid-value"));
     }
   }
 
   @Test
   void rejectsNonPositiveOverflowAndInconsistentTimeouts() {
-    for (String key : Arrays.asList("REPORT_OPENAI_CONNECT_TIMEOUT_MS",
-        "REPORT_OPENAI_REQUEST_TIMEOUT_MS", "REPORT_OPENAI_MAX_OUTPUT_TOKENS")) {
+    for (String key : Arrays.asList("REPORT_OPENAI_CONNECT_TIMEOUT_MS", "REPORT_OPENAI_REQUEST_TIMEOUT_MS",
+        "REPORT_OPENAI_MAX_OUTPUT_TOKENS")) {
       for (String value : Arrays.asList("0", "-1", "2147483648", "")) {
         Map<String, String> env = environment();
         env.put(key, value);
@@ -115,7 +114,8 @@ class OpenAiReportPreparationTest {
 
   @Test
   void omitsOptionalReasoningRatherThanAssumingModelSupport() {
-    ObjectNode request = builder.build(OpenAiReportConfig.fromEnvironment(environment()), ReportTestFixtures.context(3));
+    ObjectNode request = builder.build(OpenAiReportConfig.fromEnvironment(environment()),
+        ReportTestFixtures.context(3));
     assertFalse(request.has("reasoning"));
   }
 

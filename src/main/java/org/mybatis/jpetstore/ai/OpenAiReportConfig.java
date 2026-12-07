@@ -73,13 +73,36 @@ public final class OpenAiReportConfig {
     throw new IllegalArgumentException(name + " must be a positive integer");
   }
 
-  public boolean isEnabled() { return enabled; }
-  public String getModel() { return model; }
-  public String getReasoningEffort() { return reasoningEffort; }
-  public int getConnectTimeoutMillis() { return connectTimeoutMillis; }
-  public int getRequestTimeoutMillis() { return requestTimeoutMillis; }
-  public int getMaxOutputTokens() { return maxOutputTokens; }
-  public int getMaxRetries() { return 0; }
+  public boolean isEnabled() {
+    return enabled;
+  }
+
+  public String getModel() {
+    return model;
+  }
+
+  public String getReasoningEffort() {
+    return reasoningEffort;
+  }
+
+  public int getConnectTimeoutMillis() {
+    return connectTimeoutMillis;
+  }
+
+  public int getRequestTimeoutMillis() {
+    return requestTimeoutMillis;
+  }
+
+  public int getMaxOutputTokens() {
+    return maxOutputTokens;
+  }
+
+  public int getMaxRetries() {
+    return 0;
+  }
+
   // Package-private: never serialize config or log this header.
-  String authorizationHeader() { return "Bearer " + apiKey; }
+  String authorizationHeader() {
+    return "Bearer " + apiKey;
+  }
 }

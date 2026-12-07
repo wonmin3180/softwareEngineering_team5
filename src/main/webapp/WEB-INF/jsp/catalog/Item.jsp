@@ -47,6 +47,17 @@
         <tr>
             <td><a class="Button" href="${pageContext.request.contextPath}/cart/addItem?workingItemId=${item.itemId}">Add to Cart</a></td>
         </tr>
+        <c:url var="experienceUrl" value="/experience/setup">
+            <c:param name="itemId" value="${item.itemId}"/>
+        </c:url>
+
+        <tr>
+            <td>
+                <a class="Button" href="<c:out value='${experienceUrl}'/>">
+                    나랑 살아볼래?
+                </a>
+            </td>
+        </tr>
     </table>
 
 </div>

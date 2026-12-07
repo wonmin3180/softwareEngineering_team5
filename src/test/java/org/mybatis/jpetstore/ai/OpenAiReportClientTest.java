@@ -18,20 +18,20 @@ package org.mybatis.jpetstore.ai;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mybatis.jpetstore.dto.PreviousTurn;
@@ -99,7 +99,8 @@ class OpenAiReportClientTest {
   }
 
   private void fails(ReportGenerationException.Code code) {
-    ReportGenerationException error = assertThrows(ReportGenerationException.class, () -> client().generateReport(context));
+    ReportGenerationException error = assertThrows(ReportGenerationException.class,
+        () -> client().generateReport(context));
     assertEquals(code, error.getCode());
     assertNull(error.getCause());
     assertFalse(error.getMessage().contains("offline-secret"));
@@ -140,7 +141,7 @@ class OpenAiReportClientTest {
 
   @Test
   void httpFailuresAndRedirectsAreNotRetriedOrParsed() throws Exception {
-    for (int status : new int[] {301, 401, 429, 500, 503}) {
+    for (int status : new int[] { 301, 401, 429, 500, 503 }) {
       when(connection.getResponseCode()).thenReturn(status);
       fails(ReportGenerationException.Code.AI_UNAVAILABLE);
     }
@@ -170,8 +171,7 @@ class OpenAiReportClientTest {
         stopped.countDown();
       }
     });
-    assertTimeoutPreemptively(java.time.Duration.ofSeconds(3),
-        () -> fails(ReportGenerationException.Code.AI_TIMEOUT));
+    assertTimeoutPreemptively(java.time.Duration.ofSeconds(3), () -> fails(ReportGenerationException.Code.AI_TIMEOUT));
     assertTrue(stopped.await(2, TimeUnit.SECONDS));
     verify(factory, times(1)).open();
   }
@@ -193,14 +193,10 @@ class OpenAiReportClientTest {
 
   @Test
   void rejectsRefusalIncompleteMissingAndMalformedEnvelopes() throws Exception {
-    for (String body : new String[] {
-        "", "null", "{}", envelope(valid) + "{}",
+    for (String body : new String[] { "", "null", "{}", envelope(valid) + "{}",
         envelope(valid).replace("\"status\":\"completed\"", "\"status\":\"incomplete\""),
-        envelope(valid).replace("output_text", "refusal"),
-        envelope(valid).replace("\"assistant\"", "\"user\""),
-        "{\"status\":\"completed\",\"output\":[]}",
-        envelope(valid).replace("\"error\":null", "\"error\":{}")
-    }) {
+        envelope(valid).replace("output_text", "refusal"), envelope(valid).replace("\"assistant\"", "\"user\""),
+        "{\"status\":\"completed\",\"output\":[]}", envelope(valid).replace("\"error\":null", "\"error\":{}") }) {
       respond(body);
       fails(ReportGenerationException.Code.AI_INVALID_RESPONSE);
     }
@@ -208,21 +204,12 @@ class OpenAiReportClientTest {
 
   @Test
   void rejectsInvalidSchemaAndEvidenceInsteadOfCoercingTypes() throws Exception {
-    for (String body : new String[] {
-        valid + "{}",
-        valid.replace("\"checkQuestion\":null,", ""),
-        valid.replace("\"description\":", "\"extra\":1,\"description\":"),
-        valid.replace("[101]", "[999]"),
-        valid.replace("[101]", "[101,101]"),
-        valid.replace("[101]", "[\"101\"]"),
-        valid.replace("[101]", "[101.0]"),
-        valid.replace("[101]", "[9223372036854775808]"),
-        valid.replace("[101]", "[]"),
-        valid.replace("준비했습니다", " "),
+    for (String body : new String[] { valid + "{}", valid.replace("\"checkQuestion\":null,", ""),
+        valid.replace("\"description\":", "\"extra\":1,\"description\":"), valid.replace("[101]", "[999]"),
+        valid.replace("[101]", "[101,101]"), valid.replace("[101]", "[\"101\"]"), valid.replace("[101]", "[101.0]"),
+        valid.replace("[101]", "[9223372036854775808]"), valid.replace("[101]", "[]"), valid.replace("준비했습니다", " "),
         valid.replace("\"preparedPoints\":", "\"preparedPoints\":[],\"preparedPoints\":"),
-        "{\"preparedPoints\":[],\"improvementPoints\":[]}",
-        "{\"preparedPoints\":null,\"improvementPoints\":[]}"
-    }) {
+        "{\"preparedPoints\":[],\"improvementPoints\":[]}", "{\"preparedPoints\":null,\"improvementPoints\":[]}" }) {
       respond(envelope(body));
       fails(ReportGenerationException.Code.AI_INVALID_RESPONSE);
     }
@@ -230,7 +217,8 @@ class OpenAiReportClientTest {
 
   @Test
   void rejectsOversizeResponse() throws Exception {
-    when(connection.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[OpenAiReportClient.MAX_RESPONSE_BYTES + 1]));
+    when(connection.getInputStream())
+        .thenReturn(new ByteArrayInputStream(new byte[OpenAiReportClient.MAX_RESPONSE_BYTES + 1]));
     fails(ReportGenerationException.Code.AI_INVALID_RESPONSE);
   }
 
@@ -240,8 +228,8 @@ class OpenAiReportClientTest {
     ((com.fasterxml.jackson.databind.node.ArrayNode) root.path("output")).addObject().put("type", "reasoning");
     respond(root.toString());
     assertEquals(1, client().generateReport(context).getPreparedPoints().size());
-    ((com.fasterxml.jackson.databind.node.ArrayNode) root.at("/output/0/content"))
-        .addObject().put("type", "output_text").put("text", valid);
+    ((com.fasterxml.jackson.databind.node.ArrayNode) root.at("/output/0/content")).addObject()
+        .put("type", "output_text").put("text", valid);
     respond(root.toString());
     fails(ReportGenerationException.Code.AI_INVALID_RESPONSE);
   }

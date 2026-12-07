@@ -51,9 +51,8 @@ class ReportServiceTest {
   @BeforeEach
   void setUp() throws Exception {
     ready = true;
-    database = new EmbeddedDatabaseBuilder().generateUniqueName(true)
-        .setType(EmbeddedDatabaseType.HSQL).setScriptEncoding("UTF-8")
-        .addScript("database/report-test-experience.sql")
+    database = new EmbeddedDatabaseBuilder().generateUniqueName(true).setType(EmbeddedDatabaseType.HSQL)
+        .setScriptEncoding("UTF-8").addScript("database/report-test-experience.sql")
         .addScript("database/experience-report-schema.sql").build();
     jdbc = new JdbcTemplate(database);
     jdbc.execute("ALTER TABLE experience ADD COLUMN status VARCHAR(30) DEFAULT 'REPORT_PENDING' NOT NULL");
@@ -67,8 +66,9 @@ class ReportServiceTest {
     // Test adapter only. Backend 1 must validate real positions and answers.
     ReportExperienceGateway gateway = new ReportExperienceGateway() {
       public void lockOwnedExperience(Long id, String user) {
-        if (jdbc.queryForList("SELECT experience_id FROM experience "
-            + "WHERE experience_id = ? AND user_id = ? FOR UPDATE", id, user).isEmpty()) {
+        if (jdbc.queryForList(
+            "SELECT experience_id FROM experience " + "WHERE experience_id = ? AND user_id = ? FOR UPDATE", id, user)
+            .isEmpty()) {
           throw new IllegalArgumentException("체험을 찾을 수 없습니다.");
         }
       }
@@ -105,8 +105,7 @@ class ReportServiceTest {
     assertEquals("COMPLETED", status());
     GeneratedReport content = service.getReportContent(saved.getReportId(), "owner");
     assertEquals("공간 준비 계획", content.getPreparedPoints().get(0).getDescription());
-    assertEquals(Collections.singletonList(101L),
-        content.getPreparedPoints().get(0).getEvidenceQuestionIds());
+    assertEquals(Collections.singletonList(101L), content.getPreparedPoints().get(0).getEvidenceQuestionIds());
   }
 
   @Test
@@ -121,16 +120,14 @@ class ReportServiceTest {
   @Test
   void completionFailureRollsBackInsertAndStatus() {
     failCompletion = true;
-    assertThrows(IllegalStateException.class,
-        () -> service.saveGeneratedReport(request("owner"), generated(101L)));
+    assertThrows(IllegalStateException.class, () -> service.saveGeneratedReport(request("owner"), generated(101L)));
     assertEquals(0, count());
     assertEquals("REPORT_PENDING", status());
   }
 
   @Test
   void rejectsForeignEvidenceBeforeSaving() {
-    assertThrows(IllegalStateException.class,
-        () -> service.saveGeneratedReport(request("owner"), generated(999L)));
+    assertThrows(IllegalStateException.class, () -> service.saveGeneratedReport(request("owner"), generated(999L)));
     assertEquals(0, count());
     assertEquals("REPORT_PENDING", status());
   }
@@ -138,15 +135,13 @@ class ReportServiceTest {
   @Test
   void rejectsIncompleteExperience() {
     ready = false;
-    assertThrows(IllegalStateException.class,
-        () -> service.saveGeneratedReport(request("owner"), generated(101L)));
+    assertThrows(IllegalStateException.class, () -> service.saveGeneratedReport(request("owner"), generated(101L)));
     assertEquals(0, count());
   }
 
   @Test
   void rejectsAnotherOwnerAndHidesTheirReport() {
-    assertThrows(IllegalArgumentException.class,
-        () -> service.saveGeneratedReport(request("other"), generated(101L)));
+    assertThrows(IllegalArgumentException.class, () -> service.saveGeneratedReport(request("other"), generated(101L)));
     ExperienceReport saved = service.saveGeneratedReport(request("owner"), generated(101L));
     assertNull(service.getReport(saved.getReportId(), "other"));
     assertNull(service.getReportContent(saved.getReportId(), "other"));
@@ -156,8 +151,7 @@ class ReportServiceTest {
 
   @Test
   void rejectsMissingLogin() {
-    assertThrows(IllegalArgumentException.class,
-        () -> service.saveGeneratedReport(request(" "), generated(101L)));
+    assertThrows(IllegalArgumentException.class, () -> service.saveGeneratedReport(request(" "), generated(101L)));
     assertThrows(IllegalArgumentException.class, () -> service.listReports(null));
     assertEquals(0, count());
   }
@@ -167,8 +161,8 @@ class ReportServiceTest {
     java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
     org.mybatis.jpetstore.ai.ReportAiClient ai = context -> {
       calls.incrementAndGet();
-      assertFalse(org.springframework.transaction.support.TransactionSynchronizationManager
-          .isActualTransactionActive());
+      assertFalse(
+          org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive());
       return new org.mybatis.jpetstore.ai.StubReportAiClient().generateReport(context);
     };
     ReportGenerationService generation = new ReportGenerationService(reportMapper,
@@ -179,29 +173,27 @@ class ReportServiceTest {
     assertEquals(1, calls.get());
     assertEquals(1, count());
     assertEquals("COMPLETED", status());
-    assertEquals(Collections.singletonList(112L), service.getReportContent(first.getReportId(), "owner")
-        .getImprovementPoints().get(0).getEvidenceQuestionIds());
+    assertEquals(Collections.singletonList(112L),
+        service.getReportContent(first.getReportId(), "owner").getImprovementPoints().get(0).getEvidenceQuestionIds());
   }
 
   @Test
   void generationTimeoutLeavesDatabaseUntouchedAndCanRetry() {
     ReportGenerationService failing = new ReportGenerationService(reportMapper,
         (id, user) -> ReportTestFixtures.context(3),
-        new org.mybatis.jpetstore.ai.StubReportAiClient(
-            org.mybatis.jpetstore.ai.StubReportAiClient.Mode.TIMEOUT), service);
+        new org.mybatis.jpetstore.ai.StubReportAiClient(org.mybatis.jpetstore.ai.StubReportAiClient.Mode.TIMEOUT),
+        service);
     assertThrows(org.mybatis.jpetstore.ai.ReportGenerationException.class,
         () -> failing.generateAndSaveReport(request("owner")));
     assertEquals(0, count());
     assertEquals("REPORT_PENDING", status());
 
     ReportGenerationService retry = new ReportGenerationService(reportMapper,
-        (id, user) -> ReportTestFixtures.context(3),
-        new org.mybatis.jpetstore.ai.StubReportAiClient(), service);
+        (id, user) -> ReportTestFixtures.context(3), new org.mybatis.jpetstore.ai.StubReportAiClient(), service);
     assertNotNull(retry.generateAndSaveReport(request("owner")).getReportId());
     assertEquals(1, count());
     assertEquals("COMPLETED", status());
   }
-
 
   @Test
   void simultaneousSavesReturnOneReport() throws Exception {

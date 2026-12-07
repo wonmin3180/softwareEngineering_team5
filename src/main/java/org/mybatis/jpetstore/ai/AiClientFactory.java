@@ -14,21 +14,27 @@
  *    limitations under the License.
  */
 package org.mybatis.jpetstore.ai;
+
 public final class AiClientFactory {
-  private AiClientFactory() { }
+  private AiClientFactory() {
+  }
+
   public static ReportAiClient report() {
-    if (!"true".equals(System.getenv("REPORT_OPENAI_ENABLED"))) return new StubReportAiClient();
-        OpenAiReportClient live=new OpenAiReportClient(OpenAiReportConfig.fromEnvironment(System.getenv()));
+    if (!"true".equals(System.getenv("REPORT_OPENAI_ENABLED")))
+      return new StubReportAiClient();
+    OpenAiReportClient live = new OpenAiReportClient(OpenAiReportConfig.fromEnvironment(System.getenv()));
     return context -> {
-      if(context.getCareMaterials().isEmpty()) throw new IllegalArgumentException("검증된 돌봄 자료가 없습니다.");
+      if (context.getCareMaterials().isEmpty())
+        throw new IllegalArgumentException("검증된 돌봄 자료가 없습니다.");
       return live.generateReport(context);
     };
   }
+
   public static AiClient question() {
-    if (!"true".equals(System.getenv("QUESTION_OPENAI_ENABLED"))) return new StubAiClient();
-    java.util.Map<String,String> env = new java.util.HashMap<>(System.getenv());
-    env.put("REPORT_OPENAI_ENABLED","true");
+    if (!"true".equals(System.getenv("QUESTION_OPENAI_ENABLED")))
+      return new StubAiClient();
+    java.util.Map<String, String> env = new java.util.HashMap<>(System.getenv());
+    env.put("REPORT_OPENAI_ENABLED", "true");
     return new OpenAiQuestionClient(OpenAiReportConfig.fromEnvironment(env));
   }
 }
-

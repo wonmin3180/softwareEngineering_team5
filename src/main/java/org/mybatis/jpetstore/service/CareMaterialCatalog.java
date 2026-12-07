@@ -14,12 +14,15 @@
  *    limitations under the License.
  */
 package org.mybatis.jpetstore.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.mybatis.jpetstore.dto.CareMaterial;
 
 /** Reviewed, versioned local summaries. Does not fetch arbitrary URLs at runtime. */
@@ -27,15 +30,21 @@ public final class CareMaterialCatalog {
   public List<CareMaterial> forProduct(String productId, String category) {
     List<CareMaterial> result = new ArrayList<>();
     try (InputStream input = getClass().getResourceAsStream("/ai/care-materials.json")) {
-      if (input == null) throw new IllegalStateException("Missing care material catalog");
+      if (input == null)
+        throw new IllegalStateException("Missing care material catalog");
       for (JsonNode row : new ObjectMapper().readTree(input)) {
         String species = row.path("speciesKey").asText();
-        if (!species.equals(productId) && !species.equals(category)) continue;
+        if (!species.equals(productId) && !species.equals(category))
+          continue;
         CareMaterial m = new CareMaterial();
-        m.setMaterialId(row.path("materialId").asText()); m.setSpeciesKey(species);
-        m.setTopic(row.path("topic").asText()); m.setSeason(row.path("season").asText());
-        m.setContent(row.path("content").asText()); m.setOrganization(row.path("organization").asText());
-        m.setDocumentTitle(row.path("documentTitle").asText()); m.setUrl(row.path("url").asText());
+        m.setMaterialId(row.path("materialId").asText());
+        m.setSpeciesKey(species);
+        m.setTopic(row.path("topic").asText());
+        m.setSeason(row.path("season").asText());
+        m.setContent(row.path("content").asText());
+        m.setOrganization(row.path("organization").asText());
+        m.setDocumentTitle(row.path("documentTitle").asText());
+        m.setUrl(row.path("url").asText());
         m.setCheckedAt(LocalDate.parse(row.path("checkedAt").asText()));
         result.add(m);
       }

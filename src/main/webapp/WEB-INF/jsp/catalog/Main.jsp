@@ -15,19 +15,23 @@
        limitations under the License.
 
 --%>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
-
-<div id="Welcome">
-    <div id="WelcomeContent">
-        <c:if test="${sessionScope.accountBean != null }">
-            <c:if test="${sessionScope.accountBean.authenticated}">
-                Welcome ${sessionScope.accountBean.account.firstName}!
-            </c:if>
-        </c:if>
-    </div>
-</div>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/experience-entry.css" />
 
 <div id="Main">
+    <c:if test="${sessionScope.accountBean == null || !sessionScope.accountBean.authenticated}">
+        <dialog class="experience-welcome" id="experience-welcome" aria-labelledby="experience-welcome-title">
+            <div class="experience-welcome-card">
+                <button type="button" class="experience-welcome-close" aria-label="닫기">×</button>
+                <h2 id="experience-welcome-title">나랑 살아볼래?</h2>
+                <p>로그인하고 관심 동물과 함께 사는 생활을 체험해 보세요.</p>
+                <a class="experience-entry-button" data-welcome-continue href="${pageContext.request.contextPath}/account">로그인하고 체험하기</a>
+                <label class="experience-dismiss"><input type="checkbox" id="experience-dismiss-today"> 오늘 다시 보지 않기</label>
+            </div>
+        </dialog>
+        <script src="${pageContext.request.contextPath}/js/experience-welcome.js" defer></script>
+    </c:if>
     <div id="Sidebar">
         <div id="SidebarContent">
             <a href="${pageContext.request.contextPath}/catalog/viewCategory?categoryId=FISH"><img src="${pageContext.request.contextPath}/images/fish_icon.gif" /></a> <br />

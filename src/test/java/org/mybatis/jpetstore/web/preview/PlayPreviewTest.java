@@ -136,6 +136,40 @@ class PlayPreviewTest {
   }
 
   @Test
+  void extendingCompletedThreeDayExperienceKeepsAllAnswersInSevenDayReport() throws Exception {
+    for (int day = 1; day <= 3; day++) {
+      answerWholeDay();
+      if (day < 3)
+        post(currentId(), "action", "nextDay");
+    }
+
+    MockHttpServletRequest threeDayReport = view();
+    assertThat(threeDayReport.getAttribute("savedCount")).isEqualTo(12);
+    post((String) threeDayReport.getAttribute("questionId"), "action", "extend");
+
+    for (int day = 4; day <= 7; day++) {
+      MockHttpServletRequest firstQuestion = view();
+      assertThat(firstQuestion.getAttribute("currentDay")).isEqualTo(day);
+      answerWholeDay();
+      if (day < 7)
+        post(currentId(), "action", "nextDay");
+    }
+
+    assertThat(preview.totalDays()).isEqualTo(7);
+    assertThat(preview.reportAnswers()).hasSize(28);
+    assertThat(view().getAttribute("savedCount")).isEqualTo(28);
+  }
+
+  private void answerWholeDay() throws Exception {
+    for (int number = 1; number <= 4; number++) {
+      MockHttpServletRequest question = view();
+      List<?> options = (List<?>) question.getAttribute("options");
+      post((String) question.getAttribute("questionId"), "answer",
+          options.isEmpty() ? "미리 준비할게" : options.get(0).toString());
+    }
+  }
+
+  @Test
   void generationFailureAndDuplicateRetryPreserveSubmittedAnswers() throws Exception {
     for (int step = 1; step <= 12; step++) {
       MockHttpServletRequest question = view();

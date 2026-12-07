@@ -30,8 +30,8 @@ import org.mybatis.jpetstore.validator.ReportContextValidator;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Server-side generation entry point. No @Service until Backend 1 adapters exist.
- * Call AFTER the answer-save transaction commits, including on retries.
+ * Server-side generation entry point. No @Service until Backend 1 adapters exist. Call AFTER the answer-save
+ * transaction commits, including on retries.
  */
 public class ReportGenerationService {
   private final ReportMapper mapper;
@@ -41,8 +41,8 @@ public class ReportGenerationService {
   private final ReportContextValidator contextValidator = new ReportContextValidator();
   private final AiReportValidator reportValidator = new AiReportValidator();
 
-  public ReportGenerationService(ReportMapper mapper, ReportContextProvider contextProvider,
-      ReportAiClient aiClient, ReportService reportService) {
+  public ReportGenerationService(ReportMapper mapper, ReportContextProvider contextProvider, ReportAiClient aiClient,
+      ReportService reportService) {
     this.mapper = Objects.requireNonNull(mapper);
     this.contextProvider = Objects.requireNonNull(contextProvider);
     this.aiClient = Objects.requireNonNull(aiClient);
@@ -62,14 +62,14 @@ public class ReportGenerationService {
     saveRequest.setExperienceId(request.getExperienceId());
     saveRequest.setLoginUserId(request.getLoginUserId());
 
-    ExperienceReport existing = mapper.findByExperienceIdAndUserId(
-        saveRequest.getExperienceId(), saveRequest.getLoginUserId());
+    ExperienceReport existing = mapper.findByExperienceIdAndUserId(saveRequest.getExperienceId(),
+        saveRequest.getLoginUserId());
     if (existing != null) {
       return existing;
     }
 
-    ReportGenerationContext context = contextProvider.loadOwnedContext(
-        saveRequest.getExperienceId(), saveRequest.getLoginUserId());
+    ReportGenerationContext context = contextProvider.loadOwnedContext(saveRequest.getExperienceId(),
+        saveRequest.getLoginUserId());
     Set<Long> answerIds = contextValidator.validate(context, saveRequest.getExperienceId());
     GeneratedReport report;
     try {
@@ -77,8 +77,7 @@ public class ReportGenerationService {
     } catch (ReportGenerationException e) {
       throw e;
     } catch (RuntimeException e) {
-      throw new ReportGenerationException(ReportGenerationException.Code.AI_UNAVAILABLE,
-          "리포트 생성 호출에 실패했습니다.", e);
+      throw new ReportGenerationException(ReportGenerationException.Code.AI_UNAVAILABLE, "리포트 생성 호출에 실패했습니다.", e);
     }
     try {
       reportValidator.validate(report, answerIds);

@@ -19,7 +19,10 @@ package org.mybatis.jpetstore.ai;
 public class ReportGenerationException extends RuntimeException {
   private static final long serialVersionUID = 1L;
 
-  public enum Code { AI_TIMEOUT, AI_UNAVAILABLE, AI_INVALID_RESPONSE }
+  public enum Code {
+    AI_TIMEOUT, AI_UNAVAILABLE, AI_INVALID_RESPONSE
+  }
+
   private final Code code;
 
   public ReportGenerationException(Code code, String message) {
@@ -32,5 +35,7 @@ public class ReportGenerationException extends RuntimeException {
     this.code = java.util.Objects.requireNonNull(code);
   }
 
-  public Code getCode() { return code; }
+  public Code getCode() {
+    return code;
+  }
 }

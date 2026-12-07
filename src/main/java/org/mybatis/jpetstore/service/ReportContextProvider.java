@@ -20,10 +20,9 @@ import org.mybatis.jpetstore.dto.ReportGenerationContext;
 /** Backend 1/data adapter contract; must check ownership before returning any data. */
 public interface ReportContextProvider {
   /**
-   * Load a consistent snapshot of settings and submitted questions/answers.
-   * Verify the current state permits generation; the service checks position coverage.
-   * Populate animal information and reviewed materials from the agreed data source.
-   * Release DB transactions/locks before returning. Submitted answers are immutable.
+   * Load a consistent snapshot of settings and submitted questions/answers. Verify the current state permits
+   * generation; the service checks position coverage. Populate animal information and reviewed materials from the
+   * agreed data source. Release DB transactions/locks before returning. Submitted answers are immutable.
    */
   ReportGenerationContext loadOwnedContext(Long experienceId, String loginUserId);
 }

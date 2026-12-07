@@ -23,7 +23,8 @@ import org.mybatis.jpetstore.dto.ReportGenerationContext;
 import org.mybatis.jpetstore.dto.ReportGenerationRequest;
 
 final class ReportTestFixtures {
-  private ReportTestFixtures() { }
+  private ReportTestFixtures() {
+  }
 
   static ReportGenerationRequest request() {
     ReportGenerationRequest request = new ReportGenerationRequest();
