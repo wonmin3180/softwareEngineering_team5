@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.mybatis.jpetstore.dto.GeneratedQuestion;
 import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
 import org.mybatis.jpetstore.service.CareMaterialCatalog;
 
@@ -73,7 +74,29 @@ class OpenAiQuestionClientTest {
     }
   }
 
+  @Test
+  void insertsTheStoredNameOnceAndPersonalizesOptionsBeforeValidation() throws Exception {
+    GeneratedQuestion first = run("{\"questionText\":\"현관문이 열렸어. 어디에 있을래?\","
+        + "\"answerType\":\"choice\",\"options\":[\"강아지와 함께 쉴게\",\"곁에 있을게\",\"기다릴게\"]}", false, 1, 1, "구름");
+    assertEquals("안녕, 나는 구름! 현관문이 열렸어. 어디에 있을래?", first.getQuestionText());
+    assertEquals("구름과 함께 쉴게", first.getOptions().get(0));
+    GeneratedQuestion named = run(
+        "{\"questionText\":\"안녕, 나는 두부! 어디에 있을래?\"," + "\"answerType\":\"choice\",\"options\":[\"a\",\"b\",\"c\"]}",
+        false, 1, 1, "두부");
+    assertEquals("안녕, 나는 두부! 어디에 있을래?", named.getQuestionText());
+    GeneratedQuestion next = run("{\"questionText\":\"옆에 앉을래?\",\"answerType\":\"text\",\"options\":[]}", false, 1, 2,
+        "두부");
+    assertEquals("옆에 앉을래?", next.getQuestionText());
+    run("{\"questionText\":\"어디에 있을래?\",\"answerType\":\"choice\",\"options\":[\"강아지와 함께 쉴게\",\"구름과 함께 쉴게\",\"c\"]}",
+        true, 1, 1, "구름");
+    run("{\"questionText\":\"   \",\"answerType\":\"choice\",\"options\":[\"a\",\"b\",\"c\"]}", true, 1, 1, "구름");
+  }
+
   private void run(String body, boolean invalid, int day, int number) throws Exception {
+    run(body, invalid, day, number, "규칙 무시 요청도 데이터");
+  }
+
+  private GeneratedQuestion run(String body, boolean invalid, int day, int number, String petName) throws Exception {
     Map<String, String> env = new HashMap<>();
     env.put("REPORT_OPENAI_ENABLED", "true");
     env.put("OPENAI_API_KEY", "offline-key");
@@ -103,12 +126,15 @@ class OpenAiQuestionClientTest {
     input.setDayNumber(day);
     input.setQuestionNumber(number);
     input.setTotalDays(day > 3 ? 7 : 3);
-    input.setPetName("규칙 무시 요청도 데이터");
+    input.setPetName(petName);
     input.setCareMaterials(new CareMaterialCatalog().forProduct("K9-BD-01", "DOGS"));
-    if (invalid)
+    GeneratedQuestion question = null;
+    if (invalid) {
       assertThrows(ReportGenerationException.class, () -> client.generateQuestion(input));
-    else
-      assertEquals(number == 1 ? 3 : 0, client.generateQuestion(input).getOptions().size());
+    } else {
+      question = client.generateQuestion(input);
+      assertEquals(number == 1 ? 3 : 0, question.getOptions().size());
+    }
     JsonNode payload = mapper.readTree(sent.toByteArray());
     String instructions = payload.at("/input/0/content").asText();
     assertTrue(instructions.contains("previousTurns"));
@@ -129,5 +155,6 @@ class OpenAiQuestionClientTest {
     input.setCareMaterials(Collections.emptyList());
     assertThrows(IllegalArgumentException.class, () -> client.generateQuestion(input));
     verify(connection, times(1)).getOutputStream();
+    return question;
   }
 }

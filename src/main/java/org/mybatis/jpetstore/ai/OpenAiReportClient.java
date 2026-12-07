@@ -23,9 +23,11 @@ import java.net.HttpURLConnection;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.mybatis.jpetstore.dto.GeneratedReport;
 import org.mybatis.jpetstore.dto.ReportGenerationContext;
+import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.validator.AiReportValidator;
 import org.mybatis.jpetstore.validator.ReportContextValidator;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -59,7 +61,13 @@ public final class OpenAiReportClient implements ReportAiClient {
     Set<Long> ids = new ReportContextValidator().validate(context, context == null ? null : context.getExperienceId());
     JsonNode report = transport.execute(new OpenAiReportRequestBuilder().build(config, context));
     try {
-      return validate(report, ids);
+      GeneratedReport result = validate(report, ids);
+      PetNameText pet = new PetNameText(context.getPetName(), context.getCategoryId(), context.getHasExistingPet());
+      Stream.concat(result.getPreparedPoints().stream(), result.getImprovementPoints().stream()).forEach(finding -> {
+        finding.setDescription(pet.render(finding.getDescription()));
+        finding.setCheckQuestion(pet.render(finding.getCheckQuestion()));
+      });
+      return result;
     } catch (IOException | IllegalArgumentException | IllegalStateException error) {
       throw failure(ReportGenerationException.Code.AI_INVALID_RESPONSE);
     }

@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mybatis.jpetstore.dto.GeneratedReport;
 import org.mybatis.jpetstore.dto.PreviousTurn;
 import org.mybatis.jpetstore.dto.ReportGenerationContext;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -126,6 +127,37 @@ class OpenAiReportClientTest {
     assertFalse(new String(sent.toByteArray(), StandardCharsets.UTF_8).contains("offline-secret"));
     verify(factory, times(1)).open();
     verify(connection, atLeastOnce()).disconnect();
+  }
+
+  @Test
+  void resolvesPersonalReferencesWithoutSendingTheNameOrChangingEvidence() throws Exception {
+    context.setCategoryId("CATS");
+    context.setPetName("구름");
+    context.setAnimalName("Persian");
+    context.getTurns().get(0).setAnswerText("고양이와 함께 쉬고 싶어");
+    respond(envelope("{\"preparedPoints\":[{\"description\":\"고양이와 함께 쉴 자리를 골랐어요.\","
+        + "\"checkQuestion\":null,\"evidenceQuestionIds\":[101]}],"
+        + "\"improvementPoints\":[{\"description\":\"[[PET_NAME]]의 자리가 좁아요.\","
+        + "\"checkQuestion\":\"[[PET_NAME]]와 함께 쉴 곳은 어디인가요?\",\"evidenceQuestionIds\":[102]}]}"));
+    GeneratedReport report = client().generateReport(context);
+    assertEquals("구름과 함께 쉴 자리를 골랐어요.", report.getPreparedPoints().get(0).getDescription());
+    assertNull(report.getPreparedPoints().get(0).getCheckQuestion());
+    assertEquals("구름의 자리가 좁아요.", report.getImprovementPoints().get(0).getDescription());
+    assertEquals("구름과 함께 쉴 곳은 어디인가요?", report.getImprovementPoints().get(0).getCheckQuestion());
+    assertEquals(Long.valueOf(102), report.getImprovementPoints().get(0).getEvidenceQuestionIds().get(0));
+    assertEquals("고양이와 함께 쉬고 싶어", context.getTurns().get(0).getAnswerText());
+    assertFalse(new String(sent.toByteArray(), StandardCharsets.UTF_8).contains("구름"));
+  }
+
+  @Test
+  void keepsHousematesAndSpeciesInformationSeparateFromTheNamedAnimal() {
+    context.setPetName("두부");
+    context.setCategoryId("CATS");
+    context.setHasExistingPet(true);
+    context.setExistingPetType("고양이");
+    respond(envelope(valid.replace("준비했습니다", "고양이와 함께 살던 집에 [[PET_NAME]]가 왔어요. 고양이의 특성을 고려했어요.")));
+    assertEquals("고양이와 함께 살던 집에 두부가 왔어요. 고양이의 특성을 고려했어요.",
+        client().generateReport(context).getPreparedPoints().get(0).getDescription());
   }
 
   @Test

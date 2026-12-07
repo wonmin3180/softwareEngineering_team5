@@ -30,6 +30,7 @@ import java.util.HashSet;
 
 import org.mybatis.jpetstore.dto.GeneratedQuestion;
 import org.mybatis.jpetstore.dto.QuestionGenerationRequest;
+import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.validator.AiQuestionValidator;
 
 public final class OpenAiQuestionClient implements AiClient {
@@ -93,8 +94,18 @@ public final class OpenAiQuestionClient implements AiClient {
           throw new IllegalStateException();
       }
       GeneratedQuestion question = mapper.treeToValue(result, GeneratedQuestion.class);
+      if (question.getQuestionText().trim().isEmpty() || question.getQuestionText().length() > 2000)
+        throw new IllegalStateException();
+      PetNameText pet = new PetNameText(input.getPetName(), input.getCategoryId(), input.getHasExistingPet());
+      String text = pet.render(question.getQuestionText());
+      if (input.getDayNumber() == 1 && input.getQuestionNumber() == 1 && !text.contains(input.getPetName())) {
+        text = "안녕, 나는 " + input.getPetName() + "! " + text;
+      }
+      question.setQuestionText(text);
+      question.getOptions().replaceAll(pet::render);
       new AiQuestionValidator().validate(question);
       if (question.getQuestionText().length() > 2000
+          || question.getOptions().stream().anyMatch(option -> option.length() > 2000)
           || (input.getQuestionNumber() == 1
               && (!"choice".equals(question.getAnswerType()) || question.getOptions().size() != 3))
           || (input.getQuestionNumber() != 1 && !"text".equals(question.getAnswerType())))

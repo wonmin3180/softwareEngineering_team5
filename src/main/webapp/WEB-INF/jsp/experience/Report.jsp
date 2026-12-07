@@ -25,7 +25,7 @@
     <nav class="topbar"><a href="<c:url value='/reports'/>">← 리포트 보관함</a><span>체험 결과</span></nav>
     <section class="report-card">
         <p class="progress">체험 완료 · 리포트 #<c:out value="${reportId}"/></p>
-        <h1><c:out value="${petName}"/>와 함께한 <c:out value="${duration}"/>일 체험</h1>
+        <h1><c:out value="${withPetName}"/> 함께한 <c:out value="${duration}"/>일 체험</h1>
         <p>총 <strong><c:out value="${answerCount}"/>개</strong>의 체험 답변을 바탕으로 준비 상황을 확인해 보세요.</p>
         <div class="report-animal"><img class="entry-pet" src="<c:url value='/images/experience/${animal.sprite}.png'/>" alt=""><span><c:out value="${animal.label}"/> · <c:out value="${animal.itemId}"/></span></div>
         <p>설정한 월 예산: <strong><fmt:formatNumber value="${setup.monthlyBudget}" pattern="#,##0"/>원</strong> · 외출 시간: <c:out value="${setup.absenceRange}"/></p>

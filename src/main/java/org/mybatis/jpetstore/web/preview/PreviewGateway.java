@@ -28,6 +28,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 
 /** The demo store covers the sample catalog and belongs to one authenticated session. */
@@ -271,7 +272,9 @@ public final class PreviewGateway implements Serializable {
       request.setAttribute("followUps", followUps);
       request.setAttribute("setup", store.setups.get(animal));
       Map<String, String> setup = store.setups.get(animal);
-      request.setAttribute("petName", setup == null ? animal.getPetName() : setup.get("petName"));
+      String petName = setup == null ? animal.getPetName() : setup.get("petName");
+      request.setAttribute("petName", petName);
+      request.setAttribute("withPetName", PetNameText.withPet(petName));
       request.setAttribute("reportId", animal.getItemId());
     }
     request.getRequestDispatcher("/WEB-INF/jsp/experience/Report.jsp").forward(request, response);

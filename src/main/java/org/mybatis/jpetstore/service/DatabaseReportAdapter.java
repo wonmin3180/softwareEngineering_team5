@@ -77,6 +77,7 @@ public class DatabaseReportAdapter implements ReportExperienceGateway, ReportCon
     context.setItemId((String) row.get("ITEM_ID"));
     context.setAnimalName((String) row.get("ANIMAL_NAME"));
     context.setPetName((String) row.get("PET_NAME"));
+    context.setCategoryId((String) row.get("CATEGORY_ID"));
     context.setTotalDays(days);
     context.setMonthlyBudget(((Number) row.get("MONTHLY_BUDGET")).intValue());
     context.setAbsenceRange((String) row.get("ABSENCE_RANGE"));

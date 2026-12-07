@@ -23,6 +23,7 @@ public class ReportGenerationContext {
   private Long experienceId;
   private String itemId;
   private String animalName;
+  private String categoryId;
   private String petName;
   private int totalDays;
   private Integer monthlyBudget;
@@ -54,6 +55,14 @@ public class ReportGenerationContext {
 
   public void setAnimalName(String animalName) {
     this.animalName = animalName;
+  }
+
+  public String getCategoryId() {
+    return categoryId;
+  }
+
+  public void setCategoryId(String categoryId) {
+    this.categoryId = categoryId;
   }
 
   public String getPetName() {

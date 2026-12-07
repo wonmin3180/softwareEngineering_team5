@@ -33,6 +33,7 @@ import org.mybatis.jpetstore.mapper.ExperienceMapper;
 import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.service.ExperienceService;
 import org.mybatis.jpetstore.service.ReportService;
+import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -130,6 +131,7 @@ public class ReportController {
     model.addAttribute("reportId", savedReport.getReportId());
     model.addAttribute("experienceId", savedReport.getExperienceId());
     model.addAttribute("petName", experience.get("petName"));
+    model.addAttribute("withPetName", PetNameText.withPet((String) experience.get("petName")));
     model.addAttribute("duration", experience.get("totalDays"));
     model.addAttribute("answerCount", answeredQuestions.size());
 
