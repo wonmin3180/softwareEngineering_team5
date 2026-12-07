@@ -29,14 +29,14 @@ public final class PreparedPoints {
   private static final String[] CARE = { "첫 만남에서 낯선 환경에 적응하도록 도울 방법을 골랐어요.", "귀가가 늦어질 때 평소 돌봄을 이어 갈 방법을 정했어요.",
       "평소와 다른 모습에서 어떤 단서부터 살펴볼지 골랐어요.", "봄이 되면 생활 환경에서 어떤 점을 살필지 정했어요.", "여름에 달라진 환경에 맞춰 일과를 조정할 방법을 골랐어요.",
       "가을철 생활 리듬에 맞춰 먼저 바꿀 일을 골랐어요.", "겨울에 달라진 생활 환경에서 먼저 살펴볼 일을 정했어요." };
-  private static final String[] OBSERVATION = { "첫 만남에서 어떤 모습부터 관찰할지 골랐어요.", "관찰 시간이 늦어졌을 때 놓친 장면을 살펴볼 방법을 정했어요.",
-      "어제와 다르게 보이는 모습을 비교할 방법을 골랐어요.", "봄철 관찰을 어디서 시작할지 정했어요.", "여름에 잘 보이지 않는 모습을 다른 방법으로 살펴보기로 했어요.",
-      "가을에 함께 관찰할 기록을 고르고 비교할 방법을 생각했어요.", "겨울에 관찰 화면이 멈췄을 때 활용할 기록을 골랐어요." };
+  private static final String[] SPECIAL = { "1일차 가상 상황에서 대응 방법을 선택했어요.", "2일차 가상 상황에서 대응 방법을 선택했어요.",
+      "3일차 가상 상황에서 대응 방법을 선택했어요.", "4일차 가상 상황에서 대응 방법을 선택했어요.", "5일차 가상 상황에서 대응 방법을 선택했어요.",
+      "6일차 가상 상황에서 대응 방법을 선택했어요.", "7일차 가상 상황에서 대응 방법을 선택했어요." };
 
   private PreparedPoints() {
   }
 
-  public static boolean isObservation(ReportGenerationContext context) {
+  public static boolean isSpecialAnimal(ReportGenerationContext context) {
     return context.getCareMaterials().stream()
         .anyMatch(m -> "FI-SW-02".equals(m.getSpeciesKey()) || "RP-SN-01".equals(m.getSpeciesKey()));
   }
@@ -72,8 +72,8 @@ public final class PreparedPoints {
 
   // The UI displays each original question and selected action beside its short summary.
   // Never infer a strength from an arbitrary free-text answer or from an unanswered position.
-  public static List<ReportFinding> fromChoices(List<PreviousTurn> turns, boolean observation) {
-    String[] topics = observation ? OBSERVATION : CARE;
+  public static List<ReportFinding> fromChoices(List<PreviousTurn> turns, boolean specialAnimal) {
+    String[] topics = specialAnimal ? SPECIAL : CARE;
     List<ReportFinding> findings = new ArrayList<>();
     turns.stream().filter(t -> t.getQuestionNumber() == 1 && "choice".equals(t.getAnswerType()))
         .filter(t -> t.getDayNumber() >= 1 && t.getDayNumber() <= topics.length)
@@ -81,7 +81,7 @@ public final class PreparedPoints {
         .sorted(Comparator.comparingInt(PreviousTurn::getDayNumber)).forEach(t -> {
           ReportFinding point = new ReportFinding();
           String topic = topics[t.getDayNumber() - 1];
-          point.setDescription(observation ? topic : summary(t, topic));
+          point.setDescription(specialAnimal ? topic : summary(t, topic));
           point.setEvidenceQuestionIds(Collections.singletonList(t.getQuestionId()));
           findings.add(point);
         });

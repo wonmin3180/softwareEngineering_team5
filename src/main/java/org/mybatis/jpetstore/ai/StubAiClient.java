@@ -138,8 +138,8 @@ public class StubAiClient implements AiClient {
     if (reply != null)
       return reply;
     // A resumed run may contain a choice saved before the offline text changed.
-    if (AnimalScenes.observation(productOf(request), request.getDayNumber()) != null)
-      return "센터의 기록에는 같은 날의 여러 장면이 있어. 내 모습을 비교할 때 어느 시각의 기록을 기준으로 삼을래?";
+    if (AnimalScenes.homeCompanion(productOf(request), request.getDayNumber()) != null)
+      return "앞서 고른 방법을 가상의 집에서 이어가려면 아직 정하지 못한 조건 하나는 뭐야?";
     if (request.getDayNumber() == 2) {
       if (first.contains("들러") || first.contains("부탁"))
         return "대신 들러 줄 사람이 내 저녁 일과를 놓치지 않게 어떤 내용을 전할래?";
@@ -153,9 +153,9 @@ public class StubAiClient implements AiClient {
   private Scene sceneFor(QuestionGenerationRequest request) {
     int day = request.getDayNumber();
     String product = productOf(request);
-    Scene observation = AnimalScenes.observation(product, day);
-    if (observation != null)
-      return observation;
+    Scene specialScene = AnimalScenes.homeCompanion(product, day);
+    if (specialScene != null)
+      return specialScene;
     if (day >= 4 && request.getCareMaterials().stream().anyMatch(m -> request.getSeason().equals(m.getSeason()))) {
       Scene seasonal = AnimalScenes.seasonal(product, request.getCategoryId(), day);
       if (seasonal != null)
@@ -203,7 +203,7 @@ public class StubAiClient implements AiClient {
       String detail = firstMeeting(product, category);
       return request.getSceneCue() + " " + detail + " " + scene.opening;
     }
-    if (request.getDayNumber() == 2 && AnimalScenes.observation(product, 2) == null) {
+    if (request.getDayNumber() == 2 && AnimalScenes.homeCompanion(product, 2) == null) {
       String hours = request.getAbsenceRange();
       String usual = "";
       if (hours != null && hours.matches("[0-9]+([.][0-9]+)?"))

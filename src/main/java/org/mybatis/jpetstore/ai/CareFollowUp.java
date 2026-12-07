@@ -40,7 +40,7 @@ final class CareFollowUp {
     String fallback = closing ? scene.closing : scene.change;
     String answer = UNCLEAR.matcher(reply).find() ? "" : reply;
     answer = answer.replace("내 방", "네 방");
-    if (AnimalScenes.observation(product, day) != null) {
+    if (AnimalScenes.homeCompanion(product, day) != null) {
       if (day == 1 && has(answer, "사진", "영상", "그림", "촬영", "그릴"))
         return closing ? "다음에도 오늘의 장면과 비교하려면 사진이나 영상에 어떤 정보를 함께 남길래?"
             : "사진과 영상은 찍힌 각도에 따라 내 모습이 달라 보여. 두 장면을 비교할 때 어떤 부분을 기준으로 삼을래?";

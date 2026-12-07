@@ -84,7 +84,7 @@ class AiQuestionServiceTest {
   }
 
   @Test
-  void tigerSharkUsesTheObservationCenterForAllSevenDays() {
+  void tigerSharkUsesHomeSimulationForAllSevenDays() {
     AiQuestionService service = new AiQuestionService(new StubAiClient());
     QuestionGenerationRequest input = request(1);
     input.setTotalDays(7);
@@ -93,7 +93,7 @@ class AiQuestionServiceTest {
     input.setHasExistingPet(true);
     input.setExistingPetType("고양이");
     input.setAbsenceRange("7.5");
-    String[] themes = { "타이거샤크", "관찰 시간", "원", "봄", "여름", "친구", "겨울" };
+    String[] themes = { "타이거샤크", "일상", "위치", "봄", "여름", "가을", "겨울" };
     for (int day = 1; day <= 7; day++) {
       input.setDayNumber(day);
       input.setQuestionNumber(1);
@@ -101,7 +101,8 @@ class AiQuestionServiceTest {
       assertTrue(opening.getQuestionText().contains(themes[day - 1]), opening.getQuestionText());
       if (day == 1) {
         assertFalse(opening.getQuestionText().contains("콩이"));
-        assertTrue(opening.getQuestionText().contains("관찰센터"));
+        assertTrue(opening.getQuestionText().contains("가상의 집"));
+        assertFalse(opening.getQuestionText().contains("관찰센터"));
       }
       assertEquals(3, opening.getOptions().size());
       input.setQuestionNumber(2);
@@ -117,7 +118,7 @@ class AiQuestionServiceTest {
         GeneratedQuestion question = service.generateQuestion(input);
         assertEquals("text", question.getAnswerType());
         assertTrue(question.getOptions().isEmpty());
-        assertFalse(question.getQuestionText().matches(".*(고양이|집에|입양|현관|가계부|먹이).*"), question.getQuestionText());
+        assertFalse(question.getQuestionText().matches(".*(관찰센터|해설사|영상실|직접 만져|손으로 먹이).*"), question.getQuestionText());
         input.getPreviousTurns().add(turn(day, number, "그림을 그릴게"));
       }
     }

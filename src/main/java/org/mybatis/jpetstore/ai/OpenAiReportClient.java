@@ -69,7 +69,8 @@ public final class OpenAiReportClient implements ReportAiClient {
         finding.setCheckQuestion(pet.render(finding.getCheckQuestion()));
       });
       if (result.getPreparedPoints().isEmpty()) {
-        result.setPreparedPoints(PreparedPoints.fromChoices(context.getTurns(), PreparedPoints.isObservation(context)));
+        result
+            .setPreparedPoints(PreparedPoints.fromChoices(context.getTurns(), PreparedPoints.isSpecialAnimal(context)));
       }
       return result;
     } catch (IOException | IllegalArgumentException | IllegalStateException error) {

@@ -23,10 +23,10 @@ public final class AnimalPresentation {
   private static final String[] DAY_TITLES = { "오늘 처음 네 집에 왔어", "오늘은 집에 늦게 온대", "오늘은 내가 평소랑 좀 달라", "너와 맞이하는 따뜻한 봄",
       "햇살 가득한 여름날, 너와 나", "선선한 가을에도 네 곁에", "추운 겨울, 함께라서 따뜻해" };
 
-  private static final String[] SNAKE_TITLES = { "처음 만난 관찰실", "오늘은 영상으로 만나는 날", "오늘은 바위 뒤에 있어", "봄 햇살이 비치는 바위",
-      "한여름 해 질 무렵", "가을 바위틈의 풍경", "겨울 관찰 일지" };
-  private static final String[] SHARK_TITLES = { "관찰창 너머 첫 만남", "오늘은 관찰 시간에 늦는대", "오늘은 다른 길로 헤엄쳐", "봄 · 관찰실 대청소",
-      "여름 · 화면에 햇빛이 비쳐", "가을 · 친구들이 보러 왔어", "겨울 · 관찰 화면이 꺼졌어" };
+  private static final String[] SNAKE_TITLES = { "오늘 처음 네 집에 왔어", "오늘의 돌봄을 함께 나눠요", "평소와 다른 모습을 살펴요", "봄맞이 생활 공간 정리",
+      "여름에도 일상을 살펴요", "가을의 생활 리듬", "겨울의 돌봄 계획" };
+  private static final String[] SHARK_TITLES = { "오늘 처음 네 집에 왔어", "오늘의 돌봄을 함께 나눠요", "평소와 다른 모습을 살펴요", "봄맞이 생활 공간 정리",
+      "여름에도 일상을 살펴요", "가을의 생활 리듬", "겨울의 돌봄 계획" };
 
   private AnimalPresentation() {
   }

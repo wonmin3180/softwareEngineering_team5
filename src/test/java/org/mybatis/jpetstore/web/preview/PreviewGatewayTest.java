@@ -65,7 +65,7 @@ class PreviewGatewayTest {
   }
 
   @Test
-  void showsTheCatalogFishAndKeepsTheSharkInTheObservationCenter() throws Exception {
+  void showsCatalogFishAndSharkHomeSimulation() throws Exception {
     assertThat(PreviewAnimal.find("EST-1").getSprite()).isEqualTo("angelfish");
     assertThat(PreviewAnimal.find("EST-4").getSprite()).isEqualTo("koi");
     assertThat(PreviewAnimal.find("EST-20").getSprite()).isEqualTo("goldfish");
@@ -76,9 +76,9 @@ class PreviewGatewayTest {
     open(shark, false);
     assertThat(shark.getAttribute("animalSprite")).isEqualTo("tiger-shark");
     assertThat(shark.getAttribute("sceneAction")).isEqualTo("SWIM");
-    assertThat(shark.getAttribute("dayTitle")).isEqualTo("관찰창 너머 첫 만남");
+    assertThat(shark.getAttribute("dayTitle")).isEqualTo("오늘 처음 네 집에 왔어");
     assertThat(shark.getAttribute("petName")).isEqualTo("두부");
-    assertThat((String) shark.getAttribute("questionText")).contains("관찰").doesNotContain("두부", "금붕어");
+    assertThat((String) shark.getAttribute("questionText")).contains("가상의 집").doesNotContain("두부", "금붕어", "관찰센터");
   }
 
   @Test

@@ -26,16 +26,13 @@
     <c:set var="setupName" value="${not empty product.name ? product.name : (not empty item.product.name ? item.product.name : animal.label)}"/>
     <c:set var="setupStock" value="${not empty item ? item.quantity : animal.stock}"/>
     <c:set var="setupSprite" value="${not empty animalSprite ? animalSprite : (not empty animal.sprite ? animal.sprite : 'paw')}"/>
-    <c:set var="observation" value="${setupSprite eq 'tiger-shark' or setupSprite eq 'snake'}"/>
     <c:if test="${setupSprite eq 'tiger-shark'}">
         <c:set var="setupName" value="타이거샤크 (Tiger Shark)"/>
     </c:if>
     <section class="setup-card">
         <p class="progress">체험 시작 전</p>
-        <h1><c:out value="${setupName}"/>${observation ? ' 관찰 체험' : '와의 생활을 준비해요'}</h1>
-        <c:if test="${setupSprite eq 'snake'}">
-            <p class="setup-note">야생동물센터의 사진과 영상으로만 방울뱀을 관찰해요.</p>
-        </c:if>
+        <h1><c:out value="${setupName}"/>와의 가상 생활을 준비해요</h1>
+        <p class="setup-note">집에서 함께 생활하는 가상 체험입니다. 실제 사육 가능 여부나 입양 적합성을 뜻하지 않습니다.</p>
         <div class="setup-animal">
             <img class="entry-pet" src="<c:url value='/images/experience/${setupSprite}.png'/>" alt="<c:out value='${setupName}'/>">
             <div>
@@ -49,9 +46,9 @@
         <c:url var="defaultStartUrl" value="/experience/start"/>
         <form method="post" action="<c:out value='${defaultStartUrl}'/>">
             <input type="hidden" name="itemId" value="<c:out value='${setupItemId}'/>">
-            <label for="petName">${observation ? '관찰할 동물 이름' : '함께할 동물 이름'}</label>
+            <label for="petName">함께할 동물 이름</label>
             <div><input id="petName" name="petName" maxlength="50" required value="<c:out value='${not empty petName ? petName : param.petName}'/>" placeholder="직접 이름을 지어 주세요"><c:if test="${not empty nameError or not empty errors.petName}"><span class="error"><c:out value="${not empty nameError ? nameError : errors.petName}"/></span></c:if></div>
-            <label for="monthlyBudget">${observation ? '월 체험 예산 (원)' : '월 돌봄 예산 (원)'}</label>
+            <label for="monthlyBudget">월 돌봄 예산 (원)</label>
             <div><input id="monthlyBudget" name="monthlyBudget" type="number" min="0" max="100000000" step="1" required value="<c:out value='${not empty monthlyBudget ? monthlyBudget : param.monthlyBudget}'/>" placeholder="예: 100000"><c:if test="${not empty budgetError or not empty errors.monthlyBudget}"><span class="error"><c:out value="${not empty budgetError ? budgetError : errors.monthlyBudget}"/></span></c:if></div>
             <label for="absenceRange">하루 평균 외출 시간 (시간)</label>
             <div><input id="absenceRange"

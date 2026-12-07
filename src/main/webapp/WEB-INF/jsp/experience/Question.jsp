@@ -23,8 +23,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <c:set var="observation" value="${animalSprite eq 'tiger-shark' or animalSprite eq 'snake'}"/>
-    <title><c:out value="${petName}"/>의 ${observation ? '관찰' : '돌봄'} 체험 · JPetStore</title>
+    <title><c:out value="${petName}"/>의 가상 생활 체험 · JPetStore</title>
     <link rel="stylesheet" href="<c:url value='/css/experience-play.css'/>">
 </head>
 <body>
@@ -63,7 +62,7 @@
                         <c:if test="${not empty reportUrl}"><a href="<c:out value='${reportUrl}'/>">내 리포트 보기</a></c:if>
                         <c:if test="${totalDays == 3 && not empty extendUrl}">
                             <div class="seasonal-extension">
-                                <h3>${observation ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
+                                <h3>4일 더 살아보기</h3>
                                 <p>${seasonalGuide}</p>
                                 <c:choose>
                                     <c:when test="${preview}">
@@ -80,7 +79,7 @@
                             </div>
                         </c:if>
                     </c:when>
-                    <c:otherwise><h2>${currentDay}일차 ${observation ? '관찰을' : '돌봄을'} 마쳤어요</h2></c:otherwise>
+                    <c:otherwise><h2>${currentDay}일차 체험을 마쳤어요</h2></c:otherwise>
                 </c:choose>
                 <c:if test="${!reportStage}">
                     <details>
@@ -94,7 +93,7 @@
                     <c:choose>
                         <c:when test="${canExtend or canFinish}">
                             <div class="seasonal-extension">
-                                <h3>${observation ? '4일 더 관찰하기' : '4일 더 살아보기'}</h3>
+                                <h3>4일 더 살아보기</h3>
                                 <c:if test="${canExtend}"><p>${seasonalGuide}</p></c:if>
                                 <div class="experience-actions">
                                     <c:if test="${canExtend}">

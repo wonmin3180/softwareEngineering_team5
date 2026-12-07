@@ -46,6 +46,17 @@ class StubAiClientTest {
   private ItemMapper items;
 
   @Test
+  void bothSpecialAnimalsKeepHomeContextAndBranchingForSevenDays() {
+    for (String id : new String[] { "EST-3", "EST-11", "EST-12" }) {
+      for (int day = 1; day <= 7; day++) {
+        QuestionGenerationRequest input = request(items.getItem(id), day);
+        assertThat(question(input).getQuestionText()).contains("가상").doesNotContain("관찰센터", "야생동물센터", "영상실", "해설사");
+        checkDay(input);
+      }
+    }
+  }
+
+  @Test
   void everyCatalogAnimalHasSevenReplayableDaysWithThreeDistinctBranches() {
     Map<String, Item> animals = new HashMap<>();
     for (Item item : items.getAllItemList()) {
@@ -78,10 +89,10 @@ class StubAiClientTest {
   }
 
   @Test
-  void sharkObservationDoesNotSpillIntoOtherFishStories() {
+  void sharkHomeSimulationDoesNotSpillIntoOtherFishStories() {
     String shark = question(request(items.getItem("EST-3"), 1)).getQuestionText();
     String angelfish = question(request(items.getItem("EST-1"), 1)).getQuestionText();
-    assertThat(shark).contains("관찰");
+    assertThat(shark).contains("가상의 집").doesNotContain("관찰센터");
     assertThat(angelfish).doesNotContain("관찰센터", "관찰창").isNotEqualTo(shark);
   }
 
@@ -111,8 +122,8 @@ class StubAiClientTest {
     assertThat(question(request(items.getItem("EST-6"), 5)).getQuestionText()).contains("산책");
     assertThat(question(request(items.getItem("EST-20"), 5)).getQuestionText()).contains("수조");
     assertThat(question(request(items.getItem("EST-4"), 5)).getQuestionText()).contains("연못");
-    assertThat(question(request(items.getItem("EST-3"), 5)).getQuestionText()).contains("먼바다");
-    assertThat(question(request(items.getItem("EST-11"), 5)).getQuestionText()).contains("영상");
+    assertThat(question(request(items.getItem("EST-3"), 5)).getQuestionText()).contains("해수 공간");
+    assertThat(question(request(items.getItem("EST-11"), 5)).getQuestionText()).contains("가상 생활 공간");
   }
 
   @Test

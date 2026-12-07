@@ -55,10 +55,10 @@ public class StubReportAiClient implements ReportAiClient {
     PreviousTurn last = Collections.max(context.getTurns(), java.util.Comparator
         .comparingInt(PreviousTurn::getDayNumber).thenComparingInt(PreviousTurn::getQuestionNumber));
     ReportFinding finding = new ReportFinding();
-    boolean observation = PreparedPoints.isObservation(context);
-    if (observation) {
-      finding.setDescription(context.getPetName() + "의 관찰 기록을 다음에도 비교할 방법을 생각해 보세요.");
-      finding.setCheckQuestion("다음에 사진이나 영상을 볼 때 오늘의 기록과 무엇을 비교해 볼까요?");
+    boolean specialAnimal = PreparedPoints.isSpecialAnimal(context);
+    if (specialAnimal) {
+      finding.setDescription(context.getPetName() + "의 가상 체험에서 선택한 대응 중 더 알아볼 부분을 정리해 보세요.");
+      finding.setCheckQuestion("마지막 답변에서 아직 정하지 못했거나 추가로 확인할 점은 무엇인가요?");
     } else if (last.getDayNumber() == 7) {
       finding.setDescription(context.getPetName() + "의 겨울철 생활 환경을 다시 살펴보세요.");
       finding.setCheckQuestion("비슷한 겨울날에도 같은 방법을 쓰려면 어떤 조건이 필요할까요?");
@@ -68,7 +68,7 @@ public class StubReportAiClient implements ReportAiClient {
     }
     finding.setEvidenceQuestionIds(Collections.singletonList(last.getQuestionId()));
     GeneratedReport report = new GeneratedReport();
-    report.setPreparedPoints(PreparedPoints.fromChoices(context.getTurns(), observation));
+    report.setPreparedPoints(PreparedPoints.fromChoices(context.getTurns(), specialAnimal));
     report.setImprovementPoints(Collections.singletonList(finding));
     return report;
   }

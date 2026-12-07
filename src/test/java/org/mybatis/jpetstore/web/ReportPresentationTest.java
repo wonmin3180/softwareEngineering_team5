@@ -77,7 +77,7 @@ class ReportPresentationTest {
     PreviousTurn text = saved(24, 2, "어떤 점이 다를까?", "몰라");
     Map<String, Object> model = ReportPresentation.model(legacy, Arrays.asList(choice, text), "snake");
     assertThat(firstFinding(model, "preparedPoints").get("evidence")).isEqualTo(Collections.singletonList(choice));
-    assertThat(firstFinding(model, "preparedPoints").get("description").toString()).contains("관찰");
+    assertThat(firstFinding(model, "preparedPoints").get("description").toString()).contains("대응 방법을 선택");
     assertThat(legacy.getPreparedPoints()).isEmpty();
     assertThat(ReportPresentation.model(legacy, Collections.singletonList(text), "snake").get("preparedPoints"))
         .isEqualTo(Collections.emptyList());
