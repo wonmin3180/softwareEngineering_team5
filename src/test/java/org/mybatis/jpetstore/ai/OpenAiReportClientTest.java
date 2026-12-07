@@ -43,6 +43,8 @@ class OpenAiReportClientTest {
   private HttpURLConnection connection;
   private OpenAiReportClient.ConnectionFactory factory;
   private ByteArrayOutputStream sent;
+  private byte[] responseBody = new byte[0];
+  private int responseStatus = 200;
   private Map<String, String> env;
   private ReportGenerationContext context;
   private final String valid = "{\"preparedPoints\":[{\"description\":\"준비했습니다\","
@@ -55,7 +57,10 @@ class OpenAiReportClientTest {
     when(factory.open()).thenReturn(connection);
     sent = new ByteArrayOutputStream();
     when(connection.getOutputStream()).thenReturn(sent);
-    when(connection.getResponseCode()).thenReturn(200);
+    // The transport can still be disconnecting on a worker when the next example begins.
+    // Configure the mock once and only change the example data between calls.
+    when(connection.getResponseCode()).thenAnswer(invocation -> responseStatus);
+    when(connection.getInputStream()).thenAnswer(invocation -> new ByteArrayInputStream(responseBody));
     env = new HashMap<>();
     env.put("REPORT_OPENAI_ENABLED", "true");
     env.put("OPENAI_API_KEY", "offline-secret");
@@ -94,8 +99,8 @@ class OpenAiReportClientTest {
     return root.toString();
   }
 
-  private void respond(String text) throws Exception {
-    when(connection.getInputStream()).thenReturn(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
+  private void respond(String text) {
+    responseBody = text.getBytes(StandardCharsets.UTF_8);
   }
 
   private void fails(ReportGenerationException.Code code) {
@@ -142,7 +147,7 @@ class OpenAiReportClientTest {
   @Test
   void httpFailuresAndRedirectsAreNotRetriedOrParsed() throws Exception {
     for (int status : new int[] { 301, 401, 429, 500, 503 }) {
-      when(connection.getResponseCode()).thenReturn(status);
+      responseStatus = status;
       fails(ReportGenerationException.Code.AI_UNAVAILABLE);
     }
     verify(factory, times(5)).open();
@@ -217,8 +222,7 @@ class OpenAiReportClientTest {
 
   @Test
   void rejectsOversizeResponse() throws Exception {
-    when(connection.getInputStream())
-        .thenReturn(new ByteArrayInputStream(new byte[OpenAiReportClient.MAX_RESPONSE_BYTES + 1]));
+    responseBody = new byte[OpenAiReportClient.MAX_RESPONSE_BYTES + 1];
     fails(ReportGenerationException.Code.AI_INVALID_RESPONSE);
   }
 
