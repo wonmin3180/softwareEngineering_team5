@@ -307,6 +307,7 @@ public class ExperienceController {
     model.addAttribute("itemId", item.getItemId());
     model.addAttribute("totalDays", 3);
     model.addAttribute("startUrl", request.getContextPath() + "/experience/start");
+    model.addAttribute("setupDescription", AnimalPresentation.setupDescription(item.getProduct()));
 
     addAnimalModel(item.getProduct(), model);
   }

@@ -29,17 +29,15 @@ public final class PreviewAnimal implements Serializable {
   private final String categoryId;
   private final String label;
   private final String petName;
-  private final String description;
   private final String action;
 
   private PreviewAnimal(String itemId, String productId, String categoryId, String label, String petName,
-      String description, String action) {
+      String action) {
     this.itemId = itemId;
     this.productId = productId;
     this.categoryId = categoryId;
     this.label = label;
     this.petName = petName;
-    this.description = description;
     this.action = action;
   }
 
@@ -65,10 +63,6 @@ public final class PreviewAnimal implements Serializable {
 
   public String getSprite() {
     return AnimalPresentation.sprite(productId, categoryId);
-  }
-
-  public String getDescription() {
-    return description;
   }
 
   boolean isCompanion() {
@@ -107,32 +101,30 @@ public final class PreviewAnimal implements Serializable {
       return null;
     int item = Integer.parseInt(itemId.substring(4));
     if (item <= 2)
-      return new PreviewAnimal(itemId, "FI-SW-01", "FISH", "해수 엔젤피시", "하늘", "푸른 물속을 헤엄치는 해수 엔젤피시", "SWIM");
+      return new PreviewAnimal(itemId, "FI-SW-01", "FISH", "해수 엔젤피시", "하늘", "SWIM");
     if (item == 3)
-      return new PreviewAnimal(itemId, AnimalPresentation.TIGER_SHARK, "FISH", "타이거샤크", "파도", "해양 관찰센터에서 만나는 타이거샤크",
-          "SWIM");
+      return new PreviewAnimal(itemId, AnimalPresentation.TIGER_SHARK, "FISH", "타이거샤크", "파도", "SWIM");
     if (item <= 5)
-      return new PreviewAnimal(itemId, "FI-FW-01", "FISH", "비단잉어", "단이", "알록달록한 무늬의 비단잉어", "SWIM");
+      return new PreviewAnimal(itemId, "FI-FW-01", "FISH", "비단잉어", "단이", "SWIM");
     if (item == 20 || item == 21)
-      return new PreviewAnimal(itemId, "FI-FW-02", "FISH", "금붕어", "금이", "수조 환경과 수질 관리가 필요한 담수어", "SWIM");
+      return new PreviewAnimal(itemId, "FI-FW-02", "FISH", "금붕어", "금이", "SWIM");
     if (item == 11 || item == 12)
-      return new PreviewAnimal(itemId, "RP-SN-01", "REPTILES", "뱀", "단추",
-          "※ JPetStore 예시 상품 정보이며 실제 사육 적합성은 별도 확인이 필요합니다.", "IDLE");
+      return new PreviewAnimal(itemId, "RP-SN-01", "REPTILES", "뱀", "단추", "IDLE");
     if (item == 13)
-      return new PreviewAnimal(itemId, "RP-LI-02", "REPTILES", "이구아나", "잎새", "온도와 조명 등 사육 환경을 세심히 관리해야 하는 파충류", "IDLE");
+      return new PreviewAnimal(itemId, "RP-LI-02", "REPTILES", "이구아나", "잎새", "IDLE");
     if (item == 14 || item == 15)
-      return new PreviewAnimal(itemId, "FL-DSH-01", "CATS", "맨스", "두부", "꼬리가 짧거나 없는 특징을 가진 고양이", "LOOK");
+      return new PreviewAnimal(itemId, "FL-DSH-01", "CATS", "맨스", "두부", "LOOK");
     if (item == 16 || item == 17)
-      return new PreviewAnimal(itemId, "FL-DLH-02", "CATS", "페르시안", "두부", "차분한 실내 생활을 하는 장모종 고양이", "LOOK");
+      return new PreviewAnimal(itemId, "FL-DLH-02", "CATS", "페르시안", "두부", "LOOK");
     if (item == 18 || item == 19)
       return new PreviewAnimal(itemId, item == 18 ? "AV-CB-01" : "AV-SB-02", "BIRDS", item == 18 ? "아마존앵무" : "핀치",
-          "초록이", "사회적 교감과 안전한 활동 공간이 필요한 새", "HOP");
+          "초록이", "HOP");
 
     String productId;
     String label;
     if (item <= 7) {
       productId = "K9-BD-01";
-      label = "비글";
+      label = "불도그";
     } else if (item == 8) {
       productId = "K9-PO-02";
       label = "푸들";
@@ -149,7 +141,7 @@ public final class PreviewAnimal implements Serializable {
       productId = "K9-RT-01";
       label = "골든 리트리버";
     }
-    return new PreviewAnimal(itemId, productId, "DOGS", label, "보리", "활동량이 많고 사람과 함께하는 것을 좋아하는 개", "WALK");
+    return new PreviewAnimal(itemId, productId, "DOGS", label, "보리", "WALK");
   }
 
   @Override

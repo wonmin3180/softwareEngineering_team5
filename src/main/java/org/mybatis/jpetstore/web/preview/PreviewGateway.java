@@ -28,9 +28,11 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.mybatis.jpetstore.service.CatalogService;
 import org.mybatis.jpetstore.support.PetNameText;
 import org.mybatis.jpetstore.web.AnimalPresentation;
 import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
+import org.springframework.web.context.support.WebApplicationContextUtils;
 
 /** The demo store covers the sample catalog and belongs to one authenticated session. */
 public final class PreviewGateway implements Serializable {
@@ -193,9 +195,7 @@ public final class PreviewGateway implements Serializable {
           request.setAttribute("existingPetError", "기존 반려동물 종류를 입력해 주세요.");
         if (!validDuration || !validOuting || !validHasPet || !validExistingPet)
           request.setAttribute("setupError", "체험 기간과 나머지 항목을 확인해 주세요.");
-        request.setAttribute("animal", animal);
-        request.setAttribute("startUrl", request.getContextPath() + "/experience/setup.jsp");
-        request.getRequestDispatcher("/WEB-INF/jsp/experience/Setup.jsp").forward(request, response);
+        showSetup(request, response, animal);
         return;
       }
       synchronized (session) {
@@ -220,6 +220,15 @@ public final class PreviewGateway implements Serializable {
           response.encodeURL(request.getContextPath() + "/experience/preview.jsp?itemId=" + animal.getItemId()));
       return;
     }
+    showSetup(request, response, animal);
+  }
+
+  private static void showSetup(HttpServletRequest request, HttpServletResponse response, PreviewAnimal animal)
+      throws ServletException, IOException {
+    CatalogService catalog = WebApplicationContextUtils.getRequiredWebApplicationContext(request.getServletContext())
+        .getBean(CatalogService.class);
+    request.setAttribute("setupDescription",
+        AnimalPresentation.setupDescription(catalog.getProduct(animal.getProductId())));
     request.setAttribute("animal", animal);
     request.setAttribute("startUrl", request.getContextPath() + "/experience/setup.jsp");
     request.getRequestDispatcher("/WEB-INF/jsp/experience/Setup.jsp").forward(request, response);

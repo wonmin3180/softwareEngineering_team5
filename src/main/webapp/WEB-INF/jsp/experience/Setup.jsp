@@ -24,19 +24,20 @@
     <nav class="topbar"><a href="<c:url value='/catalog'/>">← JPetStore</a><span>나랑 살아볼래?</span></nav>
     <c:set var="setupItemId" value="${not empty itemId ? itemId : (not empty item.itemId ? item.itemId : animal.itemId)}"/>
     <c:set var="setupName" value="${not empty product.name ? product.name : (not empty item.product.name ? item.product.name : animal.label)}"/>
-    <c:set var="setupDescription" value="${not empty product.descriptionText ? product.descriptionText : (not empty item.product.descriptionText ? item.product.descriptionText : animal.description)}"/>
     <c:set var="setupStock" value="${not empty item ? item.quantity : animal.stock}"/>
     <c:set var="setupSprite" value="${not empty animalSprite ? animalSprite : (not empty animal.sprite ? animal.sprite : 'paw')}"/>
     <c:if test="${setupSprite eq 'tiger-shark'}">
         <c:set var="setupName" value="타이거샤크 (Tiger Shark)"/>
-        <c:set var="setupDescription" value="해양 관찰센터에서 관찰창 너머로 타이거샤크의 움직임을 따라가요."/>
     </c:if>
     <section class="setup-card">
         <p class="progress">체험 시작 전</p>
         <h1><c:out value="${setupName}"/>${setupSprite eq 'tiger-shark' ? ' 관찰 체험' : '와의 생활을 준비해요'}</h1>
         <div class="setup-animal">
             <img class="entry-pet" src="<c:url value='/images/experience/${setupSprite}.png'/>" alt="<c:out value='${setupName}'/>">
-            <div><p><strong><c:out value="${setupDescription}"/></strong></p>
+            <div>
+                <c:if test="${not empty setupDescription}">
+                    <p><strong><c:out value="${setupDescription}"/></strong></p>
+                </c:if>
                 <p>상품 항목: <c:out value="${setupItemId}"/> · <c:choose><c:when test="${setupStock <= 0}">품절 · 체험 가능</c:when><c:otherwise>재고 <c:out value="${setupStock}"/>개</c:otherwise></c:choose></p>
                 </div>
         </div>
