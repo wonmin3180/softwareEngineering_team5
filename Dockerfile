@@ -13,9 +13,25 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 #
+FROM eclipse-temurin:21-jdk AS build
 
-FROM openjdk:25
-COPY . /usr/src/myapp
-WORKDIR /usr/src/myapp
-RUN ./mvnw clean package
-CMD ./mvnw cargo:run -P tomcat9
+WORKDIR /app
+
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+COPY src/ src/
+
+RUN sed -i 's/\r$//' mvnw \
+    && sh ./mvnw -B -Ptomcat9 \
+       -Drewrite.skip=true \
+       -DskipTests \
+       package
+
+FROM tomcat:9.0-jdk21-temurin
+
+COPY --from=build /app/target/jpetstore.war \
+    /usr/local/tomcat/webapps/jpetstore.war
+
+EXPOSE 8080
+
+CMD ["catalina.sh", "run"]
