@@ -13,19 +13,18 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 #
-FROM eclipse-temurin:21-jdk AS build
+
+FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
+COPY pom.xml ./
 COPY src/ src/
 
-RUN sed -i 's/\r$//' mvnw \
-    && sh ./mvnw -B -Ptomcat9 \
-       -Drewrite.skip=true \
-       -DskipTests \
-       package
+RUN mvn -B -Ptomcat9 \
+    -Drewrite.skip=true \
+    -DskipTests \
+    package
 
 FROM tomcat:9.0-jdk21-temurin
 
