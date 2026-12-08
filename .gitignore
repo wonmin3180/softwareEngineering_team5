@@ -10,3 +10,6 @@
 *.properties
 .env
 .github/keys/
+
+# Track the Maven Wrapper configuration required by CI.
+!/.mvn/wrapper/maven-wrapper.properties
