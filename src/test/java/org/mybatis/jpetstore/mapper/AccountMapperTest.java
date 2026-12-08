@@ -109,6 +109,23 @@ class AccountMapperTest {
 
   }
 
+  @Test
+  void accountWithoutFavouriteCategoryCanSignInAndReloadItsProfile() {
+    Account edited = mapper.getAccountByUsername("j2ee");
+    edited.setFavouriteCategoryId(null);
+    mapper.updateProfile(edited);
+
+    Account signedIn = mapper.getAccountByUsernameAndPassword("j2ee", "j2ee");
+    assertThat(signedIn.getUsername()).isEqualTo("j2ee");
+    assertThat(signedIn.getFavouriteCategoryId()).isNull();
+    assertThat(signedIn.getBannerName()).isNull();
+    Account profile = mapper.getAccountByUsername("j2ee");
+    assertThat(profile.getUsername()).isEqualTo("j2ee");
+    assertThat(profile.getFavouriteCategoryId()).isNull();
+    assertThat(profile.getBannerName()).isNull();
+    assertThat(mapper.getAccountByUsernameAndPassword("j2ee", "incorrect")).isNull();
+  }
+
   /**
    * Insert account.
    */

@@ -1,0 +1,143 @@
+/**
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+/* Experience screens use the same calm, light palette from setup through completion. */
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 0;
+    color: #284235;
+    background: #f7f5ee !important;
+    font: 16px/1.5 helvetica, tahoma, arial, verdana, sans-serif;
+}
+a, a:visited { color: #284235; text-decoration: underline; text-underline-offset: .18em; }
+a:hover { color: #376d50; }
+.play {
+    width: min(99%, 980px);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 1rem;
+    background: #f7f5ee !important;
+}
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: -1rem -1rem 1rem;
+    padding: .65rem 1rem;
+    color: #284235;
+    background: transparent;
+    border-bottom: 1px solid #cbd4c9;
+}
+.topbar a, .topbar a:visited { color: #284235; text-decoration: none; font-weight: bold; }
+.progress { margin: .5rem 0; padding: 0; color: #426650; font-weight: bold; }
+h1, h2 { color: #284235; }
+.day-header { padding-bottom: .5rem; border-bottom: 1px solid #ccc; }
+.day-header h1, .entry-title { margin: .25rem 0 .75rem; line-height: 1.3; }
+.seasonal-guide { margin: .5rem 0; padding: .6rem .85rem; background: #eaf1e9; border-radius: 8px; word-break: keep-all; }
+.day-dots { display: flex; gap: 4px; margin: .5rem 0; }
+.day-dots span { width: 22px; height: 7px; background: #ccc; }
+.day-dots .current { background: #005e21; }
+.day-dots .done { background: #54c07a; }
+.scene {
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 224 / 94;
+    overflow: hidden;
+    border: 1px solid #888;
+    background: #eee url('../images/experience/first-day-room.png') center / cover;
+    image-rendering: pixelated;
+}
+.pet { position: absolute; left: 41%; bottom: 17%; width: 17%; image-rendering: pixelated; }
+.scene[data-category=FISH] {
+    background: linear-gradient(#c6e1d9 0 60%, #84b6af 80%, #d6c8a0 81%);
+}
+.scene[data-category=FISH] .pet { bottom: 27%; }
+.scene[data-species=tiger-shark] {
+    background: linear-gradient(165deg, #9edbdc, #509ab1 50%, #295b7a);
+}
+.scene[data-species=tiger-shark] .pet { width: 24%; left: 38%; bottom: 20%; }
+.scene[data-species=parrot] .scene-ground { position: absolute; bottom: 21%; left: 30%; width: 42%; height: 4%; background: #897052; }
+.scene[data-species=iguana], .scene[data-species=snake] {
+    background: linear-gradient(#b7ccb0 0 56%, #a0b997 56% 65%, #ddcb9c 65% 79%, #c5b47f 79%);
+}
+.pet-food { position: absolute; left: 55%; bottom: 17%; width: 7%; height: 4%; background: #bc7658; border-top: .2rem solid #785643; }
+.scene[data-category=FISH] .pet-food { bottom: 63%; width: 4px; height: 4px; border: 0; box-shadow: 6px -5px #b48a64, 9px 4px #be8d61; }
+@media (prefers-reduced-motion: no-preference) {
+    .scene[data-motion=IDLE] .pet { animation: idle 2.6s steps(2) infinite; }
+    .scene[data-motion=FEED] .pet { animation: feed 2.2s steps(3) infinite; }
+    .scene[data-motion=WALK] .pet { animation: walk 4s steps(10) infinite; }
+    .scene[data-motion=SWIM] .pet { animation: swim 6s linear infinite; }
+    .scene[data-motion=HOP] .pet { animation: hop 1.7s steps(5) infinite; }
+    .scene[data-motion=LOOK] .pet { animation: look 3.5s steps(1) infinite; }
+    @keyframes idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
+    @keyframes feed { 40%, 60% { transform: translate(18%, 4%) rotate(10deg); } }
+    @keyframes walk { 0%, 100% { transform: translateX(35%); } 23% { transform: translate(-5%,-5%); } 49% { transform: translateX(-45%); } 50% { transform: translateX(-45%) scaleX(-1); } 74% { transform: translate(-5%,-5%) scaleX(-1); } 99% { transform: translateX(35%) scaleX(-1); } }
+    @keyframes swim { 0%, 100% { transform: translateX(-65%); } 48% { transform: translate(65%,-9%); } 50% { transform: translate(65%,-9%) scaleX(-1); } 98% { transform: translateX(-65%) scaleX(-1); } }
+    @keyframes hop { 35% { transform: translate(8%,-24%); } 65% { transform: translate(16%,0); } }
+    @keyframes look { 45%, 70% { transform: scaleX(-1); } }
+}
+.question { max-width: 700px; padding: 1rem 0; }
+.answer-list { margin: .5rem 0 1rem; padding: 0; list-style: none; }
+.answer-list > li { padding: .85rem 0; border-bottom: 1px solid #d8dfd6; }
+.saved-turn { overflow-wrap: anywhere; line-height: 1.55; }
+.saved-turn + .saved-turn { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid #cbd4c9; }
+.turn-position { color: #426650; font-size: .86rem; font-weight: bold; }
+.saved-turn dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .35rem .8rem; margin: .35rem 0 0; }
+.saved-turn dt { color: #426650; font-weight: bold; }
+.saved-turn dd { margin: 0; white-space: pre-wrap; }
+.turn-answer { font-weight: bold; }
+@media (max-width: 480px) {
+    .saved-turn dl { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+    .saved-turn dt { font-size: .86rem; }
+    .turn-question { padding-bottom: .35rem; }
+}
+.question fieldset { margin: 0; padding: 0; border: 0; }
+.question legend { width: 100%; padding: 0; }
+.speaker { display: block; margin-bottom: .35rem; color: #555; font-weight: bold; }
+.prompt { display: block; margin-bottom: 1rem; font-size: 1.15rem; font-weight: bold; }
+.options { display: grid; gap: .35rem; }
+.option { display: flex; align-items: center; gap: .5rem; padding: .4rem; background: #ececec; cursor: pointer; }
+.option input { accent-color: #005e21; }
+textarea, input, select, button { font: inherit; }
+textarea { display: block; width: min(100%, 600px); padding: .4rem; border: 1px solid #888; }
+.question button, .setup-card button, button {
+    padding: .4rem .75rem;
+    border: 0;
+    color: #fff;
+    background: #005e21;
+    cursor: pointer;
+}
+.question button:hover, .setup-card button:hover, button:hover { color: #000; background: #54c07a; }
+.error { margin: .5rem 0; padding: 0; color: #900; }
+.error:empty { display: none; }
+.seasonal-extension { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #ccc; }
+.seasonal-extension h3, .seasonal-extension p { margin: .25rem 0; }
+.experience-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.experience-actions form { margin: 0; }
+.question .secondary-button { color: #333; background: #ddd; }
+.question .secondary-button:hover { background: #bbb; }
+.animal-list { display: grid; gap: .5rem; }
+.entry-card, .entry-row { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; padding: .6rem; background: #ececec; }
+.entry-pet { width: 52px; image-rendering: pixelated; }
+.entry-card h2, .entry-card p { margin: .15rem 0; padding: 0; }
+.entry-card .experience-entry, .entry-card > .experience-entry-button { margin-left: auto; }
+.entry-shelf { margin-top: 1.5rem; }
+.entry-shelf h2 { padding-bottom: .3rem; border-bottom: 1px solid #ccc; }
+.entry-row { justify-content: space-between; margin: .25rem 0; }
+.login-card { margin: 1rem 0; padding: .75rem; background: #ececec; }
+.generation h2 { margin-top: 0; }
+button:disabled { cursor: wait; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; } }

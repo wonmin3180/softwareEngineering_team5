@@ -48,6 +48,16 @@ class ItemMapperTest {
   @Autowired
   private JdbcTemplate jdbcTemplate;
 
+  @Test
+  void categoryIncludesEveryVariantEvenWhenOutOfStock() {
+    jdbcTemplate.update("UPDATE INVENTORY SET QTY = 0 WHERE ITEMID = ?", "EST-17");
+    List<Item> cats = mapper.getItemListByCategory("CATS");
+
+    assertThat(cats).extracting(Item::getItemId).containsExactly("EST-14", "EST-15", "EST-16", "EST-17");
+    assertThat(cats).allSatisfy(item -> assertThat(item.getProduct().getCategoryId()).isEqualTo("CATS"));
+    assertThat(mapper.getItemListByCategory("UNKNOWN")).isEmpty();
+  }
+
   /**
    * Gets the item list by product.
    */

@@ -15,18 +15,22 @@
  */
 package org.mybatis.jpetstore.web.controllers;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
 /**
  * The Class CatalogController.
@@ -48,7 +52,17 @@ public class CatalogController {
    * @return the string
    */
   @GetMapping({ "", "/" })
-  public String viewMain() {
+  public String viewMain(@SessionAttribute(name = "accountBean", required = false) AccountSession session,
+      Model model) {
+    if (session != null && session.isAuthenticated()) {
+      model.addAttribute("showHomePicker", true);
+      String category = session.getAccount().getFavouriteCategoryId();
+      if (category != null && !category.trim().isEmpty()) {
+        List<Item> items = catalogService.getItemListByCategory(category);
+        model.addAttribute("favouriteProducts", items.stream().collect(
+            Collectors.groupingBy(item -> item.getProduct().getProductId(), LinkedHashMap::new, Collectors.toList())));
+      }
+    }
     return "catalog/Main";
   }
 

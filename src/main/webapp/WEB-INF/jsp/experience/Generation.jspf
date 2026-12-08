@@ -1,0 +1,40 @@
+<%--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+--%>
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="isReport" value="${fn:startsWith(generationState, 'REPORT_')}"/>
+<c:set var="isFailed" value="${fn:contains(generationState, '_FAILED')}"/>
+<c:set var="subject" value="${isReport ? '리포트' : '질문'}"/>
+<section class="question generation">
+    <c:choose>
+        <c:when test="${isFailed}">
+            <h2 role="alert"><c:out value="${subject}"/> 생성에 실패했어요</h2>
+            <p>저장된 답변 <c:out value="${savedCount}"/>개를 유지했어요. 이 단계부터 다시 시도할 수 있어요.</p>
+            <form method="post" action="<c:out value='${retryUrl}'/>" data-lock-submit>
+                <input type="hidden" name="action" value="retry">
+                <input type="hidden" name="questionId" value="<c:out value='${not empty questionId ? questionId : retryToken}'/>">
+                <button type="submit"><c:out value="${subject}"/> 생성 다시 시도</button>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <h2 role="status" aria-live="polite"> <c:out value="${subject}"/> 생성 중…</h2>
+            <p>저장된 답변 <c:out value="${savedCount}"/>개를 바탕으로 준비하고 있어요.</p>
+            <a class="generation-status" data-generation-status href="<c:out value='${statusUrl}'/>">상태 확인</a>
+        </c:otherwise>
+    </c:choose>
+</section>

@@ -16,8 +16,10 @@
 package org.mybatis.jpetstore.web.controllers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -25,10 +27,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mybatis.jpetstore.domain.Account;
 import org.mybatis.jpetstore.domain.Category;
 import org.mybatis.jpetstore.domain.Item;
 import org.mybatis.jpetstore.domain.Product;
 import org.mybatis.jpetstore.service.CatalogService;
+import org.mybatis.jpetstore.web.controllers.AccountController.AccountSession;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
 
@@ -51,7 +55,42 @@ class CatalogControllerTest {
    */
   @Test
   void viewMainReturnsCorrectView() {
-    assertThat(catalogController.viewMain()).isEqualTo("catalog/Main");
+    Model model = new ExtendedModelMap();
+    assertThat(catalogController.viewMain(null, model)).isEqualTo("catalog/Main");
+    assertThat(model.asMap()).doesNotContainKeys("showHomePicker", "favouriteProducts");
+    verifyNoInteractions(catalogService);
+  }
+
+  @Test
+  void homeOnlyPromptsForSettingsWhenNoFavouriteIsSet() {
+    Account account = new Account();
+    account.setUsername("tester");
+    Model model = new ExtendedModelMap();
+
+    catalogController.viewMain(new AccountSession(account, List.of(), true), model);
+
+    assertThat(model.asMap()).containsEntry("showHomePicker", true).doesNotContainKey("favouriteProducts");
+    verifyNoInteractions(catalogService);
+  }
+
+  @Test
+  void homeGroupsFavouriteAnimalsWithoutLosingVariants() {
+    Account account = new Account();
+    account.setUsername("tester");
+    account.setFavouriteCategoryId("CATS");
+    Model model = new ExtendedModelMap();
+    Item first = new Item();
+    Item second = new Item();
+    Product persian = new Product();
+    persian.setProductId("FL-DLH-02");
+    first.setProduct(persian);
+    second.setProduct(persian);
+    when(catalogService.getItemListByCategory("CATS")).thenReturn(List.of(first, second));
+
+    catalogController.viewMain(new AccountSession(account, List.of(), true), model);
+
+    assertThat(model.asMap()).containsEntry("showHomePicker", true).containsEntry("favouriteProducts",
+        Collections.singletonMap("FL-DLH-02", List.of(first, second)));
   }
 
   /**

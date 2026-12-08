@@ -1,0 +1,106 @@
+/**
+ *    Copyright 2010-2026 the original author or authors.
+ *
+ *    Licensed under the Apache License, Version 2.0 (the "License");
+ *    you may not use this file except in compliance with the License.
+ *    You may obtain a copy of the License at
+ *
+ *       https://www.apache.org/licenses/LICENSE-2.0
+ *
+ *    Unless required by applicable law or agreed to in writing, software
+ *    distributed under the License is distributed on an "AS IS" BASIS,
+ *    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ *    See the License for the specific language governing permissions and
+ *    limitations under the License.
+ */
+.experience-entry-button {
+    display: inline-block;
+    padding: .35rem .55rem;
+    color: #fff;
+    background: #005e21;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+.experience-entry-button:hover { color: #000; background: #54c07a; }
+.experience-resume {
+    width: min(26rem, calc(100% - 2rem));
+    padding: 1rem;
+    border: 1px solid #888;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    text-align: left;
+}
+.experience-resume::backdrop { background: rgb(0 0 0 / 45%); }
+.experience-resume h2 { margin: 0; font-size: 1.15rem; line-height: 1.4; }
+.experience-resume p { margin: .5rem 0 1rem; padding: 0; }
+.resume-actions { display: flex; justify-content: flex-end; align-items: center; gap: .5rem; }
+.resume-actions form { margin: 0; }
+.resume-actions button { width: auto; margin: 0; padding: .35rem .6rem; border: 1px solid #777; color: #333; background: #eee; font: inherit; cursor: pointer; }
+.setup-page, .report-page { max-width: 980px; background: #f7f5ee !important; }
+.setup-card, .report-card { max-width: 700px; margin: 1rem auto; padding: 1.25rem; border: 1px solid #cbd4c9; border-radius: 8px; background: #fffdf8 !important; color: #284235; }
+.setup-card h1, .report-card h1 { margin: .25rem 0 .75rem; color: #284235; line-height: 1.35; }
+.setup-card > p, .report-card > p { padding: .35rem 0; }
+.setup-card form { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 2fr); gap: .55rem .75rem; align-items: center; margin-top: 1rem; }
+.setup-card form > label { font-weight: bold; }
+.setup-card input:not([type=radio]), .setup-card select { width: 100%; padding: .5rem; border: 1px solid #9eada1; border-radius: 4px; background: #fff !important; color: #284235; }
+.setup-card fieldset { grid-column: 1 / -1; margin: .25rem 0; padding: .5rem; border: 1px solid #ccc; }
+.setup-card fieldset legend { font-weight: bold; }
+.setup-card fieldset label { margin-right: 1rem; }
+.setup-card form > button, .setup-card .setup-note, .setup-card .error { grid-column: 1 / -1; }
+.setup-card form > button { justify-self: start; }
+.setup-animal, .report-animal { display: flex; align-items: center; gap: .75rem; margin: .75rem 0; padding: .75rem; border-radius: 6px; background: #edf2eb; }
+.setup-animal .entry-pet, .report-animal .entry-pet { width: 64px; image-rendering: pixelated; }
+.setup-animal p { margin: .2rem 0; padding: 0; }
+.setup-note { color: #555; font-size: .9rem; }
+.report-card h2 { margin-top: 1rem; padding-bottom: .25rem; border-bottom: 1px solid #ccc; color: #444; }
+.report-checklist { padding-left: 1.25rem; line-height: 1.6; overflow-wrap: anywhere; }
+.report-checklist li + li { margin-top: 1.2rem; }
+.report-checklist p { margin: .25rem 0; }
+.report-evidence { margin: .5rem 0; padding: .7rem .9rem; background: #edf2eb; border-left: 3px solid #79957d; }
+.report-card .answer-list { line-height: 1.6; }
+.report-chart { display: grid; gap: .3rem; max-width: 420px; }
+.report-day { display: grid; grid-template-columns: 4rem 1fr 3rem; gap: .5rem; align-items: center; }
+.report-bar { height: .8rem; background: #ddd; }
+.report-bar span { display: block; width: 100%; height: 100%; background: #005e21; }
+dialog.experience-welcome { width: min(27rem, calc(100% - 2rem)); max-width: none; max-height: calc(100% - 2rem); margin: auto; padding: 0; overflow: visible; border: 0; border-radius: 10px; background: transparent; color: #333; }
+dialog.experience-welcome::backdrop { background: rgb(0 0 0 / 48%); backdrop-filter: blur(2px); }
+.experience-welcome-card, .experience-welcome-card * { box-sizing: border-box; }
+.experience-welcome-card { position: relative; width: 100%; padding: 1.65rem; border: 1px solid #bfc9bf; border-top: 5px solid #005e21; border-radius: 10px; background: #fff; color: #333; box-shadow: 0 14px 38px rgb(0 0 0 / 26%); }
+.experience-welcome-card h2 { margin: 0 2.5rem .6rem 0; padding: 0; color: #222; font-size: 1.45rem; line-height: 1.35; }
+.experience-welcome-card > p { margin: 0 0 1.25rem; padding: 0; color: #555; line-height: 1.65; }
+.experience-welcome-card a.experience-entry-button,
+.experience-welcome-card a.experience-entry-button:visited { display: block; width: 100%; margin: 0; padding: .72rem 1rem; border-radius: 4px; color: #fff; font-weight: bold; line-height: 1.4; text-align: center; text-decoration: none; }
+.experience-welcome-card a.experience-entry-button:hover { color: #fff; background: #08792d; }
+.experience-welcome-close { position: absolute; top: 1rem; right: 1rem; display: grid; width: 2rem; height: 2rem; padding: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; color: #666; font-size: 1.45rem; line-height: 1; place-items: center; cursor: pointer; }
+.experience-welcome-close:hover { border-color: #d4d9d4; color: #222; background: #f1f3f1; }
+.experience-welcome-close:focus-visible { outline: 2px solid #2f7048; outline-offset: 2px; }
+.experience-dismiss { display: flex; align-items: center; gap: .5rem; margin-top: 1.1rem; color: #555; font-size: .92rem; line-height: 1.4; cursor: pointer; }
+.experience-dismiss input { width: 1rem; height: 1rem; margin: 0; accent-color: #005e21; }
+@media (max-width: 600px) { .setup-card form { grid-template-columns: 1fr; } }
+
+.play a.experience-entry-button,
+.play a.experience-entry-button:link,
+.play a.experience-entry-button:visited {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 7px;
+    background-color: #176b42;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.play a.experience-entry-button:hover,
+.play a.experience-entry-button:active {
+    background-color: #105333;
+    color: #fff;
+}
+
+.play a.experience-entry-button:focus-visible {
+    outline: 3px solid #86c9a5;
+    outline-offset: 3px;
+}

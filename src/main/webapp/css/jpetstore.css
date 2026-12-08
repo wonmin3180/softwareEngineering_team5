@@ -13,6 +13,7 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
+
 body {
   margin: 0ex 10ex 0ex 10ex;
   padding: 0ex;
@@ -317,4 +318,43 @@ body>#Banner {
   float: left;
   background-color:#ccc;
   text-align:left;
+}
+/* Header: allow menus to wrap without overflowing */
+#Header {
+  display: flex;
+  flex-wrap: wrap;
+  width: 99%;
+}
+
+#Header > #Logo,
+#Header > #Menu,
+#Header > #Search {
+  float: none;
+  flex: 1 1 260px;
+  width: auto;
+  height: auto;
+  min-height: 9ex;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.5;
+  padding: 12px 8px;
+}
+
+#MenuContent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+#MenuContent a {
+  white-space: nowrap;
+}
+
+#Header > #QuickLinks {
+  flex: 0 0 100%;
+  width: 100%;
 }

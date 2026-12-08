@@ -23,6 +23,13 @@
 
   <cache />
 
+  <sql id="accountWithOptionalBanner">
+    FROM ACCOUNT
+    JOIN SIGNON ON SIGNON.USERNAME = ACCOUNT.USERID
+    JOIN PROFILE ON PROFILE.USERID = ACCOUNT.USERID
+    LEFT JOIN BANNERDATA ON BANNERDATA.FAVCATEGORY = PROFILE.FAVCATEGORY
+  </sql>
+
   <select id="getAccountByUsername" resultType="Account">
     SELECT
           SIGNON.USERNAME,
@@ -42,11 +49,8 @@
           PROFILE.MYLISTOPT AS listOption,
           PROFILE.BANNEROPT AS bannerOption,
           BANNERDATA.BANNERNAME
-    FROM ACCOUNT, PROFILE, SIGNON, BANNERDATA
+    <include refid="accountWithOptionalBanner" />
     WHERE ACCOUNT.USERID = #{username}
-      AND SIGNON.USERNAME = ACCOUNT.USERID
-      AND PROFILE.USERID = ACCOUNT.USERID
-      AND PROFILE.FAVCATEGORY = BANNERDATA.FAVCATEGORY
   </select>
 
   <select id="getAccountByUsernameAndPassword" resultType="Account">
@@ -68,12 +72,9 @@
       PROFILE.MYLISTOPT AS listOption,
       PROFILE.BANNEROPT AS bannerOption,
       BANNERDATA.BANNERNAME
-    FROM ACCOUNT, PROFILE, SIGNON, BANNERDATA
+    <include refid="accountWithOptionalBanner" />
     WHERE ACCOUNT.USERID = #{param1}
       AND SIGNON.PASSWORD = #{param2}
-      AND SIGNON.USERNAME = ACCOUNT.USERID
-      AND PROFILE.USERID = ACCOUNT.USERID
-      AND PROFILE.FAVCATEGORY = BANNERDATA.FAVCATEGORY
   </select>
 
   <update id="updateAccount" parameterType="Account">

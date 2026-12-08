@@ -55,6 +55,8 @@ public interface ItemMapper {
 
   List<Item> getAllItemList();
 
+  List<Item> getItemListByCategory(String categoryId);
+
   /**
    * Get item.
    *

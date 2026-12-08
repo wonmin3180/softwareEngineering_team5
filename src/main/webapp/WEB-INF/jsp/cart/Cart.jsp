@@ -15,6 +15,7 @@
        limitations under the License.
 
 --%>
+<%@ page pageEncoding="UTF-8" %>
 <%@ include file="../common/IncludeTop.jsp"%>
 
 <div id="BackLink"><a href="${pageContext.request.contextPath}/catalog">Return to Main Menu</a></div>
@@ -53,7 +54,16 @@
                         <td><input type="text" size="3" name="${cartItem.item.itemId}" value="${cartItem.quantity}" /></td>
                         <td>$<fmt:formatNumber value="${cartItem.item.listPrice}" pattern="#,##0.00" /></td>
                         <td>$<fmt:formatNumber value="${cartItem.total}" pattern="#,##0.00" /></td>
-                        <td><a class="Button" href="${pageContext.request.contextPath}/cart/removeItem?workingItemId=${cartItem.item.itemId}">Remove</a></td>
+                        <td>
+                            <a class="Button" href="${pageContext.request.contextPath}/cart/removeItem?workingItemId=${cartItem.item.itemId}">Remove</a>
+                            <c:url var="experienceUrl" value="/experience/setup">
+                                <c:param name="itemId" value="${cartItem.item.itemId}"/>
+                            </c:url>
+
+                            <a class="Button" href="<c:out value='${experienceUrl}'/>">
+                                체험하기
+                            </a>
+                        </td>
                     </tr>
                 </c:forEach>
                 <tr>

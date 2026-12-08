@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+       Copyright 2010-2026 the original author or authors.
+
+       Licensed under the Apache License, Version 2.0 (the "License");
+       you may not use this file except in compliance with the License.
+       You may obtain a copy of the License at
+
+          https://www.apache.org/licenses/LICENSE-2.0
+
+       Unless required by applicable law or agreed to in writing, software
+       distributed under the License is distributed on an "AS IS" BASIS,
+       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+       See the License for the specific language governing permissions and
+       limitations under the License.
+
+-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.mybatis.jpetstore.mapper.ReportMapper">
+
+    <resultMap id="reportResultMap"
+               type="org.mybatis.jpetstore.domain.ExperienceReport">
+        <id property="reportId" column="report_id" />
+        <result property="experienceId" column="experience_id" />
+        <result property="preparedPointsJson"
+                column="prepared_points_json"
+                jdbcType="CLOB" />
+        <result property="improvementPointsJson"
+                column="improvement_points_json"
+                jdbcType="CLOB" />
+        <result property="createdAt" column="created_at" />
+    </resultMap>
+
+    <sql id="reportColumns">
+        r.report_id,
+    r.experience_id,
+    r.prepared_points_json,
+    r.improvement_points_json,
+    r.created_at
+    </sql>
+
+    <insert id="insertReport"
+            parameterType="org.mybatis.jpetstore.domain.ExperienceReport"
+            useGeneratedKeys="true"
+            keyProperty="reportId"
+            keyColumn="report_id">
+        INSERT INTO experience_report (
+            experience_id,
+            prepared_points_json,
+            improvement_points_json
+        )
+        VALUES (
+                   #{experienceId},
+                   #{preparedPointsJson,jdbcType=CLOB},
+                   #{improvementPointsJson,jdbcType=CLOB}
+               )
+    </insert>
+
+    <select id="findByExperienceIdAndUserId" resultMap="reportResultMap">
+        SELECT <include refid="reportColumns" />
+        FROM experience_report r
+        INNER JOIN experience e ON e.experience_id = r.experience_id
+        WHERE r.experience_id = #{experienceId}
+        AND e.user_id = #{userId}
+    </select>
+
+    <select id="findByReportIdAndUserId" resultMap="reportResultMap">
+        SELECT <include refid="reportColumns" />
+        FROM experience_report r
+        INNER JOIN experience e ON e.experience_id = r.experience_id
+        WHERE r.report_id = #{reportId}
+        AND e.user_id = #{userId}
+    </select>
+
+    <select id="findAllByUserId" resultMap="reportResultMap">
+        SELECT <include refid="reportColumns" />
+        FROM experience_report r
+        INNER JOIN experience e ON e.experience_id = r.experience_id
+        WHERE e.user_id = #{userId}
+        ORDER BY r.created_at DESC, r.report_id DESC
+    </select>
+
+</mapper>

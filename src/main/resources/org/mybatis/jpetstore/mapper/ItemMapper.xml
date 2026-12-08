@@ -23,7 +23,7 @@
 
   <cache />
 
-  <select id="getItemListByProduct" resultType="Item">
+  <sql id="catalogItems">
     SELECT
       I.ITEMID,
       LISTPRICE,
@@ -41,27 +41,21 @@
       ATTR5 AS attribute5
     FROM ITEM I, PRODUCT P
     WHERE P.PRODUCTID = I.PRODUCTID
+  </sql>
+
+  <select id="getItemListByProduct" resultType="Item">
+    <include refid="catalogItems" />
     AND I.PRODUCTID = #{value}
   </select>
 
   <select id="getAllItemList" resultType="Item">
-    SELECT
-      I.ITEMID,
-      LISTPRICE,
-      UNITCOST,
-      SUPPLIER AS supplierId,
-      I.PRODUCTID AS "product.productId",
-      NAME AS "product.name",
-      DESCN AS "product.description",
-      CATEGORY AS "product.categoryId",
-      STATUS,
-      ATTR1 AS attribute1,
-      ATTR2 AS attribute2,
-      ATTR3 AS attribute3,
-      ATTR4 AS attribute4,
-      ATTR5 AS attribute5
-    FROM ITEM I, PRODUCT P
-    WHERE P.PRODUCTID = I.PRODUCTID
+    <include refid="catalogItems" />
+  </select>
+
+  <select id="getItemListByCategory" resultType="Item">
+    <include refid="catalogItems" />
+    AND P.CATEGORY = #{categoryId}
+    ORDER BY P.NAME, LENGTH(I.ITEMID), I.ITEMID
   </select>
 
   <select id="getItem" resultType="Item">
